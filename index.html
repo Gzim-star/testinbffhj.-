@@ -3596,6 +3596,8 @@ ctx.fillStyle =
        // ===== RUBBER IMPACT =====
 
 // ===== I10 – M/W DREHUNG + RUBBER IMPACT =====
+
+// ===== I10 – 360° M/W DREHUNG + RUBBER IMPACT =====
 const key = `${x},${y}`;
 const impactTime = rubberImpactTimes[key];
 
@@ -3605,10 +3607,31 @@ const isI10Flipped =
 ctx.save();
 ctx.translate(x + 0.5, y + 0.5);
 
-if (isI10Flipped) {
-  ctx.rotate(Math.PI);
+let displayLetter = v;
+
+if (isI10Flipped && impactTime) {
+  const elapsed = Date.now() - impactTime;
+
+  if (elapsed < 300) {
+    const progress = elapsed / 300;
+
+    // 360° volle Drehung
+    ctx.rotate(progress * Math.PI * 2);
+
+    // Buchstabenwechsel bei 180°
+    displayLetter =
+      progress < 0.5
+        ? v
+        : (v === 'M' ? 'W' : 'M');
+  } else {
+    delete rubberImpactTimes[key];
+    displayLetter = getI10Letter(y, x);
+  }
+} else if (isI10Flipped) {
+  displayLetter = getI10Letter(y, x);
 }
 
+// GUMMI-AUFPRALL
 if (impactTime) {
   const elapsed = Date.now() - impactTime;
 
@@ -3625,8 +3648,9 @@ if (impactTime) {
   }
 }
 
-ctx.fillText(v, 0, 0);
+ctx.fillText(displayLetter, 0, 0);
 ctx.restore();
+
 
     }
   });
