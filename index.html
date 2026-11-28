@@ -3642,7 +3642,9 @@ if (isI10Flipped && impactTime) {
 if (impactTime) {
   const elapsed = Date.now() - impactTime;
 
-  if (elapsed < 300) {
+if (elapsed < 300) {
+    progress = elapsed / 300;
+
     const squash = Math.sin(progress * Math.PI * 2);
 
     const sx = 1 + squash * 0.16;
