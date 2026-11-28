@@ -3605,26 +3605,33 @@ const isI10Flipped =
   getIllusionRound() === 10 && i10Flipped[y][x];
 
 ctx.save();
+
+// Exakte Begrenzung auf das eigene Quadrat
+if (isI10Flipped) {
+  ctx.beginPath();
+  ctx.rect(x, y, 1, 1);
+  ctx.clip();
+}
+
 ctx.translate(x + 0.5, y + 0.5);
 
 let displayLetter = v;
+
+let progress = 1;
 
 if (isI10Flipped && impactTime) {
   const elapsed = Date.now() - impactTime;
 
   if (elapsed < 300) {
-    const progress = elapsed / 300;
+    progress = elapsed / 300;
 
-    // 360° volle Drehung
     ctx.rotate(progress * Math.PI * 2);
 
-    // Buchstabenwechsel bei 180°
     displayLetter =
       progress < 0.5
         ? v
         : (v === 'M' ? 'W' : 'M');
   } else {
-    delete rubberImpactTimes[key];
     displayLetter = getI10Letter(y, x);
   }
 } else if (isI10Flipped) {
@@ -3636,7 +3643,6 @@ if (impactTime) {
   const elapsed = Date.now() - impactTime;
 
   if (elapsed < 300) {
-    const progress = elapsed / 300;
     const squash = Math.sin(progress * Math.PI * 2);
 
     const sx = 1 + squash * 0.16;
@@ -3650,6 +3656,7 @@ if (impactTime) {
 
 ctx.fillText(displayLetter, 0, 0);
 ctx.restore();
+
 
 
     }
