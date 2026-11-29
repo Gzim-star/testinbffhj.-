@@ -770,7 +770,8 @@ const player = { pos: { x: 0, y: 0 }, letter: '' };
 let mwSaltoActive = false;
 let mwSaltoElapsed = 0;
 let mwSaltoSwapped = false;
-
+let mwSaltoDone = false;
+let mwSaltoFastDrop = false;
 const mwSaltoDuration = 420;
 
 let targetWord = '';
@@ -2185,8 +2186,11 @@ function drop() {
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
   
-  updateFrameFloorContact();
-  player.pos.y++;
+// M/W-SALTO-SENSOR – 2 FELDER VOR LANDUNG
+if (checkMWSaltoSensor()) return;
+
+updateFrameFloorContact();
+player.pos.y++;
 
   // ILLUSION 7: SENSOR WÄHREND DES FALLENS
   if (detectIllusion7FirstLetter()) {
@@ -2204,7 +2208,7 @@ function drop() {
       return;
     }
 
-   if (startMWSalto()) return;
+   
     
     merge(arena, player);
     checkAndClearWords();
@@ -2212,7 +2216,41 @@ function drop() {
     resetPlayer();
   }
 }
+// ===== M/W SALTO SENSOR – 2 FELDER VOR LANDUNG =====
+function checkMWSaltoSensor() {
 
+  if (mwSaltoDone || mwSaltoActive) return false;
+
+  if (player.letter !== 'M' && player.letter !== 'W') {
+    return false;
+  }
+
+  const originalY = player.pos.y;
+  const originalFloor = player.frameFloor;
+
+  let distance = 0;
+
+  while (distance < arena.length) {
+
+    player.pos.y = originalY + distance + 1;
+
+    updateFrameFloorContact();
+
+    if (collide(arena, player)) break;
+
+    distance++;
+  }
+
+  player.pos.y = originalY;
+  player.frameFloor = originalFloor;
+
+  if (distance <= 2) {
+    return startMWSalto();
+  }
+
+  return false;
+}
+// ===== M/W SALTO STARTEN =====
 // ===== M/W SALTO STARTEN =====
 function startMWSalto() {
 
@@ -2220,6 +2258,9 @@ function startMWSalto() {
     return false;
   }
 
+  if (mwSaltoDone || mwSaltoActive) return false;
+
+  mwSaltoDone = true;
   mwSaltoActive = true;
   mwSaltoElapsed = 0;
   mwSaltoSwapped = false;
@@ -2231,12 +2272,14 @@ function startMWSalto() {
 
 
 // ===== M/W SALTO AKTUALISIEREN =====
+// ===== M/W SALTO AKTUALISIEREN =====
 function updateMWSalto(delta) {
 
   if (!mwSaltoActive) return;
 
   mwSaltoElapsed += delta;
 
+  // Buchstabe in der Mitte tauschen
   if (
     mwSaltoElapsed >= mwSaltoDuration / 2 &&
     !mwSaltoSwapped
@@ -2247,17 +2290,17 @@ function updateMWSalto(delta) {
     mwSaltoSwapped = true;
   }
 
+  // Salto beendet – danach normal weiterfallen
   if (mwSaltoElapsed >= mwSaltoDuration) {
 
     mwSaltoActive = false;
-
-    merge(arena, player);
-    checkAndClearWords();
-    clearDiagonalSixByColor();
-    resetPlayer();
-
     mwSaltoElapsed = 0;
     mwSaltoSwapped = false;
+
+    if (mwSaltoFastDrop) {
+      mwSaltoFastDrop = false;
+      dropFast();
+    }
   }
 }  
 // ===== ILLUSION 9: THE CONTROL LIE =====
@@ -2312,13 +2355,42 @@ if (!found.length && !fakeFrameHit) return;
   
   let targetWordFound = false;
   let falseHintFound = false;
-
+  let illusion10SaltoWrongFound = false;
   let illusion2InvalidWord = false;
   
   found.forEach(group=>{
     const letters = group.map(([y,x])=>arena[y][x]).join('');
     const upperLetters = letters.toUpperCase();
-// ILLUSION 4 – Gefundenes Wort mit Fallenfarbe?
+// ILLUSION 10 – M/W SALTO IST KEIN RICHTIGES WORT
+if (
+  getIllusionRound() === 10 &&
+  upperLetters.length === targetWord.length &&
+  upperLetters !== targetWord
+) {
+  let differences = 0;
+  let validSaltoMistake = true;
+
+  for (let j = 0; j < targetWord.length; j++) {
+    if (upperLetters[j] !== targetWord[j]) {
+      differences++;
+
+      if (
+        !(
+          (upperLetters[j] === 'M' && targetWord[j] === 'W') ||
+          (upperLetters[j] === 'W' && targetWord[j] === 'M')
+        )
+      ) {
+        validSaltoMistake = false;
+        break;
+      }
+    }
+  }
+
+  if (validSaltoMistake && differences === 1) {
+    illusion10SaltoWrongFound = true;
+  }
+}
+  // ILLUSION 4 – Gefundenes Wort mit Fallenfarbe?
 if (getIllusionRound() === 4) {
   const containsColoredLetter = group.some(([y, x]) => {
     const color = illusion4LetterColors[y][x];
@@ -2469,7 +2541,12 @@ else if(targetFound){
   flashCorrectAnswer();
   playCorrectSound();
 }
-else if(targetWordFound || falseHintFound || fakeFrameHit){
+else if(
+  targetWordFound ||
+  falseHintFound ||
+  fakeFrameHit ||
+  illusion10SaltoWrongFound
+){
   flashWrongAnswer();
 }
   
@@ -2694,8 +2771,54 @@ function findWords(){
 
 function extract(word,pos,found){
   if(word.length<MIN_LEN) return;
+
   const upperWord = word.toUpperCase();
-  WORDS.forEach(w=>{ const i=upperWord.indexOf(w); if(i!==-1) found.push(pos.slice(i,i+w.length)); });
+
+  WORDS.forEach(w=>{
+    const i = upperWord.indexOf(w);
+    if(i !== -1) found.push(pos.slice(i,i+w.length));
+  });
+
+  // ILLUSION 10 – M/W SALTO: FALSCHES WORT ERKENNEN
+  if (getIllusionRound() === 10 && targetWord) {
+
+    for (
+      let i = 0;
+      i <= upperWord.length - targetWord.length;
+      i++
+    ) {
+
+      const candidate =
+        upperWord.slice(i, i + targetWord.length);
+
+      let differences = 0;
+      let validSaltoMistake = true;
+
+      for (let j = 0; j < targetWord.length; j++) {
+
+        if (candidate[j] !== targetWord[j]) {
+
+          differences++;
+
+          if (
+            !(
+              (candidate[j] === 'M' && targetWord[j] === 'W') ||
+              (candidate[j] === 'W' && targetWord[j] === 'M')
+            )
+          ) {
+            validSaltoMistake = false;
+            break;
+          }
+        }
+      }
+
+      if (validSaltoMistake && differences === 1) {
+        found.push(
+          pos.slice(i, i + targetWord.length)
+        );
+      }
+    }
+  }
 }
 
 
@@ -2962,7 +3085,13 @@ function updateIllusion9Drops(delta) {
 
 
 function resetPlayer(){
-
+// M/W-SALTO FÜR DEN NEUEN BUCHSTABEN FREIGEBEN
+  mwSaltoDone = false;
+  mwSaltoFastDrop = false;
+  mwSaltoActive = false;
+  mwSaltoElapsed = 0;
+  mwSaltoSwapped = false;
+  
   player.letter = randomLetter();
   player.color = null;
   player.frameFloor = null;
@@ -3991,8 +4120,18 @@ function dropFast() {
 
   while (!collide(arena, player)) {
 
-    updateFrameFloorContact();
-    player.pos.y++;
+updateFrameFloorContact();
+
+// M/W-SALTO-SENSOR AUCH BEIM SCHNELLEN FALL
+mwSaltoFastDrop = true;
+
+if (checkMWSaltoSensor()) {
+  return;
+}
+
+mwSaltoFastDrop = false;
+
+player.pos.y++;
 
     // SENSOR BEI JEDEM FALLSCHRITT
     if (detectIllusion7FirstLetter()) {
@@ -4008,7 +4147,7 @@ function dropFast() {
     return;
   }
 
- if (startMWSalto()) return;
+ 
   
   merge(arena, player);
   checkAndClearWords();
