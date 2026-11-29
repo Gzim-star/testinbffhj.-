@@ -772,7 +772,7 @@ let mwSaltoElapsed = 0;
 let mwSaltoSwapped = false;
 let mwSaltoDone = false;
 let mwSaltoFastDrop = false;
-const mwSaltoDuration = 150;
+const mwSaltoDuration = 100;
 
 let targetWord = '';
 let gameRunning = false;
@@ -2235,8 +2235,8 @@ function checkMWSaltoSensor() {
 
     player.pos.y = originalY + distance + 1;
 
-    // Rahmenboden für die Sensorprüfung ignorieren
-    player.frameFloor = null;
+     // Rahmenboden bei jedem Schritt berücksichtigen
+     updateFrameFloorContact();
 
     if (collide(arena, player)) break;
 
