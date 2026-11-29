@@ -2278,14 +2278,14 @@ function startMWSalto() {
 
 
 // ===== M/W SALTO AKTUALISIEREN =====
-// ===== M/W SALTO AKTUALISIEREN =====
+ 
 function updateMWSalto(delta) {
 
   if (!mwSaltoActive) return;
 
   mwSaltoElapsed += delta;
 
-  // Buchstabe in der Mitte tauschen
+  // W und M in der Mitte tauschen
   if (
     mwSaltoElapsed >= mwSaltoDuration / 2 &&
     !mwSaltoSwapped
@@ -2296,19 +2296,24 @@ function updateMWSalto(delta) {
     mwSaltoSwapped = true;
   }
 
-  // Salto beendet – danach normal weiterfallen
   if (mwSaltoElapsed >= mwSaltoDuration) {
+
+    const continueFastDrop = mwSaltoFastDrop;
 
     mwSaltoActive = false;
     mwSaltoElapsed = 0;
     mwSaltoSwapped = false;
+    mwSaltoFastDrop = false;
 
-    if (mwSaltoFastDrop) {
-      mwSaltoFastDrop = false;
+    // Nach dem Salto direkt weiterfallen
+    if (continueFastDrop) {
       dropFast();
+    } else {
+      drop();
     }
   }
-}  
+}
+
 // ===== ILLUSION 9: THE CONTROL LIE =====
 function moveControl(dir) {
 
@@ -3868,6 +3873,8 @@ if (player.color) {
 }
   
 // ===== M/W SALTO =====
+
+ // ===== M/W SALTO WÄHREND DES FALLENS =====
 if (mwSaltoActive) {
 
   const progress = Math.min(
@@ -3881,7 +3888,7 @@ if (mwSaltoActive) {
 
   ctx.translate(
     player.pos.x + 0.5,
-    player.pos.y + 0.5
+    player.pos.y + progress + 0.5
   );
 
   ctx.scale(1, flipY);
@@ -3899,6 +3906,7 @@ if (mwSaltoActive) {
   );
 
 }
+
 
   drawLandingEffects();
  }
