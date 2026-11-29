@@ -772,7 +772,7 @@ let mwSaltoElapsed = 0;
 let mwSaltoSwapped = false;
 let mwSaltoDone = false;
 let mwSaltoFastDrop = false;
-const mwSaltoDuration = 420;
+const mwSaltoDuration = 300;
 
 let targetWord = '';
 let gameRunning = false;
@@ -2244,7 +2244,7 @@ function checkMWSaltoSensor() {
   player.pos.y = originalY;
   player.frameFloor = originalFloor;
 
-  if (distance <= 2) {
+  if (distance <= 1) {
     return startMWSalto();
   }
 
