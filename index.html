@@ -3606,14 +3606,14 @@ const isI10Flipped =
 
 ctx.save();
 
-// Exakte Begrenzung auf das eigene Quadrat
+ctx.translate(x + 0.5, y + 0.5);
+
+// Drehung auf das eigene Feld begrenzen
 if (isI10Flipped) {
   ctx.beginPath();
-  ctx.rect(x, y, 1, 1);
+  ctx.rect(-0.5, -0.5, 1, 1);
   ctx.clip();
 }
-
-ctx.translate(x + 0.5, y + 0.5);
 
 let displayLetter = v;
 
@@ -3639,8 +3639,7 @@ if (isI10Flipped && impactTime) {
 }
 
 // GUMMI-AUFPRALL
-if (impactTime) {
-  const elapsed = Date.now() - impactTime;
+if (impactTime && !isI10Flipped) {
 
 if (elapsed < 300) {
     progress = elapsed / 300;
