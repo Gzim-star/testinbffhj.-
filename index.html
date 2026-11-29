@@ -766,6 +766,13 @@ let landingEffects = [];
 let rubberImpactTimes = {};
 
 const player = { pos: { x: 0, y: 0 }, letter: '' };
+// ===== M/W SALTO =====
+let mwSaltoActive = false;
+let mwSaltoElapsed = 0;
+let mwSaltoSwapped = false;
+
+const mwSaltoDuration = 420;
+
 let targetWord = '';
 let gameRunning = false;
 let gamePaused = false;
@@ -2176,7 +2183,8 @@ function move(dir) {
 function drop() {
 
   if (!gameRunning || illusion7TrapTriggered) return;
-
+  if (mwSaltoActive) return;
+  
   updateFrameFloorContact();
   player.pos.y++;
 
@@ -2196,12 +2204,62 @@ function drop() {
       return;
     }
 
+   if (startMWSalto()) return;
+    
     merge(arena, player);
     checkAndClearWords();
     clearDiagonalSixByColor();
     resetPlayer();
   }
 }
+
+// ===== M/W SALTO STARTEN =====
+function startMWSalto() {
+
+  if (player.letter !== 'M' && player.letter !== 'W') {
+    return false;
+  }
+
+  mwSaltoActive = true;
+  mwSaltoElapsed = 0;
+  mwSaltoSwapped = false;
+
+  dropCounter = 0;
+
+  return true;
+}
+
+
+// ===== M/W SALTO AKTUALISIEREN =====
+function updateMWSalto(delta) {
+
+  if (!mwSaltoActive) return;
+
+  mwSaltoElapsed += delta;
+
+  if (
+    mwSaltoElapsed >= mwSaltoDuration / 2 &&
+    !mwSaltoSwapped
+  ) {
+    player.letter =
+      player.letter === 'M' ? 'W' : 'M';
+
+    mwSaltoSwapped = true;
+  }
+
+  if (mwSaltoElapsed >= mwSaltoDuration) {
+
+    mwSaltoActive = false;
+
+    merge(arena, player);
+    checkAndClearWords();
+    clearDiagonalSixByColor();
+    resetPlayer();
+
+    mwSaltoElapsed = 0;
+    mwSaltoSwapped = false;
+  }
+}  
 // ===== ILLUSION 9: THE CONTROL LIE =====
 function moveControl(dir) {
 
@@ -3674,10 +3732,38 @@ if (player.color) {
   ctx.fillStyle = COLORS[(player.pos.x + player.pos.y) % COLORS.length];
 }
   
+// ===== M/W SALTO =====
+if (mwSaltoActive) {
+
+  const progress = Math.min(
+    mwSaltoElapsed / mwSaltoDuration,
+    1
+  );
+
+  const flipY = Math.cos(progress * Math.PI);
+
+  ctx.save();
+
+  ctx.translate(
+    player.pos.x + 0.5,
+    player.pos.y + 0.5
+  );
+
+  ctx.scale(1, flipY);
+
+  ctx.fillText(player.letter, 0, 0);
+
+  ctx.restore();
+
+} else {
+
   ctx.fillText(
     player.letter,
     player.pos.x + 0.5,
-    player.pos.y + 0.5);
+    player.pos.y + 0.5
+  );
+
+}
 
   drawLandingEffects();
  }
@@ -3685,12 +3771,18 @@ if (player.color) {
 
 /* ===== LOOP ===== */
 let lastTime=0, dropCounter=0, dropInterval=700;
+
 function update(time=0){
   const delta = time - lastTime;
   lastTime=time;
 
-  if(gameRunning){
+  if (gameRunning && mwSaltoActive) {
+    updateMWSalto(Math.min(delta, 50));
+  }
+
+  if (gameRunning && !mwSaltoActive) {
     dropCounter+=delta;
+
     if(dropCounter>dropInterval){
       drop();
       dropCounter=0;
@@ -3708,7 +3800,6 @@ function update(time=0){
   draw();
   requestAnimationFrame(update);
 }
-
 /* ===== INPUT ===== */
 document.addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft') move(-1);
@@ -3889,7 +3980,7 @@ function restartGame() {
 function dropFast() {
 
   if (!gameRunning || illusion7TrapTriggered) return;
-
+  if (mwSaltoActive) return;
   if (getIllusionRound() === 9) {
 
     createIllusion9DropGroup();
@@ -3917,6 +4008,8 @@ function dropFast() {
     return;
   }
 
+ if (startMWSalto()) return;
+  
   merge(arena, player);
   checkAndClearWords();
   clearDiagonalSixByColor();
