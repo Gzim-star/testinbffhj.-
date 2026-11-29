@@ -3597,6 +3597,7 @@ ctx.fillStyle =
 
 // ===== I10 – M/W DREHUNG + RUBBER IMPACT =====
 
+
 // ===== I10 – 360° M/W DREHUNG + RUBBER IMPACT =====
 const key = `${x},${y}`;
 const impactTime = rubberImpactTimes[key];
@@ -3606,19 +3607,13 @@ const isI10Flipped =
 
 ctx.save();
 
-// Exakte Begrenzung auf das eigene Quadrat
-if (isI10Flipped) {
-  ctx.beginPath();
-  ctx.rect(x, y, 1, 1);
-  ctx.clip();
-}
-
+// Drehmittelpunkt ist exakt die Mitte des Landefeldes
 ctx.translate(x + 0.5, y + 0.5);
 
 let displayLetter = v;
-
 let progress = 1;
 
+// ===== I10 – M/W DREHUNG =====
 if (isI10Flipped && impactTime) {
   const elapsed = Date.now() - impactTime;
 
@@ -3631,15 +3626,17 @@ if (isI10Flipped && impactTime) {
       progress < 0.5
         ? v
         : (v === 'M' ? 'W' : 'M');
+
   } else {
     displayLetter = getI10Letter(y, x);
+    delete rubberImpactTimes[key];
   }
+
 } else if (isI10Flipped) {
   displayLetter = getI10Letter(y, x);
 }
 
-// GUMMI-AUFPRALL
-// GUMMI-AUFPRALL
+// ===== GUMMI-AUFPRALL – ANDERE BUCHSTABEN =====
 if (impactTime && !isI10Flipped) {
   const elapsed = Date.now() - impactTime;
 
@@ -3652,6 +3649,7 @@ if (impactTime && !isI10Flipped) {
     const sy = 1 - squash * 0.16;
 
     ctx.scale(sx, sy);
+
   } else {
     delete rubberImpactTimes[key];
   }
