@@ -2217,6 +2217,7 @@ player.pos.y++;
   }
 }
 // ===== M/W SALTO SENSOR – 2 FELDER VOR LANDUNG =====
+
 // ===== M/W SALTO SENSOR – 1 FELD VOR LANDUNG =====
 function checkMWSaltoSensor() {
 
@@ -2233,10 +2234,12 @@ function checkMWSaltoSensor() {
 
   while (distance < arena.length) {
 
-    player.pos.y = originalY + distance + 1;
+    // Kontakt vom vorherigen Feld aktualisieren
+    player.pos.y = originalY + distance;
+    updateFrameFloorContact();
 
-     // Rahmenboden bei jedem Schritt berücksichtigen
-     updateFrameFloorContact();
+    // Einen Schritt nach unten simulieren
+    player.pos.y++;
 
     if (collide(arena, player)) break;
 
@@ -2252,6 +2255,7 @@ function checkMWSaltoSensor() {
 
   return false;
 }
+
 // ===== M/W SALTO STARTEN =====
 // ===== M/W SALTO STARTEN =====
 function startMWSalto() {
