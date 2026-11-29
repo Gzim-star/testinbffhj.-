@@ -2217,6 +2217,7 @@ player.pos.y++;
   }
 }
 // ===== M/W SALTO SENSOR – 2 FELDER VOR LANDUNG =====
+// ===== M/W SALTO SENSOR – 1 FELD VOR LANDUNG =====
 function checkMWSaltoSensor() {
 
   if (mwSaltoDone || mwSaltoActive) return false;
@@ -2234,7 +2235,8 @@ function checkMWSaltoSensor() {
 
     player.pos.y = originalY + distance + 1;
 
-    updateFrameFloorContact();
+    // Rahmenboden für die Sensorprüfung ignorieren
+    player.frameFloor = null;
 
     if (collide(arena, player)) break;
 
