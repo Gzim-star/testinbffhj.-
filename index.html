@@ -764,8 +764,6 @@ const highlights = Array.from({ length: 20 }, () => Array(12).fill(null));
 let landingEffects = [];
 
 let rubberImpactTimes = {};
-// ===== I10 – M/W DREHUNG =====
-let i10MWRotationTimes = {};
 
 const player = { pos: { x: 0, y: 0 }, letter: '' };
 let targetWord = '';
@@ -2115,13 +2113,7 @@ function merge(arena, player) {
    createLandingEffect(player.pos.x, player.pos.y);
   // GUMMI-EFFEKT BEIM AUFPRALL
    rubberImpact(player.pos.x, player.pos.y);
- // ===== I10 – M/W DREHUNG STARTEN =====
-if (
-  getIllusionRound() === 10 &&
-  (player.letter === 'M' || player.letter === 'W')
-) {
-  i10MWRotationTimes[`${player.pos.x},${player.pos.y}`] = Date.now();
-}
+ 
   // ILLUSION 4 – Buchstabenfarbe speichern
 // Farbe des gelandeten Buchstabens speichern
 illusion4LetterColors[player.pos.y][player.pos.x] =
@@ -3569,34 +3561,6 @@ ctx.fillStyle =
        // ===== RUBBER IMPACT =====
 // ===== RUBBER IMPACT =====
 const key = `${x},${y}`;
-
-// ===== I10 – M/W 360° DREHUNG =====
-const rotationTime = i10MWRotationTimes[key];
-
-if (rotationTime) {
-  const elapsed = Date.now() - rotationTime;
-  const duration = 900;
-
-  if (elapsed < duration) {
-    const progress = elapsed / duration;
-
-    ctx.save();
-    ctx.translate(x + 0.5, y + 0.5);
-    ctx.rotate(progress * Math.PI * 2);
-    ctx.fillText(v, 0, 0);
-    ctx.restore();
-
-    return;
-  }
-
-  // Nach der Drehung M und W tauschen
-  arena[y][x] = v === 'M' ? 'W' : 'M';
-  delete i10MWRotationTimes[key];
-
-  ctx.fillText(arena[y][x], x + 0.5, y + 0.5);
-  return;
-}
-
 const impactTime = rubberImpactTimes[key];
 
 if (impactTime) {
@@ -4002,7 +3966,6 @@ update();
 </script>
 </body>
 </html>
-
 
 
 
