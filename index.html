@@ -2220,7 +2220,7 @@ player.pos.y++;
 
 // ===== M/W SALTO SENSOR – 1 FELD VOR LANDUNG =====
 function checkMWSaltoSensor() {
-
+if (getIllusionRound() !== 10) return false;
   if (mwSaltoDone || mwSaltoActive) return false;
 
   if (player.letter !== 'M' && player.letter !== 'W') {
