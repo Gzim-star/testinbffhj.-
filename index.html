@@ -796,6 +796,7 @@ let kickAnimationLetter = null;
 
 
 // ===== KICK STARTEN =====
+
 function startKickAnimation(arena, player) {
 
   if (kickAnimation.active) return;
@@ -810,7 +811,6 @@ function startKickAnimation(arena, player) {
 
     if (letter === null || letter === undefined) continue;
 
-    // Den auslösenden Hüpf-Buchstaben ausschließen
     if (
       x === player.pos.x &&
       y === player.pos.y
@@ -830,12 +830,12 @@ function startKickAnimation(arena, player) {
     });
   }
 
-  // Ohne getroffene Buchstaben keine Kick-Animation
-  if (kickAnimation.letters.length === 0) return;
+  // Ziele vorbereiten, wenn Buchstaben vorhanden sind
+  if (kickAnimation.letters.length > 0) {
+    assignKickTargets(arena);
+  }
 
-  // Zielpositionen ERST NACH dem Erfassen bestimmen
-  assignKickTargets(arena);
-
+  // Animation IMMER starten, auch wenn der Rahmen leer ist
   kickAnimation.active = true;
   kickAnimation.phase = "landing";
   kickAnimation.startTime = performance.now();
@@ -846,11 +846,12 @@ function startKickAnimation(arena, player) {
     letter: player.letter,
     color: player.color || "#ffffff"
   };
+
+  // Hüpf-Buchstaben aus dem Spielfeld nehmen
+  arena[player.pos.y][player.pos.x] = null;
+  illusion4LetterColors[player.pos.y][player.pos.x] = null;
 }
-// Hüpf-Buchstaben aus dem Spielfeld nehmen.
-// Er wird währenddessen separat animiert.
-arena[player.pos.y][player.pos.x] = null;
-illusion4LetterColors[player.pos.y][player.pos.x] = null;
+
 
 function resetKickAnimation() {
 
