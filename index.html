@@ -759,9 +759,7 @@ const illusion9RainArena =
   Array.from({ length: 20 }, () => Array(12).fill(null));
 
   illusion4LetterColors = Array.from({ length: 20 }, () => Array(12).fill(null));
-// ===== KICK: DAUERHAFTE BUCHSTABEN-DREHUNG =====
-const kickLetterRotations =
-  Array.from({ length: 20 }, () => Array(12).fill(0));
+
 const highlights = Array.from({ length: 20 }, () => Array(12).fill(null));
 let landingEffects = [];
 
@@ -775,418 +773,6 @@ let mwSaltoSwapped = false;
 let mwSaltoDone = false;
 let mwSaltoFastDrop = false;
 const mwSaltoDuration = 100;
-
-// ===== KICK ANIMATION SENSOR =====
-let kickSensorCount = 0;
-let kickSensorWord = "";
-let kickSensorTriggered = false;
-let kickSensorUsed = false;
-// ===== KICK ANIMATION =====
-let kickAnimation = {
-  active: false,
-  phase: "idle",
-  startTime: 0,
-  kicker: null,
-  letters: []
-};
-
-let kickAnimationStartX = 0;
-let kickAnimationStartY = 0;
-let kickAnimationLetter = null;
-
-
-// ===== KICK STARTEN =====
-
-function startKickAnimation(arena, player) {
-
-  if (kickAnimation.active) return;
-
-  kickAnimation.letters = [];
-
-  // Nur Buchstaben im Originalrahmen erfassen
-  for (let y = frameY; y < frameY + frameH; y++) {
-
-    const x = frameX;
-    const letter = arena[y]?.[x];
-
-    if (letter === null || letter === undefined) continue;
-
-    if (
-      x === player.pos.x &&
-      y === player.pos.y
-    ) continue;
-
-    kickAnimation.letters.push({
-      letter: letter,
-      x: x,
-      y: y,
-      startX: x,
-      startY: y,
-      targetX: null,
-      targetY: null,
-      rotation: 0,
-      color: illusion4LetterColors[y][x] || "#ffffff",
-      active: true
-    });
-  }
-
-  // Ziele vorbereiten, wenn Buchstaben vorhanden sind
-  if (kickAnimation.letters.length > 0) {
-    assignKickTargets(arena);
-  }
-
-  // Animation IMMER starten, auch wenn der Rahmen leer ist
-  kickAnimation.active = true;
-  kickAnimation.phase = "landing";
-  kickAnimation.startTime = performance.now();
-
-  kickAnimation.kicker = {
-    x: player.pos.x,
-    y: player.pos.y,
-    letter: player.letter,
-    color: player.color || "#ffffff"
-  };
-
-  // Hüpf-Buchstaben aus dem Spielfeld nehmen
-  arena[player.pos.y][player.pos.x] = null;
-  illusion4LetterColors[player.pos.y][player.pos.x] = null;
-}
-
-
-function resetKickAnimation() {
-
-  kickAnimation.active = false;
-  kickAnimation.phase = "idle";
-  kickAnimation.startTime = 0;
-  kickAnimation.kicker = null;
-  kickAnimation.letters = [];
-
-  kickSensorCount = 0;
-  kickSensorWord = "";
-  kickSensorTriggered = false;
-
-  kickLetterRotations.forEach(row => row.fill(0));
-}
-
-
-function updateKickAnimation(now) {
-
-  if (!kickAnimation.active) return;
-
-  const elapsed = now - kickAnimation.startTime;
-
-  // 1. Landing- und Gummi-Effekt abwarten
-  if (kickAnimation.phase === "landing") {
-
-    if (elapsed >= 300) {
-      kickAnimation.phase = "hop";
-      kickAnimation.startTime = now;
-    }
-
-    return;
-  }
-
-  // 2. Hüpfbewegung mit Rechts-links-Wackeln
-  if (kickAnimation.phase === "hop") {
-
-    // Nach dem Kontakt mit dem Originalrahmen
-    if (elapsed >= 900) {
-
-      kickAnimation.letters.forEach(item => {
-
-        if (!item.active) return;
-
-        arena[item.y][item.x] = null;
-        illusion4LetterColors[item.y][item.x] = null;
-        kickLetterRotations[item.y][item.x] = 0;
-      });
-
-      kickAnimation.phase = "kick";
-      kickAnimation.startTime = now;
-    }
-
-    return;
-  }
-
-  // 3. Buchstaben fliegen aus dem Originalrahmen
-  if (kickAnimation.phase === "kick") {
-
-    if (elapsed >= 650) {
-
-      kickAnimation.letters.forEach(item => {
-
-        if (!item.active) return;
-
-        arena[item.targetY][item.targetX] = item.letter;
-
-        illusion4LetterColors[item.targetY][item.targetX] =
-          item.color === "#ffffff" ? null : item.color;
-
-        kickLetterRotations[item.targetY][item.targetX] =
-          item.rotation * Math.PI / 180;
-      });
-
-      kickAnimation.phase = "exit";
-      kickAnimation.startTime = now;
-    }
-
-    return;
-  }
-
-  // 4. Kick-Buchstabe verschwindet nach oben
-  if (kickAnimation.phase === "exit") {
-
-    if (elapsed >= 250) {
-
-      kickAnimation.active = false;
-      kickAnimation.phase = "idle";
-      kickAnimation.kicker = null;
-      kickAnimation.letters = [];
-
-      checkAndClearWords();
-      clearDiagonalSixByColor();
-      resetPlayer();
-    }
-  }
-}
-
-
-
-// ===== KICK ANIMATION ZEICHNEN =====
-
-function drawKickAnimation() {
-
-  if (!kickAnimation.active || !kickAnimation.kicker) return;
-
-  const now = performance.now();
-  const elapsed = now - kickAnimation.startTime;
-  const kicker = kickAnimation.kicker;
-
-function drawKickLetter(letter, x, y, color, rotation = 0) {
-
-  ctx.save();
-
-  // Exakte Mitte des Rasterfeldes
-  ctx.translate(x, y);
-  ctx.rotate(rotation);
-
-  // Gleiche Schrift wie normale Arena-Buchstaben
-  ctx.font = "1px monospace";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillStyle = color;
-
-  ctx.fillText(letter, 0, 0);
-
-  ctx.restore();
-}
-
-  const frameTargetX = frameX + 0.5;
-  const frameTargetY = frameY + frameH / 2;
-
-  // 1. Landing
-  if (kickAnimation.phase === "landing") {
-
-    drawKickLetter(
-      kicker.letter,
-      kicker.x + 0.5,
-      kicker.y + 0.5,
-      kicker.color
-    );
-  }
-
-  // 2. Hüpfen mit Rechts-links-Wackeln
-  if (kickAnimation.phase === "hop") {
-
-    const p = Math.min(elapsed / 900, 1);
-    const eased = 1 - Math.pow(1 - p, 3);
-
-    const startX = kicker.x + 0.5;
-    const startY = kicker.y + 0.5;
-
-    // Grundbewegung zum Originalrahmen
-    const baseX =
-      startX + (frameTargetX - startX) * eased;
-
-    const baseY =
-      startY + (frameTargetY - startY) * eased;
-
-    // Drei unruhige Rechts-links-Bewegungen
-    const wobble =
-      Math.sin(p * Math.PI * 6) * 0.32 * (1 - p);
-
-    // Hüpfen nach oben
-    const jump =
-      Math.sin(p * Math.PI) * 1.4;
-
-    drawKickLetter(
-      kicker.letter,
-      baseX + wobble,
-      baseY - jump,
-      kicker.color
-    );
-  }
-
-  // 3. Kontakt am Rahmen und Kick
-  if (kickAnimation.phase === "kick") {
-
-    drawKickLetter(
-      kicker.letter,
-      frameTargetX,
-      frameTargetY,
-      kicker.color
-    );
-
-    const p = Math.min(elapsed / 650, 1);
-    const eased = 1 - Math.pow(1 - p, 3);
-
-    kickAnimation.letters.forEach(item => {
-
-      if (!item.active) return;
-
-      const x = item.startX + 0.5 +
-        (item.targetX - item.startX) * eased;
-
-      const y = item.startY + 0.5 +
-        (item.targetY - item.startY) * eased -
-        Math.sin(p * Math.PI) * 0.8;
-
-      const rotation =
-        (item.rotation * Math.PI / 180) * eased;
-
-      drawKickLetter(
-        item.letter,
-        x,
-        y,
-        item.color,
-        rotation
-      );
-    });
-  }
-
-  // 4. Nach oben verschwinden
-  if (kickAnimation.phase === "exit") {
-
-    const p = Math.min(elapsed / 250, 1);
-
-    drawKickLetter(
-      kicker.letter,
-      frameTargetX,
-      frameTargetY - p * 2,
-      kicker.color
-    );
-  }
-}
-
-
-// ===== KICK SENSOR =====
-// ===== KICK SENSOR =====
-function checkKickSensor(arena) {
-
-  // Neues Hint-Wort: Sensor zurücksetzen
-  if (kickSensorWord !== targetWord) {
-    kickSensorWord = targetWord;
-    kickSensorCount = 0;
-    kickSensorTriggered = false;
-    kickSensorUsed = false;
-  }
-
-  // Sensor ist scharf: Der nächste Buchstabe löst den Kick aus
-  if (kickSensorTriggered && !kickSensorUsed) {
-    kickSensorUsed = true;
-    return true;
-  }
-
-  // Nur Buchstaben im Originalrahmen zählen
-  let count = 0;
-
-  for (let y = frameY; y < frameY + frameH; y++) {
-    const letter = arena[y]?.[frameX];
-
-    if (letter !== null && letter !== undefined) {
-      count++;
-    }
-  }
-
-  kickSensorCount = count;
-
-  // Beim 7. Buchstaben nur scharf schalten
-  if (count >= 7 && !kickSensorTriggered) {
-    kickSensorTriggered = true;
-  }
-
-  return false;
-}
-
-// ===== ZIELPOSITIONEN VORBEREITEN =====
-
-
-function assignKickTargets(arena) {
-
-  const positions = [];
-  const reserved = new Set();
-
-  // Nur freie Felder AUSSERHALB des Originalrahmens
-  for (let y = 0; y < arena.length; y++) {
-    for (let x = 0; x < arena[y].length; x++) {
-
-      const insideOriginalFrame =
-        x === frameX &&
-        y >= frameY &&
-        y < frameY + frameH;
-
-      if (insideOriginalFrame) continue;
-
-      // Bereits belegte Felder ausschließen
-      if (arena[y][x] !== null &&
-          arena[y][x] !== undefined) continue;
-
-      if (illusion9RainArena[y][x] !== null &&
-          illusion9RainArena[y][x] !== undefined) continue;
-
-      positions.push({ x, y });
-    }
-  }
-
-  // Zufällige Reihenfolge
-  for (let i = positions.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [positions[i], positions[j]] =
-      [positions[j], positions[i]];
-  }
-
-  const rotations = [0, 90, 180, 270];
-
-  // Jedes Zielfeld ausdrücklich reservieren
-  kickAnimation.letters.forEach((item, i) => {
-
-    if (!positions[i]) {
-      item.active = false;
-      return;
-    }
-
-    const target = positions[i];
-    const key = `${target.x},${target.y}`;
-
-    if (reserved.has(key)) {
-      item.active = false;
-      return;
-    }
-
-    reserved.add(key);
-
-    item.targetX = target.x;
-    item.targetY = target.y;
-
-    item.rotation =
-      rotations[Math.floor(Math.random() * rotations.length)];
-
-    item.active = true;
-  });
-}
-
-
-
 
 let targetWord = '';
 let gameRunning = false;
@@ -2535,10 +2121,7 @@ function merge(arena, player) {
    createLandingEffect(player.pos.x, player.pos.y);
   // GUMMI-EFFEKT BEIM AUFPRALL
    rubberImpact(player.pos.x, player.pos.y);
- // KICK-SENSOR
-if (checkKickSensor(arena)) {
-  startKickAnimation(arena, player);
-}
+ 
   // ILLUSION 4 – Buchstabenfarbe speichern
 // Farbe des gelandeten Buchstabens speichern
 illusion4LetterColors[player.pos.y][player.pos.x] =
@@ -2581,7 +2164,7 @@ if(getIllusionRound() === 4){
 function move(dir) {
 
   if (!gameRunning) return;
-  if (kickAnimation.active) return;
+
   player.pos.x += dir;
 
   if (collide(arena, player)) {
@@ -2599,8 +2182,7 @@ function move(dir) {
   }
 }
 function drop() {
-  
-  if (kickAnimation.active) return;
+
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
   
@@ -2629,7 +2211,6 @@ player.pos.y++;
    
     
     merge(arena, player);
-    if (kickAnimation.active) return;
     checkAndClearWords();
     clearDiagonalSixByColor();
     resetPlayer();
@@ -4176,36 +3757,37 @@ ctx.fillStyle =
    illusion4LetterColors[y][x] ||
      COLORS[(x+y)%COLORS.length]; 
        // ===== RUBBER IMPACT =====
-
- // ===== RUBBER IMPACT + KICK ROTATION =====
+// ===== RUBBER IMPACT =====
 const key = `${x},${y}`;
 const impactTime = rubberImpactTimes[key];
-const rotation = kickLetterRotations[y][x] || 0;
-
-ctx.save();
-
-ctx.translate(x + 0.5, y + 0.5);
-ctx.rotate(rotation);
 
 if (impactTime) {
   const elapsed = Date.now() - impactTime;
 
   if (elapsed < 300) {
+
     const progress = elapsed / 300;
+
+    // Erst zusammendrücken, dann zurückfedern
     const squash = Math.sin(progress * Math.PI * 2);
 
     const sx = 1 + squash * 0.16;
     const sy = 1 - squash * 0.16;
 
+    ctx.save();
+    ctx.translate(x + 0.5, y + 0.5);
     ctx.scale(sx, sy);
+    ctx.fillText(v, 0, 0);
+    ctx.restore();
+
   } else {
     delete rubberImpactTimes[key];
+    ctx.fillText(v, x + 0.5, y + 0.5);
   }
+
+} else {
+  ctx.fillText(v, x + 0.5, y + 0.5);
 }
-
-ctx.fillText(v, 0, 0);
-ctx.restore();
-
     }
   });
 });
@@ -4327,7 +3909,6 @@ if (mwSaltoActive) {
 
 
   drawLandingEffects();
-  drawKickAnimation();
  }
 }
 
@@ -4338,8 +3919,6 @@ function update(time=0){
   const delta = time - lastTime;
   lastTime=time;
 
-  updateKickAnimation(performance.now());
-  
   if (gameRunning && mwSaltoActive) {
     updateMWSalto(Math.min(delta, 50));
   }
@@ -4451,8 +4030,6 @@ function startGame() {
   wrongLimitTriggered = false;
   wrongCount = 0;
 
-  resetKickAnimation();
-  
   updateWrongPoints();
 
   shuffleIllusions();
@@ -4491,8 +4068,6 @@ function restartGame() {
     resumeManagedTimers();
   }
   initAudio();
-
-  resetKickAnimation();
   
   wrongCount = 0;
   updateWrongPoints();
@@ -4546,8 +4121,7 @@ function restartGame() {
 }
 
 function dropFast() {
-  
-  if (kickAnimation.active) return;
+
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
   if (getIllusionRound() === 9) {
@@ -4590,7 +4164,6 @@ player.pos.y++;
  
   
   merge(arena, player);
-  if (kickAnimation.active) return;
   checkAndClearWords();
   clearDiagonalSixByColor();
   resetPlayer();
