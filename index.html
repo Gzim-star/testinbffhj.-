@@ -1092,38 +1092,34 @@ function checkKickSensor(player) {
 
 
 // ===== ZIELPOSITIONEN VORBEREITEN =====
+
 function assignKickTargets(arena) {
 
   const positions = [];
 
-  // Positionen der Buchstaben, die herausgekickt werden
-  const movingPositions = new Set(
-    kickAnimation.letters.map(item =>
-      `${item.x},${item.y}`
-    )
-  );
-
-  // Freie Felder und die später frei werdenden Quellfelder
+  // Nur freie Felder AUSSERHALB des Originalrahmens
   for (let y = 0; y < arena.length; y++) {
     for (let x = 0; x < arena[y].length; x++) {
 
-      const key = `${x},${y}`;
+      // Originalrahmen vollständig ausschließen
+      const insideOriginalFrame =
+        x === frameX &&
+        y >= frameY &&
+        y < frameY + frameH;
 
-      const isMovingSource = movingPositions.has(key);
+      if (insideOriginalFrame) continue;
 
-      const isFree =
-        arena[y][x] === null &&
-        illusion9RainArena[y][x] === null;
+      // Bereits belegte Felder nicht verwenden
+      if (arena[y][x] !== null) continue;
 
-      if (isFree || isMovingSource) {
-        positions.push({ x, y });
-      }
+      if (illusion9RainArena[y][x] !== null) continue;
+
+      positions.push({ x, y });
     }
   }
 
-  // Freie Positionen zufällig mischen
+  // Zufällige Reihenfolge
   for (let i = positions.length - 1; i > 0; i--) {
-
     const j = Math.floor(Math.random() * (i + 1));
 
     [positions[i], positions[j]] =
@@ -1132,6 +1128,7 @@ function assignKickTargets(arena) {
 
   const rotations = [0, 90, 180, 270];
 
+  // Jeder Rahmenbuchstabe erhält ein eigenes Zielfeld
   kickAnimation.letters.forEach((item, i) => {
 
     if (!positions[i]) {
@@ -1144,8 +1141,11 @@ function assignKickTargets(arena) {
 
     item.rotation =
       rotations[Math.floor(Math.random() * rotations.length)];
+
+    item.active = true;
   });
 }
+
 
 
 let targetWord = '';
