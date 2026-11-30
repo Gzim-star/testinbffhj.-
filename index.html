@@ -962,20 +962,24 @@ function drawKickAnimation() {
   const elapsed = now - kickAnimation.startTime;
   const kicker = kickAnimation.kicker;
 
-  function drawKickLetter(letter, x, y, color, rotation = 0) {
+function drawKickLetter(letter, x, y, color, rotation = 0) {
 
-    ctx.save();
-    ctx.translate(x, y);
-    ctx.rotate(rotation);
+  ctx.save();
 
-    ctx.fillStyle = color;
-    ctx.font = "0.8px 'Press Start 2P'";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText(letter, 0, 0);
+  // Exakte Mitte des Rasterfeldes
+  ctx.translate(x, y);
+  ctx.rotate(rotation);
 
-    ctx.restore();
-  }
+  // Gleiche Schrift wie normale Arena-Buchstaben
+  ctx.font = "1px monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+  ctx.fillStyle = color;
+
+  ctx.fillText(letter, 0, 0);
+
+  ctx.restore();
+}
 
   const frameTargetX = frameX + 0.5;
   const frameTargetY = frameY + frameH / 2;
