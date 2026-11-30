@@ -1120,15 +1120,16 @@ function checkKickSensor(arena) {
 
 // ===== ZIELPOSITIONEN VORBEREITEN =====
 
+
 function assignKickTargets(arena) {
 
   const positions = [];
+  const reserved = new Set();
 
   // Nur freie Felder AUSSERHALB des Originalrahmens
   for (let y = 0; y < arena.length; y++) {
     for (let x = 0; x < arena[y].length; x++) {
 
-      // Originalrahmen vollständig ausschließen
       const insideOriginalFrame =
         x === frameX &&
         y >= frameY &&
@@ -1136,10 +1137,12 @@ function assignKickTargets(arena) {
 
       if (insideOriginalFrame) continue;
 
-      // Bereits belegte Felder nicht verwenden
-      if (arena[y][x] !== null) continue;
+      // Bereits belegte Felder ausschließen
+      if (arena[y][x] !== null &&
+          arena[y][x] !== undefined) continue;
 
-      if (illusion9RainArena[y][x] !== null) continue;
+      if (illusion9RainArena[y][x] !== null &&
+          illusion9RainArena[y][x] !== undefined) continue;
 
       positions.push({ x, y });
     }
@@ -1148,14 +1151,13 @@ function assignKickTargets(arena) {
   // Zufällige Reihenfolge
   for (let i = positions.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-
     [positions[i], positions[j]] =
       [positions[j], positions[i]];
   }
 
   const rotations = [0, 90, 180, 270];
 
-  // Jeder Rahmenbuchstabe erhält ein eigenes Zielfeld
+  // Jedes Zielfeld ausdrücklich reservieren
   kickAnimation.letters.forEach((item, i) => {
 
     if (!positions[i]) {
@@ -1163,8 +1165,18 @@ function assignKickTargets(arena) {
       return;
     }
 
-    item.targetX = positions[i].x;
-    item.targetY = positions[i].y;
+    const target = positions[i];
+    const key = `${target.x},${target.y}`;
+
+    if (reserved.has(key)) {
+      item.active = false;
+      return;
+    }
+
+    reserved.add(key);
+
+    item.targetX = target.x;
+    item.targetY = target.y;
 
     item.rotation =
       rotations[Math.floor(Math.random() * rotations.length)];
@@ -1172,6 +1184,7 @@ function assignKickTargets(arena) {
     item.active = true;
   });
 }
+
 
 
 
