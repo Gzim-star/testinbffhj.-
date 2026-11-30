@@ -765,6 +765,268 @@ let landingEffects = [];
 
 let rubberImpactTimes = {};
 
+/* ===== KICK ANIMATION ===== */
+
+let kickAnimation = {
+  active: false,
+  phase: 'idle',
+  startTime: 0,
+  duration: 900,
+  letters: [],
+  kicker: null,
+  targets: []
+};
+
+let kickSensorTriggered = false;
+let kickSensorUsed = false;
+
+
+/* ===== KICK TARGETS ===== */
+
+function assignKickTargets() {
+  const positions = [];
+
+  for (let y = 0; y < arena.length; y++) {
+    for (let x = 0; x < arena[0].length; x++) {
+
+      if (
+        x === frameX &&
+        y >= frameY &&
+        y < frameY + frameH
+      ) continue;
+
+      if (arena[y][x] !== null) continue;
+      if (illusion9RainArena[y][x] !== null) continue;
+
+      positions.push({ x, y });
+    }
+  }
+
+  for (let i = positions.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [positions[i], positions[j]] =
+      [positions[j], positions[i]];
+  }
+
+  return positions;
+}
+
+
+/* ===== START KICK ===== */
+
+function startKickAnimation() {
+
+  if (kickAnimation.active || kickSensorUsed) return;
+
+  const letters = [];
+
+  for (let y = frameY; y < frameY + frameH; y++) {
+
+    const letter = arena[y][frameX];
+
+    if (letter !== null) {
+      letters.push({
+        letter,
+        startX: frameX,
+        startY: y,
+        targetX: 0,
+        targetY: 0,
+        rotation: 0
+      });
+    }
+  }
+
+  if (letters.length === 0) return;
+
+  const targets = assignKickTargets();
+
+  if (targets.length < letters.length) return;
+
+  const rotations = [0, 90, 180, 270];
+
+  letters.forEach((item, index) => {
+    item.targetX = targets[index].x;
+    item.targetY = targets[index].y;
+
+    item.rotation =
+      rotations[Math.floor(Math.random() * rotations.length)];
+  });
+
+  kickAnimation.letters = letters;
+  kickAnimation.targets = targets;
+
+  kickAnimation.kicker = {
+    x: player.pos.x,
+    y: player.pos.y,
+    letter: player.letter
+  };
+
+  kickAnimation.phase = 'hop';
+  kickAnimation.startTime = performance.now();
+  kickAnimation.active = true;
+  kickSensorUsed = true;
+
+  letters.forEach(item => {
+    arena[item.startY][item.startX] = null;
+    illusion4LetterColors[item.startY][item.startX] = null;
+  });
+}
+
+
+/* ===== UPDATE KICK ===== */
+
+function updateKickAnimation(now) {
+
+  if (!kickAnimation.active) return;
+
+  const elapsed = now - kickAnimation.startTime;
+
+  if (
+    kickAnimation.phase === 'hop' &&
+    elapsed >= 300
+  ) {
+    kickAnimation.phase = 'fly';
+    kickAnimation.startTime = now;
+  }
+
+  if (kickAnimation.phase === 'fly') {
+
+    const progress = Math.min(
+      (now - kickAnimation.startTime) /
+      kickAnimation.duration,
+      1
+    );
+
+    if (progress >= 1) {
+
+      kickAnimation.letters.forEach(item => {
+
+        arena[item.targetY][item.targetX] = item.letter;
+
+        kickLetterRotations[item.targetY][item.targetX] =
+          item.rotation * Math.PI / 180;
+      });
+
+      kickAnimation.phase = 'idle';
+      kickAnimation.active = false;
+      kickAnimation.letters = [];
+      kickAnimation.targets = [];
+      kickAnimation.kicker = null;
+
+      checkAndClearWords();
+    }
+  }
+}
+
+
+/* ===== DRAW KICK ===== */
+
+function drawKickAnimation() {
+
+  if (!kickAnimation.active) return;
+
+  if (kickAnimation.phase === 'hop') {
+
+    const progress = Math.min(
+      (performance.now() - kickAnimation.startTime) / 300,
+      1
+    );
+
+    if (kickAnimation.kicker) {
+
+      const startX = kickAnimation.kicker.x + 0.5;
+      const startY = kickAnimation.kicker.y + 0.5;
+
+      const targetX = frameX + 0.5;
+      const targetY = frameY + frameH / 2;
+
+      const eased = progress * progress * (3 - 2 * progress);
+
+      const x = startX + (targetX - startX) * eased;
+      const y =
+        startY + (targetY - startY) * eased -
+        Math.sin(progress * Math.PI) * 1.2;
+
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '1px monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+
+      ctx.fillText(
+        kickAnimation.kicker.letter,
+        x,
+        y
+      );
+
+      ctx.restore();
+    }
+
+    return;
+  }
+
+  if (kickAnimation.phase !== 'fly') return;
+
+  const progress = Math.min(
+    (performance.now() - kickAnimation.startTime) /
+    kickAnimation.duration,
+    1
+  );
+
+  const eased = progress * progress * (3 - 2 * progress);
+
+  kickAnimation.letters.forEach(item => {
+
+    const x =
+      item.startX + 0.5 +
+      (item.targetX - item.startX) * eased;
+
+    const y =
+      item.startY + 0.5 +
+      (item.targetY - item.startY) * eased -
+      Math.sin(progress * Math.PI) * 0.8;
+
+    ctx.save();
+
+    ctx.translate(x, y);
+    ctx.rotate(item.rotation * Math.PI / 180);
+
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '1px monospace';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+
+    ctx.fillText(item.letter, 0, 0);
+
+    ctx.restore();
+  });
+}
+
+
+/* ===== KICK SENSOR ===== */
+
+function checkKickSensor() {
+
+  if (kickSensorUsed || kickAnimation.active) return false;
+
+  let count = 0;
+
+  for (let y = frameY; y < frameY + frameH; y++) {
+    if (arena[y][frameX] !== null) {
+      count++;
+    }
+  }
+
+  if (count >= 7) {
+    kickSensorTriggered = true;
+    startKickAnimation();
+
+    return kickAnimation.active;
+  }
+
+  return false;
+}
+
 const player = { pos: { x: 0, y: 0 }, letter: '' };
 // ===== M/W SALTO =====
 let mwSaltoActive = false;
@@ -2182,7 +2444,7 @@ function move(dir) {
   }
 }
 function drop() {
-
+  if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
   
@@ -2211,6 +2473,7 @@ player.pos.y++;
    
     
     merge(arena, player);
+    if (checkKickSensor()) return;
     checkAndClearWords();
     clearDiagonalSixByColor();
     resetPlayer();
@@ -4121,7 +4384,7 @@ function restartGame() {
 }
 
 function dropFast() {
-
+  if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
   if (getIllusionRound() === 9) {
@@ -4164,6 +4427,7 @@ player.pos.y++;
  
   
   merge(arena, player);
+  if (checkKickSensor()) return;
   checkAndClearWords();
   clearDiagonalSixByColor();
   resetPlayer();
