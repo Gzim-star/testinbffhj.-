@@ -1009,6 +1009,7 @@ function drawKickAnimation() {
 }
 
 
+
 function checkKickSensor() {
   if (
     kickSensorUsed ||
@@ -1018,21 +1019,36 @@ function checkKickSensor() {
     targetWord.length !== 10
   ) return false;
 
-  // Die ersten 7 Buchstaben des echten Hint-Wortes prüfen.
-for (let i = 0; i < 7; i++) {
+  const frameLetters = [];
 
-  if (
-    arena[frameY + frameH - 1 - i][frameX] !== targetWord[i]
+  // Vorhandene Buchstaben von unten nach oben sammeln.
+  for (
+    let y = frameY + frameH - 1;
+    y >= frameY;
+    y--
   ) {
-    return false;
+    const letter = arena[y][frameX];
+
+    if (letter !== null) {
+      frameLetters.push(letter);
+    }
   }
-}
+
+  if (frameLetters.length < 7) return false;
+
+  // Die ersten sieben Buchstaben des echten Hint-Wortes prüfen.
+  for (let i = 0; i < 7; i++) {
+    if (frameLetters[i] !== targetWord[i]) {
+      return false;
+    }
+  }
 
   kickSensorTriggered = true;
   startKickAnimation();
 
   return kickAnimation.active;
 }
+
 
 
 
