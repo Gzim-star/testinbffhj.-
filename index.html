@@ -784,6 +784,8 @@ let kickSensorUsed = false;
 const kickLetterRotations =
   Array.from({ length: 20 }, () => Array(12).fill(0));
 
+const kickLetterLocked =
+  Array.from({ length: 20 }, () => Array(12).fill(false));
 
 function assignKickTargets() {
   const positions = [];
@@ -912,6 +914,7 @@ function updateKickAnimation(now) {
 
         kickLetterRotations[item.targetY][item.targetX] =
           item.rotation * Math.PI / 180;
+         kickLetterLocked[item.targetY][item.targetX] = true;
       });
 
       kickAnimation.phase = 'idle';
@@ -3156,6 +3159,8 @@ function clearDiagonalSixByColor(){
       arena[y][x] = null;
       illusion9RainArena[y][x] = null;
       illusion4LetterColors[y][x] = null;
+      kickLetterLocked[y][x] = false;
+      kickLetterRotations[y][x] = 0;
       
     });
 
@@ -3257,6 +3262,13 @@ function applyGravity() {
 
         segmentStart = y;
       }
+     
+      if (kickLetterLocked[y][x]) {
+
+        compactSegment(segmentStart, y - 1);
+
+        segmentStart = y + 1;
+       }
     }
 
     compactSegment(segmentStart, arena.length - 1);
