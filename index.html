@@ -3219,11 +3219,18 @@ function applyGravity() {
             arena[writeY][x] = originalLetter;
             illusion9RainArena[writeY][x] = rainLetter;
 
+            kickLetterRotations[writeY][x] =
+            originalLetter !== null
+            ? kickLetterRotations[readY][x]
+            : 0;
+
+            kickLetterRotations[readY][x] = 0;
+            
             arena[readY][x] = null;
             illusion9RainArena[readY][x] = null;
 
             illusion4LetterColors[writeY][x] =
-              illusion4LetterColors[readY][x];
+            illusion4LetterColors[readY][x];
 
             illusion4LetterColors[readY][x] = null;
 
@@ -3238,7 +3245,7 @@ function applyGravity() {
         arena[y][x] = null;
         illusion9RainArena[y][x] = null;
         illusion4LetterColors[y][x] = null;
-        
+        kickLetterRotations[y][x] = 0;
       }
     }
 
