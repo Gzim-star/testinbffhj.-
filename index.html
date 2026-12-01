@@ -65,6 +65,23 @@ canvas {
   height: auto;
 }
 
+/* ===== WORD FALL – QUERFORMAT ===== */
+@media (orientation: landscape) {
+  .game {
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: 100vh;
+    height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+  }
+
+  canvas {
+    width: 360px;
+    max-width: calc(100vh - 20px);
+  }
+}
+
 #introScreen {
   position: fixed;
   inset: 0;
