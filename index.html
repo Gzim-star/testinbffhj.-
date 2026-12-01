@@ -765,6 +765,7 @@ let landingEffects = [];
 
 let rubberImpactTimes = {};
 
+
 /* ===== KICK ANIMATION ===== */
 
 let kickAnimation = {
@@ -780,8 +781,9 @@ let kickAnimation = {
 let kickSensorTriggered = false;
 let kickSensorUsed = false;
 
+const kickLetterRotations =
+  Array.from({ length: 20 }, () => Array(12).fill(0));
 
-/* ===== KICK TARGETS ===== */
 
 function assignKickTargets() {
   const positions = [];
@@ -812,11 +814,10 @@ function assignKickTargets() {
 }
 
 
-/* ===== START KICK ===== */
-
 function startKickAnimation() {
-
   if (kickAnimation.active || kickSensorUsed) return;
+
+  if (frameH !== 10) return;
 
   const letters = [];
 
@@ -827,6 +828,7 @@ function startKickAnimation() {
     if (letter !== null) {
       letters.push({
         letter,
+        color: illusion4LetterColors[y][frameX],
         startX: frameX,
         startY: y,
         targetX: 0,
@@ -847,7 +849,6 @@ function startKickAnimation() {
   letters.forEach((item, index) => {
     item.targetX = targets[index].x;
     item.targetY = targets[index].y;
-
     item.rotation =
       rotations[Math.floor(Math.random() * rotations.length)];
   });
@@ -864,31 +865,34 @@ function startKickAnimation() {
   kickAnimation.phase = 'hop';
   kickAnimation.startTime = performance.now();
   kickAnimation.active = true;
-  kickSensorUsed = true;
 
-  letters.forEach(item => {
-    arena[item.startY][item.startX] = null;
-    illusion4LetterColors[item.startY][item.startX] = null;
-  });
+  kickSensorUsed = true;
 }
 
 
-/* ===== UPDATE KICK ===== */
-
 function updateKickAnimation(now) {
-
   if (!kickAnimation.active) return;
 
   const elapsed = now - kickAnimation.startTime;
 
+  // HÜPFPHASE
   if (
     kickAnimation.phase === 'hop' &&
     elapsed >= 300
   ) {
+
+    // Erst jetzt verlassen die Buchstaben den Rahmen.
+    kickAnimation.letters.forEach(item => {
+      arena[item.startY][item.startX] = null;
+      illusion4LetterColors[item.startY][item.startX] = null;
+      kickLetterRotations[item.startY][item.startX] = 0;
+    });
+
     kickAnimation.phase = 'fly';
     kickAnimation.startTime = now;
   }
 
+  // FLUGPHASE
   if (kickAnimation.phase === 'fly') {
 
     const progress = Math.min(
@@ -903,6 +907,9 @@ function updateKickAnimation(now) {
 
         arena[item.targetY][item.targetX] = item.letter;
 
+        illusion4LetterColors[item.targetY][item.targetX] =
+          item.color;
+
         kickLetterRotations[item.targetY][item.targetX] =
           item.rotation * Math.PI / 180;
       });
@@ -914,21 +921,23 @@ function updateKickAnimation(now) {
       kickAnimation.kicker = null;
 
       checkAndClearWords();
+      clearDiagonalSixByColor();
+      resetPlayer();
     }
   }
 }
 
 
-/* ===== DRAW KICK ===== */
-
 function drawKickAnimation() {
-
   if (!kickAnimation.active) return;
 
+  const now = performance.now();
+
+  // HÜPFENDER BUCHSTABE
   if (kickAnimation.phase === 'hop') {
 
     const progress = Math.min(
-      (performance.now() - kickAnimation.startTime) / 300,
+      (now - kickAnimation.startTime) / 300,
       1
     );
 
@@ -940,9 +949,11 @@ function drawKickAnimation() {
       const targetX = frameX + 0.5;
       const targetY = frameY + frameH / 2;
 
-      const eased = progress * progress * (3 - 2 * progress);
+      const eased =
+        progress * progress * (3 - 2 * progress);
 
       const x = startX + (targetX - startX) * eased;
+
       const y =
         startY + (targetY - startY) * eased -
         Math.sin(progress * Math.PI) * 1.2;
@@ -952,28 +963,24 @@ function drawKickAnimation() {
       ctx.font = '1px monospace';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
-
-      ctx.fillText(
-        kickAnimation.kicker.letter,
-        x,
-        y
-      );
-
+      ctx.fillText(kickAnimation.kicker.letter, x, y);
       ctx.restore();
     }
 
     return;
   }
 
+  // FLIEGENDE RAHMENBUCHSTABEN
   if (kickAnimation.phase !== 'fly') return;
 
   const progress = Math.min(
-    (performance.now() - kickAnimation.startTime) /
+    (now - kickAnimation.startTime) /
     kickAnimation.duration,
     1
   );
 
-  const eased = progress * progress * (3 - 2 * progress);
+  const eased =
+    progress * progress * (3 - 2 * progress);
 
   kickAnimation.letters.forEach(item => {
 
@@ -987,45 +994,40 @@ function drawKickAnimation() {
       Math.sin(progress * Math.PI) * 0.8;
 
     ctx.save();
-
     ctx.translate(x, y);
     ctx.rotate(item.rotation * Math.PI / 180);
-
-    ctx.fillStyle = '#ffffff';
+    ctx.fillStyle = item.color || '#ffffff';
     ctx.font = '1px monospace';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'middle';
-
     ctx.fillText(item.letter, 0, 0);
-
     ctx.restore();
   });
 }
 
 
-/* ===== KICK SENSOR ===== */
-
 function checkKickSensor() {
-
-  if (kickSensorUsed || kickAnimation.active) return false;
+  if (
+    kickSensorUsed ||
+    kickAnimation.active ||
+    frameH !== 10
+  ) return false;
 
   let count = 0;
 
   for (let y = frameY; y < frameY + frameH; y++) {
-    if (arena[y][frameX] !== null) {
-      count++;
-    }
+    if (arena[y][frameX] !== null) count++;
   }
 
   if (count >= 7) {
     kickSensorTriggered = true;
     startKickAnimation();
-
     return kickAnimation.active;
   }
 
   return false;
 }
+
 
 const player = { pos: { x: 0, y: 0 }, letter: '' };
 // ===== M/W SALTO =====
@@ -4009,7 +4011,12 @@ drawRoundEightHintLetters();
 arena.forEach((row,y)=>{
   row.forEach((v,x)=>{
     if(v){ 
-
+if (
+  kickAnimation.active &&
+  kickAnimation.phase === 'hop' &&
+  x === kickAnimation.kicker.x &&
+  y === kickAnimation.kicker.y
+) return;
       // Runde 4 Buchstabe unsichtbar
       if(getIllusionRound() === 4 && x === frameX && y === round4InvisibleY){
         return;
@@ -4019,7 +4026,18 @@ ctx.fillStyle =
   highlights[y][x] ||
    illusion4LetterColors[y][x] ||
      COLORS[(x+y)%COLORS.length]; 
-       // ===== RUBBER IMPACT =====
+       
+   const kickRotation = kickLetterRotations[y][x];
+
+if (kickRotation !== 0) {
+  ctx.save();
+  ctx.translate(x + 0.5, y + 0.5);
+  ctx.rotate(kickRotation);
+  ctx.fillText(v, 0, 0);
+  ctx.restore();
+  return;
+}   
+      // ===== RUBBER IMPACT =====
 // ===== RUBBER IMPACT =====
 const key = `${x},${y}`;
 const impactTime = rubberImpactTimes[key];
@@ -4138,7 +4156,7 @@ if (player.color) {
 // ===== M/W SALTO =====
 
  // ===== M/W SALTO WÄHREND DES FALLENS =====
-if (mwSaltoActive) {
+if (!kickAnimation.active && mwSaltoActive) {
 
   const progress = Math.min(
     mwSaltoElapsed / mwSaltoDuration,
@@ -4160,7 +4178,7 @@ if (mwSaltoActive) {
 
   ctx.restore();
 
-} else {
+} else if (!kickAnimation.active) {
 
   ctx.fillText(
     player.letter,
@@ -4172,6 +4190,7 @@ if (mwSaltoActive) {
 
 
   drawLandingEffects();
+  drawKickAnimation();
  }
 }
 
@@ -4179,6 +4198,8 @@ if (mwSaltoActive) {
 let lastTime=0, dropCounter=0, dropInterval=700;
 
 function update(time=0){
+  updateKickAnimation(time);
+  
   const delta = time - lastTime;
   lastTime=time;
 
