@@ -1640,6 +1640,9 @@ function shuffleFrameColors() {
 }
   
 function newTargetWord() {
+
+  kickSensorUsed = false;
+  kickSensorTriggered = false;
   
   opticalHintLandedCount = 0;
   opticalHintShown = false;
@@ -4342,7 +4345,16 @@ function startGame() {
 
 
 function restartGame() {
-   
+
+kickSensorUsed = false;
+kickSensorTriggered = false;
+
+kickAnimation.active = false;
+kickAnimation.phase = 'idle';
+kickAnimation.letters = [];
+kickAnimation.targets = [];
+kickAnimation.kicker = null;
+  
   if (!gameHasStarted) return;
    
      document.body.classList.remove('game-paused');
