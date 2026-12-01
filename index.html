@@ -315,7 +315,38 @@ body.correct-answer-flash::after {
 body.game-paused::after {
   animation-play-state: paused !important;
 }
-  
+ /* ===== WORDFALL – QUERFORMAT ===== */
+@media screen and (orientation: landscape) {
+
+  /* Intro-Bereich */
+  #introScreen {
+    box-sizing: border-box;
+    overflow-y: auto;
+    overflow-x: hidden;
+    max-height: 100vh;
+    padding: 12px;
+  }
+
+  /* Eigenes Spiel um 90 Grad drehen */
+  .game {
+    position: fixed;
+    inset: auto;
+    left: 50%;
+    top: 50%;
+    width: 100vh;
+    height: 100vw;
+    transform: translate(-50%, -50%) rotate(90deg);
+    transform-origin: center center;
+    overflow: hidden;
+  }
+
+  /* Spielfeld passend zur Querformat-Höhe */
+  .game canvas {
+    width: 360px;
+    max-width: calc(100vh - 20px);
+    height: auto;
+  }
+} 
 </style>
 </head>
 
