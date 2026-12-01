@@ -1013,23 +1013,27 @@ function checkKickSensor() {
   if (
     kickSensorUsed ||
     kickAnimation.active ||
-    frameH !== 10
+    frameH !== 10 ||
+    !targetWord ||
+    targetWord.length !== 10
   ) return false;
 
-  let count = 0;
+  // Die ersten 7 Buchstaben des echten Hint-Wortes prüfen.
+  for (let i = 0; i < 7; i++) {
 
-  for (let y = frameY; y < frameY + frameH; y++) {
-    if (arena[y][frameX] !== null) count++;
+    if (
+      arena[frameY + i][frameX] !== targetWord[i]
+    ) {
+      return false;
+    }
   }
 
-  if (count >= 7) {
-    kickSensorTriggered = true;
-    startKickAnimation();
-    return kickAnimation.active;
-  }
+  kickSensorTriggered = true;
+  startKickAnimation();
 
-  return false;
+  return kickAnimation.active;
 }
+
 
 
 const player = { pos: { x: 0, y: 0 }, letter: '' };
