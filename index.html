@@ -2317,12 +2317,18 @@ function collide(arena, player) {
 }
 
 
-function updateFrameFloorContact() {
+
+function updateFrameFloorContact(direction = 1) {
 
   const x = player.pos.x;
   const y = player.pos.y;
 
   player.frameFloor = null;
+
+  const upward =
+    direction === -1 &&
+    getIllusionRound() === 5 &&
+    illusion5FloorOnly;
 
   // Originalrahmen
   if (
@@ -2333,7 +2339,9 @@ function updateFrameFloorContact() {
   ) {
     player.frameFloor = {
       x: frameX,
-      y: frameY + frameH
+      y: upward
+        ? frameY - 1
+        : frameY + frameH
     };
     return;
   }
@@ -2361,11 +2369,14 @@ function updateFrameFloorContact() {
     ) {
       player.frameFloor = {
         x: f.x,
-        y: f.y + h
+        y: upward
+          ? f.y - 1
+          : f.y + h
       };
     }
   });
 }
+
 
 // ===== LIQUID LANDING EFFECT =====
 function createLandingEffect(x, y) {
@@ -3925,6 +3936,9 @@ if(!framesInvisible){
     // Nur der Boden bleibt sichtbar
     ctx.moveTo(frameX + 0.05, frameY + frameH - 0.47);
     ctx.lineTo(frameX + 0.95, frameY + frameH - 0.47);
+  // I5 – Oberer Boden
+    ctx.moveTo(frameX + 0.05, frameY - 0.27);
+    ctx.lineTo(frameX + 0.95, frameY - 0.27);
   } else {
     ctx.strokeRect(
       frameX + 0.05,
@@ -4040,6 +4054,9 @@ if (
   ctx.beginPath();
   ctx.moveTo(f.x + 0.05, f.y + fakeFrameH - 0.47);
   ctx.lineTo(f.x + 0.95, f.y + fakeFrameH - 0.47);
+  // I5 – Oberer Boden des Fake-Rahmens
+  ctx.moveTo(f.x + 0.05, f.y - 0.27);
+  ctx.lineTo(f.x + 0.95, f.y - 0.27);
   ctx.stroke();
 } else {
   ctx.fillRect(f.x + 0.05, f.y - 0.27, 0.9, fakeFrameH - 0.2);
@@ -4474,6 +4491,41 @@ function dropFast() {
 
   }
 
+// ILLUSION 5 – MANUELLER DROP NACH OBEN
+if (
+  getIllusionRound() === 5 &&
+  illusion5FloorOnly
+) {
+
+  while (true) {
+
+    updateFrameFloorContact(-1);
+
+    player.pos.y--;
+
+    // Oben aus dem Spielfeld verschwinden
+    if (player.pos.y < 0) {
+      resetPlayer();
+      return;
+    }
+
+    // Rahmen oder Buchstabe getroffen
+    if (collide(arena, player)) {
+
+      player.pos.y++;
+
+      merge(arena, player);
+
+      checkAndClearWords();
+      clearDiagonalSixByColor();
+      resetPlayer();
+
+      return;
+    }
+  }
+}
+
+  
   while (!collide(arena, player)) {
 
 updateFrameFloorContact();
