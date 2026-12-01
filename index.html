@@ -1019,14 +1019,14 @@ function checkKickSensor() {
   ) return false;
 
   // Die ersten 7 Buchstaben des echten Hint-Wortes prüfen.
-  for (let i = 0; i < 7; i++) {
+for (let i = 0; i < 7; i++) {
 
-    if (
-      arena[frameY + i][frameX] !== targetWord[i]
-    ) {
-      return false;
-    }
+  if (
+    arena[frameY + frameH - 1 - i][frameX] !== targetWord[i]
+  ) {
+    return false;
   }
+}
 
   kickSensorTriggered = true;
   startKickAnimation();
