@@ -4648,14 +4648,17 @@ function deineLetzteFunktion() {
 }
 
 /* ===== AUTOMATISCHE QUERFORMAT-DREHUNG ===== */
-
 function updateLandscapeRotation() {
-  const angle = window.orientation;
   const game = document.querySelector('.game');
-
   if (!game) return;
 
-  if (angle === 90) {
+  const angle = screen.orientation
+    ? screen.orientation.angle
+    : window.orientation;
+
+  const normalized = ((angle % 360) + 360) % 360;
+
+  if (normalized === 90) {
     game.classList.add('landscape-opposite');
   } else {
     game.classList.remove('landscape-opposite');
@@ -4666,6 +4669,7 @@ window.addEventListener('orientationchange', updateLandscapeRotation);
 window.addEventListener('resize', updateLandscapeRotation);
 
 updateLandscapeRotation();
+
 
 </script>
 </script>
