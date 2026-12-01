@@ -335,7 +335,7 @@ body.game-paused::after {
     top: 50%;
     width: 100vh;
     height: 100vw;
-    transform: translate(-50%, -50%) rotate(90deg);
+    transform: translate(-50%, -50%) rotate(-90deg);
     transform-origin: center center;
     overflow: hidden;
   }
@@ -347,6 +347,13 @@ body.game-paused::after {
     height: auto;
   }
 } 
+
+@media screen and (orientation: landscape) {
+  .game.landscape-opposite {
+    transform: translate(-50%, -50%) rotate(90deg) !important;
+  }
+}
+
 </style>
 </head>
 
@@ -4635,6 +4642,32 @@ setInterval(()=>{
 
 },120000);
 update();
+// Deine bisherige letzte Funktion
+function deineLetzteFunktion() {
+  // bestehender Code
+}
+
+/* ===== AUTOMATISCHE QUERFORMAT-DREHUNG ===== */
+
+function updateLandscapeRotation() {
+  const angle = window.orientation;
+  const game = document.querySelector('.game');
+
+  if (!game) return;
+
+  if (angle === 90) {
+    game.classList.add('landscape-opposite');
+  } else {
+    game.classList.remove('landscape-opposite');
+  }
+}
+
+window.addEventListener('orientationchange', updateLandscapeRotation);
+window.addEventListener('resize', updateLandscapeRotation);
+
+updateLandscapeRotation();
+
+</script>
 </script>
 </body>
 </html>
