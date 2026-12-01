@@ -801,7 +801,7 @@ function assignKickTargets() {
 
       if (arena[y][x] !== null) continue;
       if (illusion9RainArena[y][x] !== null) continue;
-
+      if (kickLetterLocked[y][x]) continue;
       positions.push({ x, y });
     }
   }
