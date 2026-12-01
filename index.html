@@ -2384,6 +2384,8 @@ function rubberImpact(x, y) {
 }
   
 function merge(arena, player) { 
+  kickLetterRotations[player.pos.y][player.pos.x] = 0;
+  
   arena[player.pos.y][player.pos.x] = player.letter;
    createLandingEffect(player.pos.x, player.pos.y);
   // GUMMI-EFFEKT BEIM AUFPRALL
