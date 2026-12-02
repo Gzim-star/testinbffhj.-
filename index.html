@@ -349,33 +349,31 @@ body.game-paused::after {
   animation-play-state: paused !important;
 }
 
-
-/* ===== WORDFALL – RESPONSIVE STEUERUNG ===== */
+/* ===== WORDFALL – BUTTONS RESPONSIVE ===== */
 
 @media screen and (orientation: landscape) {
 
-  .hint {
-    font-size: clamp(14px, 3.5vh, 24px);
-    margin-bottom: 3px;
-  }
-
-  .wrong-points {
-    gap: 3px;
-    height: 8px;
-  }
-
   .controls {
     margin-top: 0;
-    gap: clamp(4px, 1vw, 10px);
-    flex-shrink: 0;
+    gap: clamp(3px, calc((60vh - 108px) * 0.0278), 10px);
   }
 
   .controls button {
-    padding: clamp(5px, 1.5vh, 12px)
-             clamp(7px, 1.5vw, 16px);
-    font-size: clamp(14px, 3vh, 22px);
+    padding:
+      clamp(4px, calc((60vh - 108px) * 0.0333), 12px)
+      clamp(5px, calc((60vh - 108px) * 0.0444), 16px);
+
+    font-size: clamp(
+      10px,
+      calc((60vh - 108px) * 0.0611),
+      22px
+    );
+
+    border-width: 1px;
+    border-radius: 7px;
   }
 }
+
 
 </style>
 </head>
