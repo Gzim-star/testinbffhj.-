@@ -3592,7 +3592,8 @@ function startFallingIntroText() {
   if (oldOverlay) oldOverlay.remove();
 
   const rect = canvas.getBoundingClientRect();
-
+  const initialWidth = rect.width;
+  const initialHeight = rect.height;
   const overlay = document.createElement('div');
   overlay.id = 'introPreviewOverlay';
 
@@ -3611,7 +3612,19 @@ function startFallingIntroText() {
   });
 
   document.body.appendChild(overlay);
-// Canvas-Position und Größe bei Zoomänderungen aktualisieren
+const textLayer = document.createElement('div');
+
+Object.assign(textLayer.style, {
+  position: 'absolute',
+  left: '0',
+  top: '0',
+  width: initialWidth + 'px',
+  height: initialHeight + 'px',
+  transformOrigin: 'top left'
+});
+
+overlay.appendChild(textLayer);
+  // Canvas-Position und Größe bei Zoomänderungen aktualisieren
 function syncIntroOverlay() {
   const rect = canvas.getBoundingClientRect();
 
@@ -3619,6 +3632,9 @@ function syncIntroOverlay() {
   overlay.style.top = rect.top + 'px';
   overlay.style.width = rect.width + 'px';
   overlay.style.height = rect.height + 'px';
+
+  const scale = rect.width / initialWidth;
+  textLayer.style.transform = `scale(${scale})`;
 }
   window.addEventListener('resize', syncIntroOverlay);
 
@@ -3715,7 +3731,7 @@ const lineWidth = isSignature
         opacity: '0'
       });
 
-      overlay.appendChild(span);
+      textLayer.appendChild(span);
 
       letters.push({
         element: span,
@@ -3748,7 +3764,7 @@ let signatureOffset = 0;
       opacity: '0'
     });
 
-    overlay.appendChild(span);
+    textLayer.appendChild(span);
 
     letters.push({
       element: span,
@@ -3781,7 +3797,7 @@ let signatureOffset = 0;
       opacity: '0'
     });
 
-    overlay.appendChild(span);
+    textLayer.appendChild(span);
 
     letters.push({
       element: span,
