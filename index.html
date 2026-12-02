@@ -3711,7 +3711,7 @@ if (window.visualViewport) {
     'Built by Gëzim Hasani'
   ];
 //intro 2
-const fontSize = 13;
+const fontSize = 13 * (initialWidth / canvas.width);
 const lineHeight = fontSize * 1.20;
 const totalHeight = lines.length * lineHeight;
 const startY = Math.max(8, (rect.height - totalHeight) / 2);
@@ -3720,7 +3720,7 @@ const letters = [];
 
 lines.forEach((line, row) => {
 //intro 3
-const fontSize = 13;
+const fontSize = 13 * (initialWidth / canvas.width);
 const lineHeight = fontSize * 1.20;
 const cellWidth = fontSize * 0.6;
 
