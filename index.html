@@ -3749,7 +3749,7 @@ const lineWidth = isSignature
   ? prefix.length * cellWidth + signatureWidth
   : line.length * cellWidth;
 
-  const startX = Math.max(4, (rect.width - lineWidth) / 2) -19;
+  const startX = Math.max(4, (rect.width - lineWidth) / 2);
 
   if (isSignature) {
     [...prefix].forEach((char, col) => {
