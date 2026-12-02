@@ -3664,21 +3664,24 @@ if (window.visualViewport) {
     '',
     'Built by Gëzim Hasani'
   ];
+//intro 2
+const fontScale = rect.width / 360;
+const fontSize = Math.max(8, Math.min(13, 13 * fontScale));
+const lineHeight = fontSize * 1.20;
+const totalHeight = lines.length * lineHeight;
+const startY = Math.max(8, (rect.height - totalHeight) / 2);
 
-  const fontSize = Math.max(12, Math.min(13, rect.width / 34));
-  const lineHeight = fontSize * 1.20;
-  const totalHeight = lines.length * lineHeight;
-  const startY = Math.max(8, (rect.height - totalHeight) / 2);
-
-  const letters = [];
+const letters = [];
 
 lines.forEach((line, row) => {
-  const fontSize = Math.max(12, Math.min(13, rect.width / 34));
-  const lineHeight = fontSize * 1.20;
-  const cellWidth = fontSize * 0.6;
+//intro 3
+const fontScale = rect.width / 360;
+const fontSize = Math.max(8, Math.min(13, 13 * fontScale));
+const lineHeight = fontSize * 1.20;
+const cellWidth = fontSize * 0.6;
 
-  const isSignature = row === lines.length - 1;
-  const prefix = isSignature ? 'Built by ' : '';
+const isSignature = row === lines.length - 1;
+const prefix = isSignature ? 'Built by ' : '';
 const signature = 'Gëzim Hasani';
 const signatureSize = fontSize * 1.45;
 
