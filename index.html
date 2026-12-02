@@ -3650,8 +3650,11 @@ function syncIntroOverlay() {
   overlay.style.width = rect.width + 'px';
   overlay.style.height = rect.height + 'px';
 
-  const scale = rect.width / initialWidth;
-  textLayer.style.transform = `scale(${scale})`;
+  const scaleX = rect.width / initialWidth;
+  const scaleY = rect.height / initialHeight;
+
+  textLayer.style.transform =
+    `scale(${scaleX}, ${scaleY})`;
 }
   
   if (window.introCanvasResizeObserver) {
