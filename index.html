@@ -26,10 +26,19 @@ html, body {
 .game {
   position: fixed;
   inset: 0;
+
   display: flex;
   flex-direction: column;
   justify-content: center;
   align-items: center;
+
+  width: 100%;
+  height: 100%;
+  box-sizing: border-box;
+
+  overflow: hidden;
+  padding: 5px;
+  gap: 4px;
 }
 
 .hint {
@@ -60,9 +69,15 @@ canvas {
   background: #000;
   border: none !important;
   display: block;
-  width: 360px;
-  max-width: calc(100vw - 20px);
+
+  width: min(
+    360px,
+    calc(100vw - 20px),
+    calc(60vh - 108px)
+  );
+
   height: auto;
+  flex-shrink: 1;
 }
 
 #introScreen {
@@ -315,30 +330,32 @@ body.correct-answer-flash::after {
 body.game-paused::after {
   animation-play-state: paused !important;
 }
-/* ===== WORDFALL – AUTOMATISCHE QUERFORMAT-ANPASSUNG ===== */
+
+
+/* ===== WORDFALL – RESPONSIVE STEUERUNG ===== */
 
 @media screen and (orientation: landscape) {
 
-  .game {
-    position: fixed;
-    inset: auto;
-    left: 50%;
-    top: 50%;
-    width: 100vh;
-    height: 100vw;
-    box-sizing: border-box;
-    transform-origin: center center;
-    transform:
-      translate(-50%, -50%)
-      rotate(var(--wf-rotation, -90deg))
-      scale(var(--wf-scale, 1));
-    overflow: hidden;
+  .hint {
+    font-size: clamp(14px, 3.5vh, 24px);
+    margin-bottom: 3px;
   }
 
-  .game canvas {
-    width: 360px;
-    max-width: calc(100vh - 20px);
-    height: auto;
+  .wrong-points {
+    gap: 3px;
+    height: 8px;
+  }
+
+  .controls {
+    margin-top: 0;
+    gap: clamp(4px, 1vw, 10px);
+    flex-shrink: 0;
+  }
+
+  .controls button {
+    padding: clamp(5px, 1.5vh, 12px)
+             clamp(7px, 1.5vw, 16px);
+    font-size: clamp(14px, 3vh, 22px);
   }
 }
 
@@ -4630,39 +4647,6 @@ setInterval(()=>{
 
 },120000);
 update();
-/* ===== WORDFALL – AUTOMATISCHE SKALIERUNG ===== */
-
-function fitWordFallLandscape() {
-  const game = document.querySelector('.game');
-
-  if (!game || !window.matchMedia('(orientation: landscape)').matches) {
-    return;
-  }
-
-  game.style.setProperty('--wf-scale', '1');
-
-  requestAnimationFrame(() => {
-    const width = game.scrollWidth;
-    const height = game.scrollHeight;
-
-    const scale = Math.min(
-      window.innerWidth / height,
-      window.innerHeight / width
-    );
-
-    game.style.setProperty(
-      '--wf-scale',
-      Math.min(scale, 1).toString()
-    );
-  });
-}
-
-window.addEventListener('resize', fitWordFallLandscape);
-window.addEventListener('orientationchange', fitWordFallLandscape);
-
-fitWordFallLandscape();
-  
-</script>
 </script>
 </body>
 </html>
