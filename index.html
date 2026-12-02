@@ -95,10 +95,12 @@ canvas {
 
 .title {
   font-family: 'Press Start 2P', monospace;
-  font-size: 32px;
+  font-size: clamp(16px, 8vw, 32px);
   color: white;
   display: flex;
-  gap: 6px;
+  gap: clamp(3px, 1.5vw, 6px);
+  white-space: nowrap;
+  max-width: 100%;
 }
 
 .title span {
@@ -117,14 +119,16 @@ canvas {
 .title span:nth-child(9) { animation-delay: 1.3s; }
 
 .subtitle {
-  margin-top: 25px;
+  margin-top: clamp(12px, 5vw, 25px);
   font-family: 'Press Start 2P', monospace;
-  font-size: 10px;
+  font-size: clamp(6px, 2.5vw, 10px);
   color: rgba(255,255,255,0.8);
   opacity: 0;
   animation: fadeSub 1s ease forwards;
   animation-delay: 1.2s;
-  letter-spacing: 2px;
+  letter-spacing: clamp(1px, 0.5vw, 2px);
+  text-align: center;
+  max-width: 95vw;
 }
   
 @keyframes reveal {
