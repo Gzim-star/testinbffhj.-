@@ -166,7 +166,7 @@ canvas {
   justify-content: center;
   align-items: center;
   gap: 10px;
-  transform: translateY(-3mm);
+  transform: translateY(-5mm);
 }
 
 .controls button {
@@ -3723,7 +3723,7 @@ if (window.visualViewport) {
 const fontSize = 13 * (initialWidth / canvas.width);
 const lineHeight = fontSize * 1.20;
 const totalHeight = lines.length * lineHeight;
-const startY = Math.max(8, (rect.height - totalHeight) / 2);
+const startY = Math.max(8, (rect.height - totalHeight) / 2) -19;
 
 const letters = [];
 
@@ -3749,7 +3749,7 @@ const lineWidth = isSignature
   ? prefix.length * cellWidth + signatureWidth
   : line.length * cellWidth;
 
-  const startX = Math.max(4, (rect.width - lineWidth) / 2);
+  const startX = Math.max(4, (rect.width - lineWidth) / 2) -19;
 
   if (isSignature) {
     [...prefix].forEach((char, col) => {
