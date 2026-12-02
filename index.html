@@ -315,19 +315,10 @@ body.correct-answer-flash::after {
 body.game-paused::after {
   animation-play-state: paused !important;
 }
- /* ===== WORDFALL – QUERFORMAT ===== */
+/* ===== WORDFALL – AUTOMATISCHE QUERFORMAT-ANPASSUNG ===== */
+
 @media screen and (orientation: landscape) {
 
-  /* Intro-Bereich */
-  #introScreen {
-    box-sizing: border-box;
-    overflow-y: auto;
-    overflow-x: hidden;
-    max-height: 100vh;
-    padding: 12px;
-  }
-
-  /* Eigenes Spiel um 90 Grad drehen */
   .game {
     position: fixed;
     inset: auto;
@@ -335,22 +326,19 @@ body.game-paused::after {
     top: 50%;
     width: 100vh;
     height: 100vw;
-    transform: translate(-50%, -50%) rotate(-90deg);
+    box-sizing: border-box;
     transform-origin: center center;
+    transform:
+      translate(-50%, -50%)
+      rotate(var(--wf-rotation, -90deg))
+      scale(var(--wf-scale, 1));
     overflow: hidden;
   }
 
-  /* Spielfeld passend zur Querformat-Höhe */
   .game canvas {
     width: 360px;
     max-width: calc(100vh - 20px);
     height: auto;
-  }
-} 
-
-@media screen and (orientation: landscape) {
-  .game.landscape-opposite {
-    transform: translate(-50%, -50%) rotate(90deg) !important;
   }
 }
 
@@ -4642,35 +4630,38 @@ setInterval(()=>{
 
 },120000);
 update();
-// Deine bisherige letzte Funktion
-function deineLetzteFunktion() {
-  // bestehender Code
-}
+/* ===== WORDFALL – AUTOMATISCHE SKALIERUNG ===== */
 
-/* ===== AUTOMATISCHE QUERFORMAT-DREHUNG ===== */
-function updateLandscapeRotation() {
+function fitWordFallLandscape() {
   const game = document.querySelector('.game');
-  if (!game) return;
 
-  const angle = screen.orientation
-    ? screen.orientation.angle
-    : window.orientation;
-
-  const normalized = ((angle % 360) + 360) % 360;
-
-  if (normalized === 90) {
-    game.classList.add('landscape-opposite');
-  } else {
-    game.classList.remove('landscape-opposite');
+  if (!game || !window.matchMedia('(orientation: landscape)').matches) {
+    return;
   }
+
+  game.style.setProperty('--wf-scale', '1');
+
+  requestAnimationFrame(() => {
+    const width = game.scrollWidth;
+    const height = game.scrollHeight;
+
+    const scale = Math.min(
+      window.innerWidth / height,
+      window.innerHeight / width
+    );
+
+    game.style.setProperty(
+      '--wf-scale',
+      Math.min(scale, 1).toString()
+    );
+  });
 }
 
-window.addEventListener('orientationchange', updateLandscapeRotation);
-window.addEventListener('resize', updateLandscapeRotation);
+window.addEventListener('resize', fitWordFallLandscape);
+window.addEventListener('orientationchange', fitWordFallLandscape);
 
-updateLandscapeRotation();
-
-
+fitWordFallLandscape();
+  
 </script>
 </script>
 </body>
