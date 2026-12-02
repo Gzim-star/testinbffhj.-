@@ -409,41 +409,47 @@ body.game-paused::after {
   <div class="subtitle">GAME</div>
 </div>
 <div class="game">
-  <div id="wrongPoints" class="wrong-points">
-  <span class="wrong-point"></span>
-  <span class="wrong-point"></span>
-  <span class="wrong-point"></span>
-  <span class="wrong-point"></span>
-</div>
-  <div class="hint">
-  <span id="wordHint" onclick="revealHint()" style="cursor:pointer;">Hint</span>
-</div>
-  <canvas id="wordFallCanvas" width="360" height="600"></canvas>
-<div id="mindMessage"></div>
- <div id="fakeTimer">00:00:10</div>
-   <div id="roundDisplay" style="
-    position: relative;
-    top: 65px;        /* + Wert = runter | - Wert = hoch */
-    color: white;
-    font-family: monospace;
-    font-size: 12px;
-    text-align: center;
-">
-  0/10
-</div> 
-  
-  <div class="controls">
-    <button id="startPauseButton" onclick="startGame()">
-  <span id="startPauseIcon" class="start-pause-icon">⏻</span>
-</button>
-    <button onclick="moveControl(-1)">◀━━</button>
-    <button onclick="dropFast()">▽</button>
-    <button onclick="moveControl(1)">━━▶</button>
-    <button onclick="restartGame()">↻</button>
+  <div class="game-content">
+
+    <div id="wrongPoints" class="wrong-points">
+      <span class="wrong-point"></span>
+      <span class="wrong-point"></span>
+      <span class="wrong-point"></span>
+      <span class="wrong-point"></span>
+    </div>
+
+    <div class="hint">
+      <span id="wordHint" onclick="revealHint()" style="cursor:pointer;">Hint</span>
+    </div>
+
+    <canvas id="wordFallCanvas" width="360" height="600"></canvas>
+
+    <div id="mindMessage"></div>
+    <div id="fakeTimer">00:00:10</div>
+
+    <div id="roundDisplay" style="
+      position: relative;
+      top: 65px;
+      color: white;
+      font-family: monospace;
+      font-size: 12px;
+      text-align: center;
+    ">
+      0/10
+    </div>
+
+    <div class="controls">
+      <button id="startPauseButton" onclick="startGame()">
+        <span id="startPauseIcon" class="start-pause-icon">⏻</span>
+      </button>
+      <button onclick="moveControl(-1)">◀━━</button>
+      <button onclick="dropFast()">▽</button>
+      <button onclick="moveControl(1)">━━▶</button>
+      <button onclick="restartGame()">↻</button>
+    </div>
+
   </div>
 </div>
-
-<script>
 
   // ===== GLOBAL PAUSE TIMER SYSTEM =====
 
