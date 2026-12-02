@@ -3636,6 +3636,18 @@ function syncIntroOverlay() {
   const scale = rect.width / initialWidth;
   textLayer.style.transform = `scale(${scale})`;
 }
+  
+  if (window.introCanvasResizeObserver) {
+  window.introCanvasResizeObserver.disconnect();
+}
+
+window.introCanvasResizeObserver = new ResizeObserver(() => {
+  requestAnimationFrame(syncIntroOverlay);
+});
+
+window.introCanvasResizeObserver.observe(canvas);
+
+syncIntroOverlay();
   window.addEventListener('resize', syncIntroOverlay);
 
 if (window.visualViewport) {
@@ -3681,8 +3693,7 @@ if (window.visualViewport) {
     'Built by Gëzim Hasani'
   ];
 //intro 2
-const fontScale = rect.width / 360;
-const fontSize = Math.max(8, Math.min(13, 10 * fontScale));
+const fontSize = 13;
 const lineHeight = fontSize * 1.20;
 const totalHeight = lines.length * lineHeight;
 const startY = Math.max(8, (rect.height - totalHeight) / 2);
@@ -3691,8 +3702,7 @@ const letters = [];
 
 lines.forEach((line, row) => {
 //intro 3
-const fontScale = rect.width / 360;
-const fontSize = Math.max(8, Math.min(13, 10 * fontScale));
+const fontSize = 13;
 const lineHeight = fontSize * 1.20;
 const cellWidth = fontSize * 0.6;
 
