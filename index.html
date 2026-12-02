@@ -394,7 +394,36 @@ body.game-paused::after {
   }
 }
 
+/* ===== WORDFALL – GEMEINSAME SKALIERUNG ===== */
 
+.game {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: hidden;
+}
+
+.game-content {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 360px;
+  flex-shrink: 0;
+  transform-origin: center center;
+}
+
+/* Querformat: gesamtes Spiel proportional verkleinern */
+@media screen and (orientation: landscape) {
+  .game-content {
+    transform: scale(
+      min(
+        calc((100vw - 20px) / 360),
+        calc((100vh - 20px) / 720)
+      )
+    );
+  }
+}
 
 </style>
 </head>
