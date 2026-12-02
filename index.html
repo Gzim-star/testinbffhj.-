@@ -73,7 +73,7 @@ canvas {
   width: min(
     360px,
     calc(100vw - 20px),
-    calc(60vh - 90px)
+    calc(60vh - 108px)
   );
 
   height: auto;
@@ -350,35 +350,30 @@ body.game-paused::after {
 }
 
 
+/* ===== WORDFALL – RESPONSIVE STEUERUNG ===== */
 
-/* ===== WORDFALL – GEMEINSAME SKALIERUNG ===== */
-
-.game {
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  overflow: hidden;
-}
-
-.game-content {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  width: 360px;
-  flex-shrink: 0;
-  transform-origin: center center;
-}
-
-/* Querformat: gesamtes Spiel proportional verkleinern */
 @media screen and (orientation: landscape) {
-  .game-content {
-    transform: scale(
-      min(
-        calc((100vw - 20px) / 360),
-        calc((100vh - 20px) / 720)
-      )
-    );
+
+  .hint {
+    font-size: clamp(14px, 3.5vh, 24px);
+    margin-bottom: 3px;
+  }
+
+  .wrong-points {
+    gap: 3px;
+    height: 8px;
+  }
+
+  .controls {
+    margin-top: 0;
+    gap: clamp(4px, 1vw, 10px);
+    flex-shrink: 0;
+  }
+
+  .controls button {
+    padding: clamp(5px, 1.5vh, 12px)
+             clamp(7px, 1.5vw, 16px);
+    font-size: clamp(14px, 3vh, 22px);
   }
 }
 
@@ -395,47 +390,41 @@ body.game-paused::after {
   <div class="subtitle">GAME</div>
 </div>
 <div class="game">
-  <div class="game-content">
-
-    <div id="wrongPoints" class="wrong-points">
-      <span class="wrong-point"></span>
-      <span class="wrong-point"></span>
-      <span class="wrong-point"></span>
-      <span class="wrong-point"></span>
-    </div>
-
-    <div class="hint">
-      <span id="wordHint" onclick="revealHint()" style="cursor:pointer;">Hint</span>
-    </div>
-
-    <canvas id="wordFallCanvas" width="360" height="600"></canvas>
-
-    <div id="mindMessage"></div>
-    <div id="fakeTimer">00:00:10</div>
-
-    <div id="roundDisplay" style="
-      position: relative;
-      top: 65px;
-      color: white;
-      font-family: monospace;
-      font-size: 12px;
-      text-align: center;
-    ">
-      0/10
-    </div>
-
-    <div class="controls">
-      <button id="startPauseButton" onclick="startGame()">
-        <span id="startPauseIcon" class="start-pause-icon">⏻</span>
-      </button>
-      <button onclick="moveControl(-1)">◀━━</button>
-      <button onclick="dropFast()">▽</button>
-      <button onclick="moveControl(1)">━━▶</button>
-      <button onclick="restartGame()">↻</button>
-    </div>
-
+  <div id="wrongPoints" class="wrong-points">
+  <span class="wrong-point"></span>
+  <span class="wrong-point"></span>
+  <span class="wrong-point"></span>
+  <span class="wrong-point"></span>
+</div>
+  <div class="hint">
+  <span id="wordHint" onclick="revealHint()" style="cursor:pointer;">Hint</span>
+</div>
+  <canvas id="wordFallCanvas" width="360" height="600"></canvas>
+<div id="mindMessage"></div>
+ <div id="fakeTimer">00:00:10</div>
+   <div id="roundDisplay" style="
+    position: relative;
+    top: 65px;        /* + Wert = runter | - Wert = hoch */
+    color: white;
+    font-family: monospace;
+    font-size: 12px;
+    text-align: center;
+">
+  0/10
+</div> 
+  
+  <div class="controls">
+    <button id="startPauseButton" onclick="startGame()">
+  <span id="startPauseIcon" class="start-pause-icon">⏻</span>
+</button>
+    <button onclick="moveControl(-1)">◀━━</button>
+    <button onclick="dropFast()">▽</button>
+    <button onclick="moveControl(1)">━━▶</button>
+    <button onclick="restartGame()">↻</button>
   </div>
 </div>
+
+<script>
 
   // ===== GLOBAL PAUSE TIMER SYSTEM =====
 
@@ -3722,7 +3711,7 @@ if (window.visualViewport) {
     'Built by Gëzim Hasani'
   ];
 //intro 2
-const fontSize = 13 * (initialWidth / canvas.width);
+const fontSize = 13;
 const lineHeight = fontSize * 1.20;
 const totalHeight = lines.length * lineHeight;
 const startY = Math.max(8, (rect.height - totalHeight) / 2);
@@ -3731,7 +3720,7 @@ const letters = [];
 
 lines.forEach((line, row) => {
 //intro 3
-const fontSize = 13 * (initialWidth / canvas.width);
+const fontSize = 13;
 const lineHeight = fontSize * 1.20;
 const cellWidth = fontSize * 0.6;
 
