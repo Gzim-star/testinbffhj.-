@@ -3615,7 +3615,7 @@ function startFallingIntroText() {
   overlay.id = 'introPreviewOverlay';
 
   Object.assign(overlay.style, {
-    position: 'fixed',
+    position: 'absolute',
     left: rect.left + 'px',
     top: rect.top + 'px',
     width: rect.width + 'px',
@@ -3669,13 +3669,7 @@ window.introCanvasResizeObserver.observe(canvas);
 
 syncIntroOverlay();
   window.addEventListener('resize', syncIntroOverlay);
-window.addEventListener('orientationchange', () => {
-  requestAnimationFrame(() => {
-    requestAnimationFrame(() => {
-      syncIntroOverlay();
-    });
-  });
-});
+
 if (window.visualViewport) {
   window.visualViewport.addEventListener('resize', syncIntroOverlay);
   window.visualViewport.addEventListener('scroll', syncIntroOverlay);
