@@ -3616,9 +3616,9 @@ function startFallingIntroText() {
   overlay.id = 'introPreviewOverlay';
 
   Object.assign(overlay.style, {
-    position: 'absolute',
-    left: (rect.left + window.scrollX) + 'px',
-    top: (rect.top + window.scrollY) + 'px',
+    position: 'fixed',
+    left: rect.left + 'px',
+    top: rect.top + 'px',
     width: rect.width + 'px',
     height: rect.height + 'px',
     background: 'transparent',
@@ -3646,8 +3646,8 @@ overlay.appendChild(textLayer);
 function syncIntroOverlay() {
   const rect = canvas.getBoundingClientRect();
 
-  overlay.style.left = (rect.left + window.scrollX) + 'px';
-  overlay.style.top = (rect.top + window.scrollY) + 'px';
+  overlay.style.left = rect.left + 'px';
+  overlay.style.top = rect.top + 'px';
   overlay.style.width = rect.width + 'px';
   overlay.style.height = rect.height + 'px';
 
