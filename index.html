@@ -369,11 +369,11 @@ body.game-paused::after {
     transform-origin: center center;
   }
   body.wrong-answer-flash::after {
-    font-size: calc(clamp(48px, 13vw, 95px) * var(--game-scale, 1));
+    font-size: calc(clamp(48px, 13vw, 95px) * var(--wordfall-scale, 1));
   }
 
   body.correct-answer-flash::after {
-    font-size: calc(clamp(48px, 13vw, 95px) * var(--game-scale, 1));
+    font-size: calc(clamp(48px, 13vw, 95px) * var(--wordfall-scale, 1));
   }
   canvas {
     width: 360px;
@@ -4719,6 +4719,7 @@ function fitWordFallLandscape() {
 
   if (window.innerWidth <= window.innerHeight) {
     game.style.removeProperty('--game-scale');
+    document.body.style.removeProperty('--wordfall-scale');
     return;
   }
 
@@ -4737,6 +4738,7 @@ function fitWordFallLandscape() {
   );
 
   game.style.setProperty('--game-scale', scale);
+  document.body.style.setProperty('--wordfall-scale', scale);
 }
 
 window.addEventListener('resize', fitWordFallLandscape);
