@@ -3554,7 +3554,7 @@ if (
 }
 /* ===== FALLING LETTERS PREVIEW ===== */
 function startFallingLettersPreview() {
-  startFallingIntroText('#777777');
+  startFallingIntroText();
   const letters = [];
   const columns = arena[0].length;
   const rows = Math.floor(arena.length/2); // Bis Mitte füllen
@@ -3605,7 +3605,7 @@ function startFallingLettersPreview() {
 
 
 /* ===== FALLING INTRO TEXT PREVIEW ===== */
-function startFallingIntroText(textColor = '#777777') {
+function startFallingIntroText() {
   const oldOverlay = document.getElementById('introPreviewOverlay');
   if (oldOverlay) oldOverlay.remove();
 
@@ -3622,7 +3622,7 @@ function startFallingIntroText(textColor = '#777777') {
     width: rect.width + 'px',
     height: rect.height + 'px',
     background: 'transparent',
-    color: '#444444',
+    color: '#fff',
     overflow: 'hidden',
     zIndex: '10',
     fontFamily: 'monospace',
@@ -3641,8 +3641,7 @@ Object.assign(textLayer.style, {
   transformOrigin: 'top left'
 });
 
-textLayer.style.color = textColor;
-  
+overlay.appendChild(textLayer);
   // Canvas-Position und Größe bei Zoomänderungen aktualisieren
 function syncIntroOverlay() {
   const rect = canvas.getBoundingClientRect();
