@@ -3557,7 +3557,7 @@ function startFallingLettersPreview() {
   startFallingIntroText();
   const letters = [];
   const columns = arena[0].length;
-  const rows = Math.floor(arena.length/2); // Bis Mitte füllen
+  const rows = Math.floor(arena.length/2) +1.5; // Bis Mitte füllen
   const colors = COLORS;
 
   // Initial viele Buchstaben generieren
@@ -3595,7 +3595,7 @@ function startFallingLettersPreview() {
       l.y += l.speed;
 
       // Unten auf Grid anhalten
-      if(l.y >= arena.length/1.5) l.y = arena.length/1.5;
+      if(l.y >= arena.length/1) l.y = arena.length/1;
     });
 
     window.previewAnim = requestAnimationFrame(animFrame);
