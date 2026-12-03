@@ -375,13 +375,12 @@ body.game-paused::after {
     flex-shrink: 0;
   }
 }
-/* ===== CORRECT / WRONG – PORTRAIT-GRÖSSE IM LANDSCAPE ===== */
-@media screen and (orientation: landscape) {
+
+  @media screen and (orientation: landscape) {
 
   body.wrong-answer-flash::after,
   body.correct-answer-flash::after {
-    font-size: clamp(48px, 13vmin, 95px);
-    transform: translate(-50%, -50%) rotate(-35deg);
+    font-size: calc(clamp(48px, 13vh, 95px) * var(--game-scale, 1));
   }
 
 }
