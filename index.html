@@ -3554,7 +3554,7 @@ if (
 }
 /* ===== FALLING LETTERS PREVIEW ===== */
 function startFallingLettersPreview() {
-  startFallingIntroText();
+  startFallingIntroText('#777777');
   const letters = [];
   const columns = arena[0].length;
   const rows = Math.floor(arena.length/2); // Bis Mitte füllen
@@ -3575,7 +3575,7 @@ function startFallingLettersPreview() {
   }
 
   function animFrame() {
-    ctx.fillStyle = '#444444';
+    ctx.fillStyle = '#000';
     ctx.fillRect(0,0,canvas.width,canvas.height);
 
     letters.forEach(l=>{
@@ -3605,7 +3605,7 @@ function startFallingLettersPreview() {
 
 
 /* ===== FALLING INTRO TEXT PREVIEW ===== */
-function startFallingIntroText() {
+function startFallingIntroText(textColor = '#777777') {
   const oldOverlay = document.getElementById('introPreviewOverlay');
   if (oldOverlay) oldOverlay.remove();
 
@@ -3641,8 +3641,8 @@ Object.assign(textLayer.style, {
   transformOrigin: 'top left'
 });
 
-overlay.appendChild(textLayer);
-  textLayer.style.color = '#777777';
+textLayer.style.color = textColor;
+  overlay.style.color = '#444444';
   // Canvas-Position und Größe bei Zoomänderungen aktualisieren
 function syncIntroOverlay() {
   const rect = canvas.getBoundingClientRect();
