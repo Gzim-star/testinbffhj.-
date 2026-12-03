@@ -375,11 +375,13 @@ body.game-paused::after {
     flex-shrink: 0;
   }
 }
-/* ===== CORRECT / WRONG – EXAKTE LANDSCAPE-SKALIERUNG ===== */
-body.wrong-answer-flash::after,
+/* ===== CORRECT / WRONG – PORTRAIT-GRÖSSE IM LANDSCAPE ===== */
+@media screen and (orientation: landscape) {
+
+  body.wrong-answer-flash::after,
   body.correct-answer-flash::after {
-    transform: translate(-50%, -50%) rotate(-35deg)
-               scale(var(--wordfall-scale, 1));
+    font-size: clamp(48px, 13vh, 95px);
+    transform: translate(-50%, -50%) rotate(-35deg);
   }
 
 }
@@ -4720,7 +4722,6 @@ function fitWordFallLandscape() {
 
   if (window.innerWidth <= window.innerHeight) {
     game.style.removeProperty('--game-scale');
-    document.body.style.removeProperty('--wordfall-scale');
     return;
   }
 
@@ -4739,7 +4740,6 @@ function fitWordFallLandscape() {
   );
 
   game.style.setProperty('--game-scale', scale);
-  document.body.style.setProperty('--wordfall-scale', scale);
 }
 
 window.addEventListener('resize', fitWordFallLandscape);
