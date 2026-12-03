@@ -374,6 +374,13 @@ body.game-paused::after {
     height: 600px;
     flex-shrink: 0;
   }
+  body.wrong-answer-flash::after {
+    font-size: calc(clamp(48px, 13vw, 95px) * var(--game-scale, 1));
+  }
+
+  body.correct-answer-flash::after {
+    font-size: calc(clamp(48px, 13vw, 95px) * var(--game-scale, 1));
+  }
 }
 
 
