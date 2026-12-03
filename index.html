@@ -3558,7 +3558,7 @@ function startFallingLettersPreview() {
   const letters = [];
   const columns = arena[0].length;
   const rows = Math.floor(arena.length/2); // Bis Mitte füllen
-  const colors = #444444 ;
+  const colors = COLORS;
 
   // Initial viele Buchstaben generieren
   for(let x=0; x<columns; x++) {
@@ -3567,7 +3567,7 @@ function startFallingLettersPreview() {
         x: x,
         y: -Math.random()*rows, // Start oberhalb
         letter: String.fromCharCode(65 + Math.floor(Math.random()*26)),
-        color: colors[Math.floor(Math.random()*colors.length)],
+        color: '#444444',
         speed: 0.05 + Math.random()*0.15,
         scale: 1 + Math.random()*0.5
       });
