@@ -3642,6 +3642,7 @@ Object.assign(textLayer.style, {
 });
 
 overlay.appendChild(textLayer);
+  textLayer.style.color = '#777777';
   // Canvas-Position und Größe bei Zoomänderungen aktualisieren
 function syncIntroOverlay() {
   const rect = canvas.getBoundingClientRect();
