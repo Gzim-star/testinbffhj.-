@@ -368,18 +368,17 @@ body.game-paused::after {
     transform: translate(-50%, -50%) scale(var(--game-scale, 1));
     transform-origin: center center;
   }
-
-  canvas {
-    width: 360px;
-    height: 600px;
-    flex-shrink: 0;
-  }
   body.wrong-answer-flash::after {
     font-size: calc(clamp(48px, 13vw, 95px) * var(--game-scale, 1));
   }
 
   body.correct-answer-flash::after {
     font-size: calc(clamp(48px, 13vw, 95px) * var(--game-scale, 1));
+  }
+  canvas {
+    width: 360px;
+    height: 600px;
+    flex-shrink: 0;
   }
 }
 
