@@ -368,20 +368,23 @@ body.game-paused::after {
     transform: translate(-50%, -50%) scale(var(--game-scale, 1));
     transform-origin: center center;
   }
-  body.wrong-answer-flash::after {
-    font-size: calc(clamp(48px, 13vw, 95px) * var(--wordfall-scale, 1));
-  }
 
-  body.correct-answer-flash::after {
-    font-size: calc(clamp(48px, 13vw, 95px) * var(--wordfall-scale, 1));
-  }
   canvas {
     width: 360px;
     height: 600px;
     flex-shrink: 0;
   }
 }
+/* ===== CORRECT / WRONG – EXAKTE LANDSCAPE-SKALIERUNG ===== */
+@media screen and (orientation: landscape) {
 
+  body.wrong-answer-flash::after,
+  body.correct-answer-flash::after {
+    transform: translate(-50%, -50%) rotate(-35deg)
+               scale(var(--wordfall-scale, 1));
+  }
+
+}
 
 </style>
 </head>
