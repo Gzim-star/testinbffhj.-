@@ -3595,7 +3595,7 @@ function startFallingLettersPreview() {
       l.y += l.speed;
 
       // Unten auf Grid anhalten
-      if(l.y >= arena.length/ + 3) l.y = arena.length/ + 3;
+      if(l.y >= arena.length/ + 1.1) l.y = arena.length/ + 1.1;
     });
 
     window.previewAnim = requestAnimationFrame(animFrame);
