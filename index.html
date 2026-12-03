@@ -376,9 +376,7 @@ body.game-paused::after {
   }
 }
 /* ===== CORRECT / WRONG – EXAKTE LANDSCAPE-SKALIERUNG ===== */
-@media screen and (orientation: landscape) {
-
-  body.wrong-answer-flash::after,
+body.wrong-answer-flash::after,
   body.correct-answer-flash::after {
     transform: translate(-50%, -50%) rotate(-35deg)
                scale(var(--wordfall-scale, 1));
