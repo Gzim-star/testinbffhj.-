@@ -376,11 +376,11 @@ body.game-paused::after {
   }
 }
 
-  @media screen and (orientation: landscape) {
+@media screen and (orientation: landscape) {
 
   body.wrong-answer-flash::after,
   body.correct-answer-flash::after {
-    font-size: calc(clamp(48px, 13vh, 95px) * var(--game-scale, 1));
+    font-size: calc(clamp(48px, 13vh, 95px) * var(--wordfall-scale, 1));
   }
 
 }
@@ -4739,6 +4739,7 @@ function fitWordFallLandscape() {
   );
 
   game.style.setProperty('--game-scale', scale);
+  document.body.style.setProperty('--wordfall-scale', scale);
 }
 
 window.addEventListener('resize', fitWordFallLandscape);
