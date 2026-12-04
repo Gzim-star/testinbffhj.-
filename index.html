@@ -2587,11 +2587,61 @@ player.pos.y++;
 
    
     
-    merge(arena, player);
-    
-    checkAndClearWords();
-    clearDiagonalSixByColor();
-    resetPlayer();
+
+// ===== S – 180° DREHUNG BEI DER LANDUNG =====
+
+const sX = player.pos.x;
+const sY = player.pos.y;
+
+let sShouldFlip = false;
+
+if (
+  getIllusionRound() === 1 &&
+  player.letter === 'S'
+) {
+
+  // Prüfen, ob das S wirklich auf
+  // einem Buchstaben oder Rahmenboden landet
+  const hitLetter =
+    arena[sY + 1]?.[sX] !== null &&
+    arena[sY + 1]?.[sX] !== undefined;
+
+  const hitFrameFloor =
+    player.frameFloor &&
+    player.frameFloor.x === sX &&
+    player.frameFloor.y === sY + 1;
+
+  if (hitLetter || hitFrameFloor) {
+
+    // Rechts zuerst prüfen
+    const rightFree =
+      sX + 1 < arena[0].length &&
+      arena[sY][sX + 1] === null &&
+      illusion9RainArena[sY][sX + 1] === null &&
+      !kickLetterLocked[sY][sX + 1];
+
+    // Links prüfen
+    const leftFree =
+      sX - 1 >= 0 &&
+      arena[sY][sX - 1] === null &&
+      illusion9RainArena[sY][sX - 1] === null &&
+      !kickLetterLocked[sY][sX - 1];
+
+    sShouldFlip = rightFree || leftFree;
+  }
+}
+
+merge(arena, player);
+
+// S bleibt auf seinem Landefeld und wird umgedreht
+if (sShouldFlip) {
+  kickLetterRotations[sY][sX] = Math.PI;
+}
+
+checkAndClearWords();
+clearDiagonalSixByColor();
+resetPlayer();
+
   }
 }
 // ===== M/W SALTO SENSOR – 2 FELDER VOR LANDUNG =====
