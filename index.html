@@ -2817,16 +2817,26 @@ if(letters.toUpperCase() === targetWord){
   const inOriginalFrame = group.every(([y,x])=> 
     x===frameX && y>=frameY && y<frameY+frameH
   );
-// ILLUSION 2 – Farbige Hint-Wörter im Originalrahmen sind ungültig
+
+//ILLUSION 2 Gemischte Farben und vollständig farbige Wörter sind WRONG
 if (
   getIllusionRound() === 2 &&
-  illusion2Color !== null &&
-  inOriginalFrame &&
-  group.every(([y,x]) =>
-    illusion4LetterColors[y][x] === illusion2Color
-  )
+  illusion2Color !== null
 ) {
-  illusion2InvalidWord = true;
+  const allWhite = group.every(([y,x]) =>
+    illusion4LetterColors[y][x] === '#ffffff'
+  );
+
+  const allColored = group.every(([y,x]) =>
+    illusion4LetterColors[y][x] === illusion2Color
+  );
+
+  if (
+    (inOriginalFrame && !allWhite) ||
+    (inFakeFrame && (allColored || !allWhite))
+  ) {
+    illusion2InvalidWord = true;
+  }
 }
   
 const inFakeFrame = fakeFrames.some(f =>
