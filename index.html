@@ -2585,65 +2585,57 @@ player.pos.y++;
       return;
     }
 
-   
-    
+ 
+merge(arena, player);
 
-// ===== S – 180° DREHUNG BEI DER LANDUNG =====
-
-const sX = player.pos.x;
-const sY = player.pos.y;
-
-let sShouldFlip = false;
+// ===== ILLUSION 1 – S UM 180° DREHEN =====
 
 if (
   getIllusionRound() === 1 &&
   player.letter === 'S'
 ) {
+  const x = player.pos.x;
+  const y = player.pos.y;
 
-  // Prüfen, ob das S wirklich auf
-  // einem Buchstaben oder Rahmenboden landet
+  // Prüfen, worauf das S gelandet ist
   const hitLetter =
-    arena[sY + 1]?.[sX] !== null &&
-    arena[sY + 1]?.[sX] !== undefined;
+    arena[y + 1]?.[x] != null;
 
   const hitFrameFloor =
     player.frameFloor &&
-    player.frameFloor.x === sX &&
-    player.frameFloor.y === sY + 1;
+    player.frameFloor.x === x &&
+    player.frameFloor.y === y + 1;
 
   if (hitLetter || hitFrameFloor) {
 
-    // Rechts zuerst prüfen
+    // Rechtes Nachbarfeld
     const rightFree =
-      sX + 1 < arena[0].length &&
-      arena[sY][sX + 1] === null &&
-      illusion9RainArena[sY][sX + 1] === null &&
-      !kickLetterLocked[sY][sX + 1];
+      x + 1 < arena[0].length &&
+      arena[y][x + 1] === null &&
+      illusion9RainArena[y][x + 1] === null &&
+      !kickLetterLocked[y][x + 1];
 
-    // Links prüfen
+    // Linkes Nachbarfeld
     const leftFree =
-      sX - 1 >= 0 &&
-      arena[sY][sX - 1] === null &&
-      illusion9RainArena[sY][sX - 1] === null &&
-      !kickLetterLocked[sY][sX - 1];
+      x - 1 >= 0 &&
+      arena[y][x - 1] === null &&
+      illusion9RainArena[y][x - 1] === null &&
+      !kickLetterLocked[y][x - 1];
 
-    sShouldFlip = rightFree || leftFree;
+    // Nur wenn mindestens eine Seite frei ist
+    if (rightFree || leftFree) {
+      kickLetterRotations[y][x] = Math.PI;
+    }
   }
-}
-
-merge(arena, player);
-
-// S bleibt auf seinem Landefeld und wird umgedreht
-if (sShouldFlip) {
-  kickLetterRotations[sY][sX] = Math.PI;
 }
 
 checkAndClearWords();
-clearDiagonalSixByColor();
-resetPlayer();
+  
 
-  }
-}
+clearDiagonalSixByColor();
+resetPlayer();   
+
+
 // ===== M/W SALTO SENSOR – 2 FELDER VOR LANDUNG =====
 
 // ===== M/W SALTO SENSOR – 1 FELD VOR LANDUNG =====
