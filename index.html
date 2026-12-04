@@ -2818,27 +2818,6 @@ if(letters.toUpperCase() === targetWord){
     x===frameX && y>=frameY && y<frameY+frameH
   );
 
-//ILLUSION 2 Gemischte Farben und vollständig farbige Wörter sind WRONG
-if (
-  getIllusionRound() === 2 &&
-  illusion2Color !== null
-) {
-  const allWhite = group.every(([y,x]) =>
-    illusion4LetterColors[y][x] === '#ffffff'
-  );
-
-  const allColored = group.every(([y,x]) =>
-    illusion4LetterColors[y][x] === illusion2Color
-  );
-
-  if (
-    (inOriginalFrame && !allWhite) ||
-    (inFakeFrame && (allColored || !allWhite))
-  ) {
-    illusion2InvalidWord = true;
-  }
-}
-  
 const inFakeFrame = fakeFrames.some(f =>
   group.every(([y,x]) =>
     x === f.x &&
@@ -2846,6 +2825,20 @@ const inFakeFrame = fakeFrames.some(f =>
     y < f.y + (f.h || frameH)
   )
 );
+// ILLUSION 2 – Keine gemischten Farben in beiden Rahmen
+if (
+  getIllusionRound() === 2 &&
+  (inOriginalFrame || inFakeFrame)
+) {
+  const hasColoredLetter = group.some(([y,x]) => {
+    const color = illusion4LetterColors[y][x];
+    return color && color !== '#ffffff';
+  });
+
+  if (hasColoredLetter) {
+    illusion2InvalidWord = true;
+  }
+}
 
 if(getIllusionRound() === 10){
 
