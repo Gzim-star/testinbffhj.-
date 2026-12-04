@@ -2588,7 +2588,9 @@ player.pos.y++;
    
     
     merge(arena, player);
-    moveSAcrobat(player.pos.x, player.pos.y);
+    if (startSAcrobat(player.pos.x, player.pos.y)) {
+  return;
+}
     checkAndClearWords();
     clearDiagonalSixByColor();
     resetPlayer();
@@ -3276,36 +3278,7 @@ function clearDiagonalSixByColor(){
     clearHighlights();
   },250);
 }
-/* ===== S ACROBAT – ILLUSION 1 ===== */
 
-function moveSAcrobat(x, y) {
-
-  if (getIllusionRound() !== 1) return;
-  if (arena[y][x] !== 'S') return;
-
-  // Rechts zuerst prüfen
-  if (
-    x + 1 < arena[0].length &&
-    arena[y][x + 1] === null &&
-    illusion9RainArena[y][x + 1] === null
-  ) {
-    kickLetterRotations[y][x] = Math.PI / 2;
-    return;
-  }
-
-  // Wenn rechts blockiert ist, links prüfen
-  if (
-    x - 1 >= 0 &&
-    arena[y][x - 1] === null &&
-    illusion9RainArena[y][x - 1] === null
-  ) {
-    kickLetterRotations[y][x] = -Math.PI / 2;
-    return;
-  }
-
-  // Beide Seiten blockiert: S bleibt aufrecht
-  kickLetterRotations[y][x] = 0;
-}
 /* ===== GRAVITY ===== */
 
 function applyGravity() {
@@ -4276,7 +4249,24 @@ if (impactTime) {
     }
   });
 });
+// S ACROBAT ZEICHNEN
+if (sAcrobat.active) {
 
+  ctx.fillStyle = sAcrobat.color;
+
+  ctx.save();
+
+  ctx.translate(
+    sAcrobat.x + 0.5,
+    sAcrobat.y + 0.5
+  );
+
+  ctx.rotate(sAcrobat.rotation);
+
+  ctx.fillText('S', 0, 0);
+
+  ctx.restore();
+}
   // ILLUSION 9 – GELANDETE REGENBUCHSTABEN
 illusion9RainArena.forEach((row, y) => {
   row.forEach((v, x) => {
@@ -4397,7 +4387,140 @@ if (!kickAnimation.active && mwSaltoActive) {
   drawKickAnimation();
  }
 }
+/* ===== S ACROBAT – ILLUSION 1 ===== */
 
+let sAcrobat = {
+  active: false,
+  phase: 'idle',
+  x: 0,
+  y: 0,
+  startX: 0,
+  targetX: 0,
+  rotation: 0,
+  elapsed: 0,
+  duration: 180,
+  color: '#ffffff'
+};
+
+function startSAcrobat(x, y) {
+
+  if (getIllusionRound() !== 1) return false;
+  if (arena[y][x] !== 'S') return false;
+
+  let targetX = -1;
+
+  // Rechts zuerst
+  if (
+    x + 1 < arena[0].length &&
+    arena[y][x + 1] === null &&
+    illusion9RainArena[y][x + 1] === null &&
+    !kickLetterLocked[y][x + 1]
+  ) {
+    targetX = x + 1;
+  }
+
+  // Sonst links
+  else if (
+    x - 1 >= 0 &&
+    arena[y][x - 1] === null &&
+    illusion9RainArena[y][x - 1] === null &&
+    !kickLetterLocked[y][x - 1]
+  ) {
+    targetX = x - 1;
+  }
+
+  if (targetX === -1) return false;
+
+  sAcrobat.active = true;
+  sAcrobat.phase = 'tilt';
+  sAcrobat.x = x;
+  sAcrobat.y = y;
+  sAcrobat.startX = x;
+  sAcrobat.targetX = targetX;
+  sAcrobat.rotation =
+    targetX > x ? 0 : 0;
+  sAcrobat.elapsed = 0;
+  sAcrobat.color =
+    illusion4LetterColors[y][x] || '#ffffff';
+
+  arena[y][x] = null;
+  illusion4LetterColors[y][x] = null;
+  kickLetterRotations[y][x] = 0;
+
+  player.letter = '';
+
+  return true;
+}
+
+function updateSAcrobat(delta) {
+
+  if (!sAcrobat.active) return;
+
+  if (sAcrobat.phase === 'tilt') {
+
+    sAcrobat.elapsed += delta;
+
+    const progress = Math.min(
+      sAcrobat.elapsed / sAcrobat.duration,
+      1
+    );
+
+    const direction =
+      sAcrobat.targetX > sAcrobat.startX ? 1 : -1;
+
+    sAcrobat.x =
+      sAcrobat.startX + direction * progress;
+
+    sAcrobat.rotation =
+      direction * Math.PI / 2 * progress;
+
+    if (progress >= 1) {
+      sAcrobat.x = sAcrobat.targetX;
+      sAcrobat.rotation = 0;
+      sAcrobat.phase = 'fall';
+    }
+
+    return;
+  }
+
+  if (sAcrobat.phase === 'fall') {
+
+    const nextY = sAcrobat.y + delta / dropInterval;
+    const nextCellY = Math.floor(nextY);
+    const currentCellY = Math.floor(sAcrobat.y);
+
+    const blocked =
+      nextCellY >= arena.length ||
+      arena[nextCellY]?.[sAcrobat.targetX] !== null ||
+      illusion9RainArena[nextCellY]?.[sAcrobat.targetX] !== null ||
+      kickLetterLocked[nextCellY]?.[sAcrobat.targetX];
+
+    if (blocked) {
+      sAcrobat.y = currentCellY;
+      finishSAcrobat();
+      return;
+    }
+
+    sAcrobat.y = nextY;
+  }
+}
+
+function finishSAcrobat() {
+
+  const x = sAcrobat.targetX;
+  const y = Math.floor(sAcrobat.y);
+
+  arena[y][x] = 'S';
+  illusion4LetterColors[y][x] = sAcrobat.color;
+  kickLetterRotations[y][x] = 0;
+
+  sAcrobat.active = false;
+  sAcrobat.phase = 'idle';
+
+  checkAndClearWords();
+  clearDiagonalSixByColor();
+  resetPlayer();
+}
 /* ===== LOOP ===== */
 let lastTime=0, dropCounter=0, dropInterval=700;
 
@@ -4411,14 +4534,19 @@ function update(time=0){
     updateMWSalto(Math.min(delta, 50));
   }
 
-  if (gameRunning && !mwSaltoActive) {
-    dropCounter+=delta;
+if (gameRunning && sAcrobat.active) {
 
-    if(dropCounter>dropInterval){
-      drop();
-      dropCounter=0;
-    }
+  updateSAcrobat(Math.min(delta, 50));
+
+} else if (gameRunning && !mwSaltoActive) {
+
+  dropCounter += delta;
+
+  if (dropCounter > dropInterval) {
+    drop();
+    dropCounter = 0;
   }
+}
 
   if (
     gameRunning &&
