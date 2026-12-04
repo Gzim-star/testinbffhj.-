@@ -2588,7 +2588,7 @@ player.pos.y++;
    
     
     merge(arena, player);
-    
+    moveSAcrobat(player.pos.x, player.pos.y);
     checkAndClearWords();
     clearDiagonalSixByColor();
     resetPlayer();
@@ -3276,7 +3276,56 @@ function clearDiagonalSixByColor(){
     clearHighlights();
   },250);
 }
+/* ===== S ACROBAT – ILLUSION 1 ===== */
 
+function moveSAcrobat(x, y) {
+
+  if (getIllusionRound() !== 1) return;
+  if (arena[y][x] !== 'S') return;
+
+  // Zuerst rechts prüfen
+  if (
+    x + 1 < arena[0].length &&
+    arena[y][x + 1] === null &&
+    illusion9RainArena[y][x + 1] === null &&
+    !kickLetterLocked[y][x + 1]
+  ) {
+    const newX = x + 1;
+    const rotation = Math.PI / 2;
+
+    arena[y][newX] = arena[y][x];
+    arena[y][x] = null;
+
+    illusion4LetterColors[y][newX] =
+      illusion4LetterColors[y][x];
+    illusion4LetterColors[y][x] = null;
+
+    kickLetterRotations[y][newX] = rotation;
+    kickLetterRotations[y][x] = 0;
+
+    return;
+  }
+
+  // Rechts blockiert – jetzt links prüfen
+  if (
+    x - 1 >= 0 &&
+    arena[y][x - 1] === null &&
+    illusion9RainArena[y][x - 1] === null &&
+    !kickLetterLocked[y][x - 1]
+  ) {
+    const newX = x - 1;
+
+    arena[y][newX] = arena[y][x];
+    arena[y][x] = null;
+
+    illusion4LetterColors[y][newX] =
+      illusion4LetterColors[y][x];
+    illusion4LetterColors[y][x] = null;
+
+    kickLetterRotations[y][newX] = -Math.PI / 2;
+    kickLetterRotations[y][x] = 0;
+  }
+}
 
 /* ===== GRAVITY ===== */
 
