@@ -1135,9 +1135,6 @@ let mwSaltoDone = false;
 let mwSaltoFastDrop = false;
 const mwSaltoDuration = 100;
 
-let sTiltUntil = 0;
-let sTiltDirection = 1;
-
 let targetWord = '';
 let gameRunning = false;
 let gamePaused = false;
@@ -2582,54 +2579,17 @@ player.pos.y++;
 
     player.pos.y--;
 
-// SENSOR AUCH AN DER LANDPOSITION
-if (detectIllusion7FirstLetter()) {
-  checkAndClearWords();
-  return;
-}
+    // SENSOR AUCH AN DER LANDPOSITION
+    if (detectIllusion7FirstLetter()) {
+      checkAndClearWords();
+      return;
+    }
 
-// ===== S – BLITZSCHNELLES AUSWEICHEN =====
-if (
-  getIllusionRound() === 1 &&
-  player.letter === 'S'
-) {
-  const x = player.pos.x;
-  const y = player.pos.y;
-
-  let targetX = -1;
-
-  // Rechts zuerst prüfen
-  if (
-    x + 1 < arena[0].length &&
-    arena[y][x + 1] === null &&
-    illusion9RainArena[y][x + 1] === null &&
-    !kickLetterLocked[y][x + 1]
-  ) {
-    targetX = x + 1;
-    sTiltDirection = 1;
-  }
-
-  // Wenn rechts blockiert ist, links prüfen
-  else if (
-    x - 1 >= 0 &&
-    arena[y][x - 1] === null &&
-    illusion9RainArena[y][x - 1] === null &&
-    !kickLetterLocked[y][x - 1]
-  ) {
-    targetX = x - 1;
-    sTiltDirection = -1;
-  }
-
-  // Nur bei freiem Nachbarfeld ausweichen
-  if (targetX !== -1) {
-    player.pos.x = targetX;
-    sTiltUntil = Date.now() + 70;
-    return;
-  }
-}
-
-merge(arena, player);
-  checkAndClearWords();
+   
+    
+    merge(arena, player);
+    
+    checkAndClearWords();
     clearDiagonalSixByColor();
     resetPlayer();
   }
@@ -3316,6 +3276,7 @@ function clearDiagonalSixByColor(){
     clearHighlights();
   },250);
 }
+
 
 /* ===== GRAVITY ===== */
 
@@ -4368,35 +4329,10 @@ if (player.color) {
   ctx.fillStyle = COLORS[(player.pos.x + player.pos.y) % COLORS.length];
 }
   
-// ===== S KIPPEN – OHNE SPIELSTOPP =====
+// ===== M/W SALTO =====
 
-if (
-  !kickAnimation.active &&
-  player.letter === 'S' &&
-  getIllusionRound() === 1 &&
-  Date.now() < sTiltUntil
-) {
-  const progress =
-    1 - (sTiltUntil - Date.now()) / 70;
-
-  const rotation =
-    sTiltDirection *
-    Math.PI / 2 *
-    (1 - progress);
-
-  ctx.save();
-
-  ctx.translate(
-    player.pos.x + 0.5,
-    player.pos.y + 0.5
-  );
-
-  ctx.rotate(rotation);
-  ctx.fillText('S', 0, 0);
-
-  ctx.restore();
-
-} else if (!kickAnimation.active && mwSaltoActive) {
+ // ===== M/W SALTO WÄHREND DES FALLENS =====
+if (!kickAnimation.active && mwSaltoActive) {
 
   const progress = Math.min(
     mwSaltoElapsed / mwSaltoDuration,
@@ -4413,6 +4349,7 @@ if (
   );
 
   ctx.scale(1, flipY);
+
   ctx.fillText(player.letter, 0, 0);
 
   ctx.restore();
@@ -4433,8 +4370,6 @@ if (
  }
 }
 
-
-
 /* ===== LOOP ===== */
 let lastTime=0, dropCounter=0, dropInterval=700;
 
@@ -4448,19 +4383,14 @@ function update(time=0){
     updateMWSalto(Math.min(delta, 50));
   }
 
-if (gameRunning && sAcrobat.active) {
+  if (gameRunning && !mwSaltoActive) {
+    dropCounter+=delta;
 
-  updateSAcrobat(Math.min(delta, 50));
-
-} else if (gameRunning && !mwSaltoActive) {
-
-  dropCounter += delta;
-
-  if (dropCounter > dropInterval) {
-    drop();
-    dropCounter = 0;
+    if(dropCounter>dropInterval){
+      drop();
+      dropCounter=0;
+    }
   }
-}
 
   if (
     gameRunning &&
