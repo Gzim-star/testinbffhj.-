@@ -2588,11 +2588,13 @@ player.pos.y++;
    
     
     merge(arena, player);
-    if (startSAcrobat(player.pos.x, player.pos.y)) {
-  return;
-}
+
     checkAndClearWords();
     clearDiagonalSixByColor();
+    // S-AKROBAT – NUR WENN DAS S NOCH AN SEINER LANDPOSITION IST
+if (arena[player.pos.y][player.pos.x] === 'S') {
+  startSAcrobat(player.pos.x, player.pos.y);
+}
     resetPlayer();
   }
 }
@@ -4387,27 +4389,27 @@ if (!kickAnimation.active && mwSaltoActive) {
   drawKickAnimation();
  }
 }
+
 /* ===== S ACROBAT – ILLUSION 1 ===== */
 
 let sAcrobat = {
   active: false,
-  phase: 'idle',
   x: 0,
   y: 0,
-  startX: 0,
-  targetX: 0,
-  rotation: 0,
   elapsed: 0,
-  duration: 180,
-  color: '#ffffff'
+  duration: 70,
+  fallCounter: 0,
+  direction: 0
 };
 
 function startSAcrobat(x, y) {
 
   if (getIllusionRound() !== 1) return false;
+  if (sAcrobat.active) return false;
   if (arena[y][x] !== 'S') return false;
 
   let targetX = -1;
+  let direction = 0;
 
   // Rechts zuerst
   if (
@@ -4417,6 +4419,7 @@ function startSAcrobat(x, y) {
     !kickLetterLocked[y][x + 1]
   ) {
     targetX = x + 1;
+    direction = 1;
   }
 
   // Sonst links
@@ -4427,36 +4430,41 @@ function startSAcrobat(x, y) {
     !kickLetterLocked[y][x - 1]
   ) {
     targetX = x - 1;
+    direction = -1;
   }
 
   if (targetX === -1) return false;
 
-  sAcrobat.active = true;
-  sAcrobat.phase = 'tilt';
-  sAcrobat.x = x;
-  sAcrobat.y = y;
-  sAcrobat.startX = x;
-  sAcrobat.targetX = targetX;
-  sAcrobat.rotation =
-    targetX > x ? 0 : 0;
-  sAcrobat.elapsed = 0;
-  sAcrobat.color =
-    illusion4LetterColors[y][x] || '#ffffff';
+  // S bleibt ein normaler Buchstabe im Spielfeld
+  const color = illusion4LetterColors[y][x];
 
   arena[y][x] = null;
-  illusion4LetterColors[y][x] = null;
-  kickLetterRotations[y][x] = 0;
+  arena[y][targetX] = 'S';
 
-  player.letter = '';
+  illusion4LetterColors[y][x] = null;
+  illusion4LetterColors[y][targetX] = color;
+
+  kickLetterRotations[y][x] = 0;
+  kickLetterRotations[y][targetX] =
+    direction * Math.PI / 2;
+
+  sAcrobat.active = true;
+  sAcrobat.x = targetX;
+  sAcrobat.y = y;
+  sAcrobat.elapsed = 0;
+  sAcrobat.fallCounter = 0;
+  sAcrobat.direction = direction;
 
   return true;
 }
+
 
 function updateSAcrobat(delta) {
 
   if (!sAcrobat.active) return;
 
-  if (sAcrobat.phase === 'tilt') {
+  // Blitzschnell kippen und wieder aufrichten
+  if (sAcrobat.elapsed < sAcrobat.duration) {
 
     sAcrobat.elapsed += delta;
 
@@ -4465,66 +4473,94 @@ function updateSAcrobat(delta) {
       1
     );
 
-    const direction =
-      sAcrobat.targetX > sAcrobat.startX ? 1 : -1;
-
-    sAcrobat.x =
-      sAcrobat.startX + direction * progress;
-
-    sAcrobat.rotation =
-      direction * Math.PI / 2 * progress;
+    kickLetterRotations[sAcrobat.y][sAcrobat.x] =
+      sAcrobat.direction *
+      Math.PI / 2 *
+      (1 - progress);
 
     if (progress >= 1) {
-      sAcrobat.x = sAcrobat.targetX;
-      sAcrobat.rotation = 0;
-      sAcrobat.phase = 'fall';
+      kickLetterRotations[sAcrobat.y][sAcrobat.x] = 0;
     }
 
     return;
   }
 
-  if (sAcrobat.phase === 'fall') {
+  // Danach mit normaler Fallgeschwindigkeit
+  sAcrobat.fallCounter += delta;
 
-    const nextY = sAcrobat.y + delta / dropInterval;
-    const nextCellY = Math.floor(nextY);
-    const currentCellY = Math.floor(sAcrobat.y);
+  if (sAcrobat.fallCounter < dropInterval) return;
 
-    const blocked =
-      nextCellY >= arena.length ||
-      arena[nextCellY]?.[sAcrobat.targetX] !== null ||
-      illusion9RainArena[nextCellY]?.[sAcrobat.targetX] !== null ||
-      kickLetterLocked[nextCellY]?.[sAcrobat.targetX];
+  sAcrobat.fallCounter -= dropInterval;
 
-    if (blocked) {
-      sAcrobat.y = currentCellY;
-      finishSAcrobat();
-      return;
-    }
+  const x = sAcrobat.x;
+  const y = sAcrobat.y;
+  const nextY = y + 1;
 
-    sAcrobat.y = nextY;
+  const frameBlocked =
+    !framesInvisible &&
+    x === frameX &&
+    nextY === frameY + frameH;
+
+  const fakeFrameBlocked = fakeFrames.some(f =>
+    x === f.x &&
+    nextY === f.y + (f.h || frameH)
+  );
+
+  const blocked =
+    nextY >= arena.length ||
+    arena[nextY]?.[x] !== null ||
+    illusion9RainArena[nextY]?.[x] !== null ||
+    kickLetterLocked[nextY]?.[x] ||
+    frameBlocked ||
+    fakeFrameBlocked;
+
+  if (blocked) {
+    finishSAcrobat();
+    return;
   }
+
+  // S eine Zelle nach unten bewegen
+  arena[nextY][x] = 'S';
+  arena[y][x] = null;
+
+  illusion4LetterColors[nextY][x] =
+    illusion4LetterColors[y][x];
+
+  illusion4LetterColors[y][x] = null;
+
+  kickLetterRotations[nextY][x] =
+    kickLetterRotations[y][x];
+
+  kickLetterRotations[y][x] = 0;
+
+  sAcrobat.y = nextY;
 }
+
 
 function finishSAcrobat() {
 
-  const x = sAcrobat.targetX;
-  const y = Math.floor(sAcrobat.y);
+  const x = sAcrobat.x;
+  const y = sAcrobat.y;
 
-  arena[y][x] = 'S';
-  illusion4LetterColors[y][x] = sAcrobat.color;
   kickLetterRotations[y][x] = 0;
 
   sAcrobat.active = false;
-  sAcrobat.phase = 'idle';
+
+  // Zweiter normaler Landeeffekt
+  createLandingEffect(x, y);
+  rubberImpact(x, y);
 
   checkAndClearWords();
   clearDiagonalSixByColor();
-  resetPlayer();
 }
+
 /* ===== LOOP ===== */
 let lastTime=0, dropCounter=0, dropInterval=700;
 
 function update(time=0){
+  if (gameRunning && sAcrobat.active) {
+  updateSAcrobat(Math.min(delta, 50));
+}
   updateKickAnimation(time);
   
   const delta = time - lastTime;
