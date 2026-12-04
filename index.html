@@ -4247,24 +4247,7 @@ if (impactTime) {
     }
   });
 });
-// S ACROBAT ZEICHNEN
-if (sAcrobat.active) {
 
-  ctx.fillStyle = sAcrobat.color;
-
-  ctx.save();
-
-  ctx.translate(
-    sAcrobat.x + 0.5,
-    sAcrobat.y + 0.5
-  );
-
-  ctx.rotate(sAcrobat.rotation);
-
-  ctx.fillText('S', 0, 0);
-
-  ctx.restore();
-}
   // ILLUSION 9 – GELANDETE REGENBUCHSTABEN
 illusion9RainArena.forEach((row, y) => {
   row.forEach((v, x) => {
