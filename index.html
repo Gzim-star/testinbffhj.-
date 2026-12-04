@@ -1135,6 +1135,9 @@ let mwSaltoDone = false;
 let mwSaltoFastDrop = false;
 const mwSaltoDuration = 100;
 
+let sTiltUntil = 0;
+let sTiltDirection = 1;
+
 let targetWord = '';
 let gameRunning = false;
 let gamePaused = false;
@@ -4434,9 +4437,6 @@ if (
 
 /* ===== LOOP ===== */
 let lastTime=0, dropCounter=0, dropInterval=700;
-
-let sTiltUntil = 0;
-let sTiltDirection = 1;
 
 function update(time=0){
   updateKickAnimation(time);
