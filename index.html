@@ -2585,57 +2585,15 @@ player.pos.y++;
       return;
     }
 
- 
-merge(arena, player);
-
-// ===== ILLUSION 1 – S UM 180° DREHEN =====
-
-if (
-  getIllusionRound() === 1 &&
-  player.letter === 'S'
-) {
-  const x = player.pos.x;
-  const y = player.pos.y;
-
-  // Prüfen, worauf das S gelandet ist
-  const hitLetter =
-    arena[y + 1]?.[x] != null;
-
-  const hitFrameFloor =
-    player.frameFloor &&
-    player.frameFloor.x === x &&
-    player.frameFloor.y === y + 1;
-
-  if (hitLetter || hitFrameFloor) {
-
-    // Rechtes Nachbarfeld
-    const rightFree =
-      x + 1 < arena[0].length &&
-      arena[y][x + 1] === null &&
-      illusion9RainArena[y][x + 1] === null &&
-      !kickLetterLocked[y][x + 1];
-
-    // Linkes Nachbarfeld
-    const leftFree =
-      x - 1 >= 0 &&
-      arena[y][x - 1] === null &&
-      illusion9RainArena[y][x - 1] === null &&
-      !kickLetterLocked[y][x - 1];
-
-    // Nur wenn mindestens eine Seite frei ist
-    if (rightFree || leftFree) {
-      kickLetterRotations[y][x] = Math.PI;
-    }
+   
+    
+    merge(arena, player);
+    
+    checkAndClearWords();
+    clearDiagonalSixByColor();
+    resetPlayer();
   }
 }
-
-checkAndClearWords();
-  
-
-clearDiagonalSixByColor();
-resetPlayer();   
-
-
 // ===== M/W SALTO SENSOR – 2 FELDER VOR LANDUNG =====
 
 // ===== M/W SALTO SENSOR – 1 FELD VOR LANDUNG =====
