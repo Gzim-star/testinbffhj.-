@@ -4442,6 +4442,10 @@ if (
   sAcrobatTriggered
 ) {
 
+  let x = player.pos.x;
+  let y = player.pos.y;
+  let angle = sAcrobatRotation;
+
   if (sAcrobatAnimation) {
 
     const animation = sAcrobatAnimation;
@@ -4452,42 +4456,34 @@ if (
       1
     );
 
-    const pivotX =
-      animation.direction === 1
-        ? animation.fromX + 1
-        : animation.fromX;
+    const lift = Math.sin(progress * Math.PI);
 
-    const pivotY = animation.fromY + 1;
+    const movement =
+      (1 - Math.cos(progress * Math.PI)) / 2;
 
-    ctx.save();
+    x = animation.fromX +
+      (animation.toX - animation.fromX) * movement;
 
-    ctx.translate(pivotX, pivotY);
+    y = animation.fromY +
+      (animation.toY - animation.fromY) * movement -
+      lift * 0.35;
 
-    ctx.rotate(
-      animation.direction * Math.PI * progress
-    );
-
-    ctx.fillText(
-      player.letter,
-      -animation.direction * 0.5,
-      -0.5
-    );
-
-    ctx.restore();
+    angle =
+      sAcrobatRotation * progress;
 
     if (progress >= 1) {
       sAcrobatAnimation = null;
     }
-
-  } else {
-
-    ctx.fillText(
-      player.letter,
-      player.pos.x + 0.5,
-      player.pos.y + 0.5
-    );
-
   }
+
+  ctx.save();
+
+  ctx.translate(x + 0.5, y + 0.5);
+  ctx.rotate(angle);
+
+  ctx.fillText(player.letter, 0, 0);
+
+  ctx.restore();
 
 } else {
 
