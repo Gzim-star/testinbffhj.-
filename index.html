@@ -4441,53 +4441,40 @@ if (!kickAnimation.active && mwSaltoActive) {
     player.letter === 'S' &&
     sAcrobatTriggered
   ) {
+let x = player.pos.x;
+let y = player.pos.y;
+let flipY = Math.cos(sAcrobatRotation);
 
-    let x = player.pos.x;
-    let y = player.pos.y;
-    let angle = sAcrobatRotation;
+if (sAcrobatAnimation) {
 
-    if (sAcrobatAnimation) {
+  const animation = sAcrobatAnimation;
 
-      const animation = sAcrobatAnimation;
+  const progress = Math.min(
+    (performance.now() - animation.start) /
+    animation.duration,
+    1
+  );
 
-      const progress = Math.min(
-        (performance.now() - animation.start) /
-        animation.duration,
-        1
-      );
+  // SPALTENWECHSEL UND WÜRFEL-KIPPEN GLEICHZEITIG
+  x = animation.fromX +
+    (animation.toX - animation.fromX) * progress;
 
-      // SPALTENWECHSEL UND DREHUNG GLEICHZEITIG
-      x = animation.fromX +
-        (animation.toX - animation.fromX) * progress;
+  y = animation.fromY +
+    (animation.toY - animation.fromY) * progress;
 
-      y = animation.fromY +
-        (animation.toY - animation.fromY) * progress;
+  flipY = Math.cos(sAcrobatRotation * progress);
 
-      angle = sAcrobatRotation * progress;
-
-      if (progress >= 1) {
-        sAcrobatAnimation = null;
-      }
-    }
-
-    ctx.save();
-
-    ctx.translate(x + 0.5, y + 0.5);
-    ctx.rotate(angle);
-    ctx.fillText(player.letter, 0, 0);
-
-    ctx.restore();
-
-  } else {
-
-    ctx.fillText(
-      player.letter,
-      player.pos.x + 0.5,
-      player.pos.y + 0.5
-    );
-
+  if (progress >= 1) {
+    sAcrobatAnimation = null;
   }
 }
+
+ctx.save();
+ctx.translate(x + 0.5, y + 0.5);
+ctx.scale(1, flipY);
+ctx.fillText(player.letter, 0, 0);
+ctx.restore();
+
 
 
   drawLandingEffects();
