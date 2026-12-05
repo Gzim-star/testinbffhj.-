@@ -4472,7 +4472,7 @@ if (sAcrobatAnimation) {
 ctx.save();
 
 ctx.translate(x + 0.5, y + 0.5);
-ctx.scale(1, flipY);
+ctx.rotate(angle);
 ctx.fillText(player.letter, 0, 0);
 
 ctx.restore();
