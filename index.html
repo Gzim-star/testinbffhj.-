@@ -4461,10 +4461,12 @@ if (!kickAnimation.active && mwSaltoActive) {
 
     ctx.save();
 
-    ctx.translate(
-      player.pos.x + 0.5,
-      player.pos.y + 0.5
-    );
+ctx.translate(
+  sAcrobatAnimation
+    ? sAcrobatAnimation.fromX + 0.5
+    : player.pos.x + 0.5,
+  player.pos.y + 0.5
+);
 
     ctx.rotate(angle);
 
