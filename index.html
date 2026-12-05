@@ -2492,10 +2492,7 @@ function rubberImpact(x, y) {
 }
   
 function merge(arena, player) { 
-  kickLetterRotations[player.pos.y][player.pos.x] =
-  player.letter === 'S' && sAcrobatTriggered
-    ? sAcrobatRotation
-    : 0;
+   kickLetterRotations[player.pos.y][player.pos.x] = 0;
   
   arena[player.pos.y][player.pos.x] = player.letter;
    createLandingEffect(player.pos.x, player.pos.y);
