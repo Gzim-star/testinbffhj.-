@@ -2618,11 +2618,11 @@ function trySAcrobatStep() {
   updateFrameFloorContact();
 
   sAcrobatTriggered = true;
-  sAcrobatRotation = direction * Math.PI;
+  sAcrobatRotation = direction * Math.PI / 2;
   
   sAcrobatAnimation = {
     start: performance.now(),
-    duration: 260,
+    duration: dropInterval,
     fromX,
     fromY,
     toX: targetX,
