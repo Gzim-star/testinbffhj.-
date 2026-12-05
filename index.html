@@ -4444,7 +4444,7 @@ if (
 
   let x = player.pos.x;
   let y = player.pos.y;
-  let angle = sAcrobatRotation;
+  let scaleX = 1;
 
   if (sAcrobatAnimation) {
 
@@ -4456,20 +4456,17 @@ if (
       1
     );
 
-    const lift = Math.sin(progress * Math.PI);
-
-    const movement =
-      (1 - Math.cos(progress * Math.PI)) / 2;
-
     x = animation.fromX +
-      (animation.toX - animation.fromX) * movement;
+      (animation.toX - animation.fromX) * progress;
 
     y = animation.fromY +
-      (animation.toY - animation.fromY) * movement -
-      lift * 0.35;
+      (animation.toY - animation.fromY) * progress;
 
-    angle =
-      sAcrobatRotation * progress;
+    // Würfel-Kippbewegung: schmal werden und wieder aufrichten
+    scaleX = Math.max(
+      0.08,
+      Math.abs(Math.cos(progress * Math.PI))
+    );
 
     if (progress >= 1) {
       sAcrobatAnimation = null;
@@ -4479,8 +4476,7 @@ if (
   ctx.save();
 
   ctx.translate(x + 0.5, y + 0.5);
-  ctx.rotate(angle);
-
+  ctx.scale(scaleX, 1);
   ctx.fillText(player.letter, 0, 0);
 
   ctx.restore();
