@@ -4786,7 +4786,11 @@ player.pos.y++;
   }
 
   player.pos.y--;
-
+  // S-AKROBATIK AUCH BEI DROPFAST
+  if (trySAcrobatStep()) {
+    return;
+  }
+  
   if (detectIllusion7FirstLetter()) {
     checkAndClearWords();
     return;
