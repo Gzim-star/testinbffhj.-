@@ -2564,7 +2564,6 @@ let sAcrobatTriggered = false;
 let sAcrobatAnimation = null;
 let sAcrobatRotation = 0;
 
-
 function isSAcrobatCellFree(x, y) {
   const oldX = player.pos.x;
   const oldY = player.pos.y;
@@ -2584,12 +2583,12 @@ function isSAcrobatCellFree(x, y) {
 
   return !blocked;
 }
+
 function trySAcrobatStep() {
 
   if (getIllusionRound() !== 1) return false;
   if (player.letter !== 'S') return false;
   if (sAcrobatTriggered) return false;
-  if (sAcrobatAnimation) return false;
 
   const fromX = player.pos.x;
   const fromY = player.pos.y;
@@ -2613,12 +2612,17 @@ function trySAcrobatStep() {
 
   const targetX = fromX + direction;
 
-  sAcrobatTriggered = true;
-  sAcrobatRotation = direction * Math.PI / 2;
+  player.pos.x = targetX;
+  player.pos.y = targetY;
 
+  updateFrameFloorContact();
+
+  sAcrobatTriggered = true;
+  sAcrobatRotation = direction * Math.PI;
+  
   sAcrobatAnimation = {
     start: performance.now(),
-    duration: 100,
+    duration: 260,
     fromX,
     fromY,
     toX: targetX,
@@ -2628,36 +2632,40 @@ function trySAcrobatStep() {
 
   return true;
 }
-
 function drop() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
+  
+// M/W-SALTO-SENSOR – 2 FELDER VOR LANDUNG
+if (checkMWSaltoSensor()) return;
 
-  // S-KIPPANIMATION NICHT UNTERBRECHEN
-  if (sAcrobatAnimation) return;
+updateFrameFloorContact();
+player.pos.y++;
 
-  if (checkMWSaltoSensor()) return;
-
-  updateFrameFloorContact();
-  player.pos.y++;
-
+  // ILLUSION 7: SENSOR WÄHREND DES FALLENS
   if (detectIllusion7FirstLetter()) {
     checkAndClearWords();
     return;
   }
 
+  // ILLUSION 1 – S KIPPT NEBEN EINEM HINDERNIS
+  
+
   if (collide(arena, player)) {
     player.pos.y--;
 
+    // SENSOR AUCH AN DER LANDPOSITION
     if (detectIllusion7FirstLetter()) {
       checkAndClearWords();
       return;
     }
 
+    // ILLUSION 1 – S WECHSELT DIAGONAL DIE SPALTE
     if (trySAcrobatStep()) return;
 
     merge(arena, player);
+    
     checkAndClearWords();
     clearDiagonalSixByColor();
     resetPlayer();
@@ -4428,75 +4436,57 @@ if (!kickAnimation.active && mwSaltoActive) {
 
 } else if (!kickAnimation.active) {
 
-if (
-  getIllusionRound() === 1 &&
-  player.letter === 'S' &&
-  sAcrobatTriggered
-) {
-  let x = player.pos.x;
-  let y = player.pos.y;
+  if (
+    getIllusionRound() === 1 &&
+    player.letter === 'S' &&
+    sAcrobatTriggered
+  ) {
 
-  if (sAcrobatAnimation) {
-    const animation = sAcrobatAnimation;
+    let x = player.pos.x;
+    let y = player.pos.y;
+    let angle = sAcrobatRotation;
 
-    const progress = Math.min(
-      (performance.now() - animation.start) /
-      animation.duration,
-      1
-    );
+    if (sAcrobatAnimation) {
 
-    const direction = animation.direction;
-    const angle = direction * (Math.PI / 2) * progress;
+      const animation = sAcrobatAnimation;
 
-    // KIPPBEWEGUNG UM DIE UNTERE KANTE
-    const pivotX = animation.fromX +
-      (direction === 1 ? 0 : 1);
+      const progress = Math.min(
+        (performance.now() - animation.start) /
+        animation.duration,
+        1
+      );
 
-    const pivotY = animation.fromY + 1;
+      // SPALTENWECHSEL UND DREHUNG GLEICHZEITIG
+      x = animation.fromX +
+        (animation.toX - animation.fromX) * progress;
 
-    const offsetX = 0.5 * Math.cos(angle) -
-      (-0.5) * Math.sin(angle);
+      y = animation.fromY +
+        (animation.toY - animation.fromY) * progress;
 
-    const offsetY = 0.5 * Math.sin(angle) +
-      (-0.5) * Math.cos(angle);
+      angle = sAcrobatRotation * progress;
 
-    x = pivotX + offsetX - 0.5;
-    y = pivotY + offsetY - 0.5;
+      if (progress >= 1) {
+        sAcrobatAnimation = null;
+      }
+    }
 
     ctx.save();
-    ctx.translate(pivotX, pivotY);
+
+    ctx.translate(x + 0.5, y + 0.5);
     ctx.rotate(angle);
+    ctx.fillText(player.letter, 0, 0);
+
+    ctx.restore();
+
+  } else {
 
     ctx.fillText(
       player.letter,
-      direction === 1 ? 0.5 : -0.5,
-      -0.5
+      player.pos.x + 0.5,
+      player.pos.y + 0.5
     );
 
-    ctx.restore();
-
-    if (progress >= 1) {
-      player.pos.x = animation.toX;
-      player.pos.y = animation.toY;
-
-      updateFrameFloorContact();
-
-      sAcrobatAnimation = null;
-    }
-  } else {
-    ctx.save();
-    ctx.translate(x + 0.5, y + 0.5);
-    ctx.rotate(sAcrobatRotation);
-    ctx.fillText(player.letter, 0, 0);
-    ctx.restore();
   }
-
-} else {
-  ctx.fillText(
-    player.letter,
-    player.pos.x + 0.5,
-    player.pos.y + 0.5
-  );
 }
 
 
