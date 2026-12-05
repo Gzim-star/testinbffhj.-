@@ -4436,59 +4436,61 @@ if (!kickAnimation.active && mwSaltoActive) {
 
 } else if (!kickAnimation.active) {
 
-  if (
-    getIllusionRound() === 1 &&
-    player.letter === 'S' &&
-    sAcrobatTriggered
-  ) {
+if (
+  getIllusionRound() === 1 &&
+  player.letter === 'S' &&
+  sAcrobatTriggered
+) {
 
-    let x = player.pos.x;
-    let y = player.pos.y;
-    let angle = sAcrobatRotation;
+  let x = player.pos.x;
+  let y = player.pos.y;
+  let scaleX = 1;
 
-    if (sAcrobatAnimation) {
+  if (sAcrobatAnimation) {
 
-      const animation = sAcrobatAnimation;
+    const animation = sAcrobatAnimation;
 
-      const progress = Math.min(
-        (performance.now() - animation.start) /
-        animation.duration,
-        1
-      );
-
-      // SPALTENWECHSEL UND DREHUNG GLEICHZEITIG
-      x = animation.fromX +
-        (animation.toX - animation.fromX) * progress;
-
-      y = animation.fromY +
-        (animation.toY - animation.fromY) * progress;
-
-      angle = sAcrobatRotation * progress;
-
-      if (progress >= 1) {
-        sAcrobatAnimation = null;
-      }
-    }
-
-    ctx.save();
-
-    ctx.translate(x + 0.5, y + 0.5);
-    ctx.rotate(angle);
-    ctx.fillText(player.letter, 0, 0);
-
-    ctx.restore();
-
-  } else {
-
-    ctx.fillText(
-      player.letter,
-      player.pos.x + 0.5,
-      player.pos.y + 0.5
+    const progress = Math.min(
+      (performance.now() - animation.start) /
+      animation.duration,
+      1
     );
 
+    x = animation.fromX +
+      (animation.toX - animation.fromX) * progress;
+
+    y = animation.fromY +
+      (animation.toY - animation.fromY) * progress;
+
+    // Würfel-Kippbewegung: schmal werden und wieder aufrichten
+    scaleX = Math.max(
+      0.08,
+      Math.abs(Math.cos(progress * Math.PI))
+    );
+
+    if (progress >= 1) {
+      sAcrobatAnimation = null;
+    }
+  }
+
+  ctx.save();
+
+  ctx.translate(x + 0.5, y + 0.5);
+  ctx.scale(scaleX, 1);
+  ctx.fillText(player.letter, 0, 0);
+
+  ctx.restore();
+
+} else {
+
+  ctx.fillText(
+    player.letter,
+    player.pos.x + 0.5,
+    player.pos.y + 0.5
+  );
+ 
   }
 }
-
 
   drawLandingEffects();
   drawKickAnimation();
