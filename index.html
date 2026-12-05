@@ -4457,7 +4457,7 @@ if (!kickAnimation.active && mwSaltoActive) {
 
     const angle =
       Math.sin(progress * Math.PI) *
-      animation.direction * 1.0;
+      animation.direction * Math.PI;
 
     ctx.save();
 
