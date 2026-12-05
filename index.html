@@ -2589,6 +2589,7 @@ function isSAcrobatCellFree(x, y) {
 
   return !blocked;
 }
+
 function trySAcrobatStep() {
 
   if (getIllusionRound() !== 1) return false;
@@ -2599,7 +2600,7 @@ function trySAcrobatStep() {
   const fromY = player.pos.y;
   const targetY = fromY + 1;
 
-  // Prüfen, ob das S direkt nach unten blockiert ist
+  // S darf nur kippen, wenn unten ein Hindernis ist
   if (isSAcrobatCellFree(fromX, targetY)) {
     return false;
   }
@@ -2622,11 +2623,6 @@ function trySAcrobatStep() {
 
   const targetX = fromX + direction;
 
-  player.pos.x = targetX;
-  player.pos.y = targetY;
-
-  updateFrameFloorContact();
-
   sAcrobatTriggered = true;
   sAcrobatRotation = direction * Math.PI;
 
@@ -2643,7 +2639,9 @@ function trySAcrobatStep() {
   return true;
 }
 
+
 function drop() {
+  if (sAcrobatAnimation) return;
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
@@ -4493,9 +4491,14 @@ if (!kickAnimation.active && mwSaltoActive) {
 
       angle = sAcrobatRotation * progress;
 
-      if (progress >= 1) {
-        sAcrobatAnimation = null;
-      }
+if (progress >= 1) {
+  player.pos.x = animation.toX;
+  player.pos.y = animation.toY;
+
+  updateFrameFloorContact();
+
+  sAcrobatAnimation = null;
+}
     }
 
     ctx.save();
