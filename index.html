@@ -2559,48 +2559,76 @@ function move(dir) {
   }
 }
 // ===== ILLUSION 1 – S AKROBAT =====
+
 let sAcrobatTriggered = false;
-let sAcrobatStart = 0;
-let sAcrobatDirection = 1;
+let sAcrobatAnimation = null;
 
-function triggerSAcrobatIfBesideObstacle() {
+function isSAcrobatCellFree(x, y) {
+  const oldX = player.pos.x;
+  const oldY = player.pos.y;
+  const oldFrameFloor = player.frameFloor;
 
-  if (getIllusionRound() !== 1) return;
-  if (player.letter !== 'S') return;
-  if (sAcrobatTriggered) return;
+  player.pos.x = x;
+  player.pos.y = y;
+  player.frameFloor = null;
 
-  // Nur kippen, wenn das aktuelle Feld frei ist
-  if (collide(arena, player)) return;
+  updateFrameFloorContact();
 
-  const x = player.pos.x;
-  const y = player.pos.y;
+  const blocked = collide(arena, player);
 
-  const leftObstacle =
-    x > 0 &&
-    (
-      arena[y][x - 1] !== null ||
-      (y + 1 < arena.length && arena[y + 1][x - 1] !== null)
-    );
+  player.pos.x = oldX;
+  player.pos.y = oldY;
+  player.frameFloor = oldFrameFloor;
 
-  const rightObstacle =
-    x < arena[0].length - 1 &&
-    (
-      arena[y][x + 1] !== null ||
-      (y + 1 < arena.length && arena[y + 1][x + 1] !== null)
-    );
+  return !blocked;
+}
 
-  if (!leftObstacle && !rightObstacle) return;
+function trySAcrobatStep() {
 
-  if (leftObstacle && !rightObstacle) {
-    sAcrobatDirection = 1;
-  } else if (rightObstacle && !leftObstacle) {
-    sAcrobatDirection = -1;
+  if (getIllusionRound() !== 1) return false;
+  if (player.letter !== 'S') return false;
+  if (sAcrobatTriggered) return false;
+
+  const fromX = player.pos.x;
+  const fromY = player.pos.y;
+  const targetY = fromY + 1;
+
+  const leftFree =
+    isSAcrobatCellFree(fromX - 1, targetY);
+
+  const rightFree =
+    isSAcrobatCellFree(fromX + 1, targetY);
+
+  if (!leftFree && !rightFree) return false;
+
+  let direction;
+
+  if (leftFree && rightFree) {
+    direction = Math.random() < 0.5 ? -1 : 1;
   } else {
-    sAcrobatDirection = Math.random() < 0.5 ? 1 : -1;
+    direction = leftFree ? -1 : 1;
   }
 
-  sAcrobatStart = performance.now();
+  const targetX = fromX + direction;
+
+  player.pos.x = targetX;
+  player.pos.y = targetY;
+
+  updateFrameFloorContact();
+
   sAcrobatTriggered = true;
+
+  sAcrobatAnimation = {
+    start: performance.now(),
+    duration: 150,
+    fromX,
+    fromY,
+    toX: targetX,
+    toY: targetY,
+    direction
+  };
+
+  return true;
 }
 function drop() {
   if (kickAnimation.active) return;
@@ -2620,7 +2648,7 @@ player.pos.y++;
   }
 
   // ILLUSION 1 – S KIPPT NEBEN EINEM HINDERNIS
-  triggerSAcrobatIfBesideObstacle();
+  
 
   if (collide(arena, player)) {
     player.pos.y--;
@@ -2631,8 +2659,9 @@ player.pos.y++;
       return;
     }
 
-   
-    
+    // ILLUSION 1 – S WECHSELT DIAGONAL DIE SPALTE
+    if (trySAcrobatStep()) return;
+
     merge(arena, player);
     
     checkAndClearWords();
@@ -3540,8 +3569,7 @@ function updateIllusion9Drops(delta) {
 
 function resetPlayer(){
   sAcrobatTriggered = false;
-  sAcrobatStart = 0;
-  sAcrobatDirection = 1;
+  sAcrobatAnimation = null;
   // M/W-SALTO FÜR DEN NEUEN BUCHSTABEN FREIGEBEN
   mwSaltoDone = false;
   mwSaltoFastDrop = false;
@@ -4405,39 +4433,43 @@ if (!kickAnimation.active && mwSaltoActive) {
 
 } else if (!kickAnimation.active) {
 
-  // ILLUSION 1 – S KIPPT WÄHREND DES FALLENS
   if (
     getIllusionRound() === 1 &&
     player.letter === 'S' &&
-    sAcrobatStart > 0
+    sAcrobatAnimation
   ) {
 
-    const elapsed = performance.now() - sAcrobatStart;
-    const duration = 260;
+    const animation = sAcrobatAnimation;
 
-    let angle = 0;
+    const progress = Math.min(
+      (performance.now() - animation.start) /
+      animation.duration,
+      1
+    );
 
-    if (elapsed < duration) {
-      const progress = elapsed / duration;
+    const x =
+      animation.fromX +
+      (animation.toX - animation.fromX) * progress;
 
-      angle =
-        Math.sin(progress * Math.PI) *
-        sAcrobatDirection *
-        0.45;
-    }
+    const y =
+      animation.fromY +
+      (animation.toY - animation.fromY) * progress;
+
+    const angle =
+      Math.sin(progress * Math.PI) *
+      animation.direction * 0.45;
 
     ctx.save();
 
-    ctx.translate(
-      player.pos.x + 0.5,
-      player.pos.y + 0.5
-    );
-
+    ctx.translate(x + 0.5, y + 0.5);
     ctx.rotate(angle);
-
     ctx.fillText(player.letter, 0, 0);
 
     ctx.restore();
+
+    if (progress >= 1) {
+      sAcrobatAnimation = null;
+    }
 
   } else {
 
@@ -4448,7 +4480,6 @@ if (!kickAnimation.active && mwSaltoActive) {
     );
 
   }
-
 }
 
 
