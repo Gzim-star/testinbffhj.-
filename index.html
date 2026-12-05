@@ -4436,46 +4436,48 @@ if (!kickAnimation.active && mwSaltoActive) {
 
 } else if (!kickAnimation.active) {
 
-  if (
-    getIllusionRound() === 1 &&
-    player.letter === 'S' &&
-    sAcrobatTriggered
-  ) {
+if (
+  getIllusionRound() === 1 &&
+  player.letter === 'S' &&
+  sAcrobatTriggered
+) {
 
-    let x = player.pos.x;
-    let y = player.pos.y;
-    let angle = sAcrobatRotation;
+  if (sAcrobatAnimation) {
 
-    if (sAcrobatAnimation) {
+    const animation = sAcrobatAnimation;
 
-      const animation = sAcrobatAnimation;
+    const progress = Math.min(
+      (performance.now() - animation.start) /
+      animation.duration,
+      1
+    );
 
-      const progress = Math.min(
-        (performance.now() - animation.start) /
-        animation.duration,
-        1
-      );
+    const pivotX =
+      animation.direction === 1
+        ? animation.fromX + 1
+        : animation.fromX;
 
-      // SPALTENWECHSEL UND DREHUNG GLEICHZEITIG
-      x = player.pos.x; 
-
-      y = animation.fromY +
-        (animation.toY - animation.fromY) * progress;
-
-      angle = sAcrobatRotation * progress;
-
-      if (progress >= 1) {
-        sAcrobatAnimation = null;
-      }
-    }
+    const pivotY = animation.fromY + 1;
 
     ctx.save();
 
-    ctx.translate(x + 0.5, y + 0.5);
-    ctx.rotate(angle);
-    ctx.fillText(player.letter, 0, 0);
+    ctx.translate(pivotX, pivotY);
+
+    ctx.rotate(
+      animation.direction * Math.PI * progress
+    );
+
+    ctx.fillText(
+      player.letter,
+      -animation.direction * 0.5,
+      -0.5
+    );
 
     ctx.restore();
+
+    if (progress >= 1) {
+      sAcrobatAnimation = null;
+    }
 
   } else {
 
@@ -4486,6 +4488,16 @@ if (!kickAnimation.active && mwSaltoActive) {
     );
 
   }
+
+} else {
+
+  ctx.fillText(
+    player.letter,
+    player.pos.x + 0.5,
+    player.pos.y + 0.5
+  );
+
+ }
 }
 
 
