@@ -4457,8 +4457,11 @@ if (!kickAnimation.active && mwSaltoActive) {
       );
 
       // SPALTENWECHSEL UND DREHUNG GLEICHZEITIG
-      x = animation.fromX +
-        (animation.toX - animation.fromX) * progress;
+const rollProgress =
+  (1 - Math.cos(progress * Math.PI)) / 2;
+
+x = animation.fromX +
+  (animation.toX - animation.fromX) * rollProgress;
 
       y = animation.fromY +
         (animation.toY - animation.fromY) * progress;
