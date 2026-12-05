@@ -2563,7 +2563,7 @@ function move(dir) {
 let sAcrobatTriggered = false;
 let sAcrobatAnimation = null;
 let sAcrobatRotation = 0;
-let sAcrobatDirection = 1; // oder -1
+
 
 function isSAcrobatCellFree(x, y) {
   const oldX = player.pos.x;
@@ -2623,7 +2623,7 @@ function trySAcrobatStep() {
   
   sAcrobatAnimation = {
     start: performance.now(),
-    duration: 700,
+    duration: 100,
     fromX,
     fromY,
     toX: targetX,
@@ -4471,13 +4471,24 @@ if (!kickAnimation.active && mwSaltoActive) {
       }
     }
 
-    ctx.save();
+ctx.save();
 
-    ctx.translate(x + 0.5, y + 0.5);
-    ctx.rotate(angle);
-    ctx.fillText(player.letter, 0, 0);
+const direction = sAcrobatAnimation
+  ? sAcrobatAnimation.direction
+  : sAcrobatDirection;
 
-    ctx.restore();
+const pivotX = x + (direction === 1 ? 0 : 1);
+const pivotY = y + 1;
+
+ctx.translate(pivotX, pivotY);
+ctx.rotate(direction * Math.PI / 2 * progress);
+ctx.fillText(
+  player.letter,
+  direction === 1 ? 0.5 : -0.5,
+  -0.5
+);
+
+ctx.restore();
 
   } else {
 
