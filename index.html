@@ -4786,15 +4786,18 @@ player.pos.y++;
   }
 
   player.pos.y--;
-  // S-AKROBATIK AUCH BEI DROPFAST
-  if (trySAcrobatStep()) {
-    return;
-  }
+ // DROPFAST – A C E G I K M O Q S U W Y
+if (
+  'ACEGIKMOQSUWY'.includes(player.letter) &&
+  trySAcrobatStep()
+) {
+  return;
+}
   
-  if (detectIllusion7FirstLetter()) {
-    checkAndClearWords();
-    return;
-  }
+if (detectIllusion7FirstLetter()) {
+  checkAndClearWords();
+  return;
+}
 
  
   
