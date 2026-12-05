@@ -4443,7 +4443,7 @@ if (!kickAnimation.active && mwSaltoActive) {
   ) {
 let x = player.pos.x;
 let y = player.pos.y;
-let flipY = Math.cos(sAcrobatRotation);
+let angle = sAcrobatRotation;
 
 if (sAcrobatAnimation) {
 
@@ -4455,14 +4455,14 @@ if (sAcrobatAnimation) {
     1
   );
 
-  // SPALTENWECHSEL UND WÜRFEL-KIPPEN GLEICHZEITIG
+  // SPALTENWECHSEL UND DREHUNG GLEICHZEITIG
   x = animation.fromX +
     (animation.toX - animation.fromX) * progress;
 
   y = animation.fromY +
     (animation.toY - animation.fromY) * progress;
 
-  flipY = Math.cos(sAcrobatRotation * progress);
+  angle = sAcrobatRotation * progress;
 
   if (progress >= 1) {
     sAcrobatAnimation = null;
@@ -4471,7 +4471,7 @@ if (sAcrobatAnimation) {
 
 ctx.save();
 ctx.translate(x + 0.5, y + 0.5);
-ctx.scale(1, flipY);
+ctx.rotate(angle);
 ctx.fillText(player.letter, 0, 0);
 ctx.restore();
 
