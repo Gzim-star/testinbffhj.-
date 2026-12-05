@@ -2493,12 +2493,7 @@ function rubberImpact(x, y) {
   
 function merge(arena, player) { 
    kickLetterRotations[player.pos.y][player.pos.x] = 0;
-  window.sAcrobatLetterRotations[player.pos.y][player.pos.x] =
-  player.letter === 'S' &&
-  getIllusionRound() === 1 &&
   
-    ? sAcrobatRotation
-    : 0;
   arena[player.pos.y][player.pos.x] = player.letter;
    createLandingEffect(player.pos.x, player.pos.y);
   // GUMMI-EFFEKT BEIM AUFPRALL
@@ -2563,22 +2558,13 @@ function move(dir) {
     });
   }
 }
-
 // ===== ILLUSION 1 – S AKROBAT =====
 
 let sAcrobatTriggered = false;
 let sAcrobatAnimation = null;
 let sAcrobatRotation = 0;
 
-// Drehung gelandeter S-Buchstaben speichern
-window.sAcrobatLetterRotations =
-  window.sAcrobatLetterRotations ||
-  Array.from({ length: 20 }, () => Array(12).fill(0));
-
 function isSAcrobatCellFree(x, y) {
-  if (x < 0 || x >= arena[0].length) return false;
-  if (y < 0 || y >= arena.length) return false;
-
   const oldX = player.pos.x;
   const oldY = player.pos.y;
   const oldFrameFloor = player.frameFloor;
@@ -2626,23 +2612,17 @@ function trySAcrobatStep() {
 
   const targetX = fromX + direction;
 
-  // Auf das freie diagonale Feld wechseln
   player.pos.x = targetX;
   player.pos.y = targetY;
 
   updateFrameFloorContact();
 
   sAcrobatTriggered = true;
-
-  // Eine Vierteldrehung wie beim Kippen eines Würfels
-  sAcrobatRotation = direction * Math.PI / 2;
-
-  // Nächster Fall nach genau einem normalen Fallintervall
-  dropCounter = 0;
-
+  sAcrobatRotation = direction * Math.PI;
+  
   sAcrobatAnimation = {
     start: performance.now(),
-    duration: dropInterval,
+    duration: 260,
     fromX,
     fromY,
     toX: targetX,
@@ -2652,7 +2632,6 @@ function trySAcrobatStep() {
 
   return true;
 }
-
 function drop() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
@@ -3430,18 +3409,12 @@ function applyGravity() {
             arena[writeY][x] = originalLetter;
             illusion9RainArena[writeY][x] = rainLetter;
 
-kickLetterRotations[writeY][x] =
-  originalLetter !== null
-    ? kickLetterRotations[readY][x]
-    : 0;
+            kickLetterRotations[writeY][x] =
+            originalLetter !== null
+            ? kickLetterRotations[readY][x]
+            : 0;
 
-window.sAcrobatLetterRotations[writeY][x] =
-  originalLetter !== null
-    ? window.sAcrobatLetterRotations[readY][x]
-    : 0;
-
-kickLetterRotations[readY][x] = 0;
-window.sAcrobatLetterRotations[readY][x] = 0;
+            kickLetterRotations[readY][x] = 0;
             
             arena[readY][x] = null;
             illusion9RainArena[readY][x] = null;
@@ -3463,7 +3436,6 @@ window.sAcrobatLetterRotations[readY][x] = 0;
         illusion9RainArena[y][x] = null;
         illusion4LetterColors[y][x] = null;
         kickLetterRotations[y][x] = 0;
-      window.sAcrobatLetterRotations[y][x] = 0;
       }
     }
 
@@ -4312,33 +4284,7 @@ ctx.fillStyle =
      COLORS[(x+y)%COLORS.length]; 
        
    const kickRotation = kickLetterRotations[y][x];
-const sRotation =
-  window.sAcrobatLetterRotations[y][x];
 
-if (sRotation !== 0) {
-  const key = `${x},${y}`;
-  const impactTime = rubberImpactTimes[key];
-
-  ctx.save();
-  ctx.translate(x + 0.5, y + 0.5);
-  ctx.rotate(sRotation);
-
-  if (impactTime && Date.now() - impactTime < 300) {
-    const progress = (Date.now() - impactTime) / 300;
-    const squash = Math.sin(progress * Math.PI * 2);
-
-    ctx.scale(
-      1 + squash * 0.16,
-      1 - squash * 0.16
-    );
-  } else if (impactTime) {
-    delete rubberImpactTimes[key];
-  }
-
-  ctx.fillText(v, 0, 0);
-  ctx.restore();
-  return;
-}
 if (kickRotation !== 0) {
   ctx.save();
   ctx.translate(x + 0.5, y + 0.5);
@@ -4488,7 +4434,6 @@ if (!kickAnimation.active && mwSaltoActive) {
 
   ctx.restore();
 
-
 } else if (!kickAnimation.active) {
 
   if (
@@ -4511,17 +4456,14 @@ if (!kickAnimation.active && mwSaltoActive) {
         1
       );
 
-      // Gleichzeitige diagonale Bewegung und Vierteldrehung
-      const eased =
-        progress * progress * (3 - 2 * progress);
-
+      // SPALTENWECHSEL UND DREHUNG GLEICHZEITIG
       x = animation.fromX +
-        (animation.toX - animation.fromX) * eased;
+        (animation.toX - animation.fromX) * progress;
 
       y = animation.fromY +
-        (animation.toY - animation.fromY) * eased;
+        (animation.toY - animation.fromY) * progress;
 
-      angle = sAcrobatRotation * eased;
+      angle = sAcrobatRotation * progress;
 
       if (progress >= 1) {
         sAcrobatAnimation = null;
@@ -4529,9 +4471,11 @@ if (!kickAnimation.active && mwSaltoActive) {
     }
 
     ctx.save();
+
     ctx.translate(x + 0.5, y + 0.5);
     ctx.rotate(angle);
     ctx.fillText(player.letter, 0, 0);
+
     ctx.restore();
 
   } else {
