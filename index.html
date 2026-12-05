@@ -2620,7 +2620,7 @@ function trySAcrobatStep() {
 
   sAcrobatAnimation = {
     start: performance.now(),
-    duration: 150,
+    duration: 260,
     fromX,
     fromY,
     toX: targetX,
@@ -4457,7 +4457,7 @@ if (!kickAnimation.active && mwSaltoActive) {
 
     const angle =
       Math.sin(progress * Math.PI) *
-      animation.direction * 0.45;
+      animation.direction * 1.0;
 
     ctx.save();
 
