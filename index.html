@@ -4462,9 +4462,9 @@ if (
     y = animation.fromY +
       (animation.toY - animation.fromY) * progress;
 
-    // Drehung um die eigene Mittelachse
+    // Würfel-Kippbewegung: schmal werden und wieder aufrichten
     scaleX = Math.max(
-      0.03,
+      0.08,
       Math.abs(Math.cos(progress * Math.PI))
     );
 
@@ -4477,7 +4477,6 @@ if (
 
   ctx.translate(x + 0.5, y + 0.5);
   ctx.scale(scaleX, 1);
-
   ctx.fillText(player.letter, 0, 0);
 
   ctx.restore();
@@ -4489,7 +4488,6 @@ if (
     player.pos.x + 0.5,
     player.pos.y + 0.5
   );
-
  }
 }
 
