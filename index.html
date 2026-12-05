@@ -853,9 +853,6 @@ let kickSensorUsed = false;
 const kickLetterRotations =
   Array.from({ length: 20 }, () => Array(12).fill(0));
 
-const sAcrobatLetterRotations =
-  Array.from({ length: 20 }, () => Array(12).fill(0));
-
 const kickLetterLocked =
   Array.from({ length: 20 }, () => Array(12).fill(false));
 
@@ -2496,10 +2493,7 @@ function rubberImpact(x, y) {
   
 function merge(arena, player) { 
    kickLetterRotations[player.pos.y][player.pos.x] = 0;
-   sAcrobatLetterRotations[player.pos.y][player.pos.x] =
-   player.letter === 'S' && sAcrobatTriggered
-    ? sAcrobatRotation
-    : 0;
+  
   arena[player.pos.y][player.pos.x] = player.letter;
    createLandingEffect(player.pos.x, player.pos.y);
   // GUMMI-EFFEKT BEIM AUFPRALL
@@ -2600,11 +2594,6 @@ function trySAcrobatStep() {
   const fromY = player.pos.y;
   const targetY = fromY + 1;
 
-  // S darf nur kippen, wenn unten ein Hindernis ist
-  if (isSAcrobatCellFree(fromX, targetY)) {
-    return false;
-  }
-
   const leftFree =
     isSAcrobatCellFree(fromX - 1, targetY);
 
@@ -2623,9 +2612,14 @@ function trySAcrobatStep() {
 
   const targetX = fromX + direction;
 
+  player.pos.x = targetX;
+  player.pos.y = targetY;
+
+  updateFrameFloorContact();
+
   sAcrobatTriggered = true;
   sAcrobatRotation = direction * Math.PI;
-
+  
   sAcrobatAnimation = {
     start: performance.now(),
     duration: 260,
@@ -2638,10 +2632,7 @@ function trySAcrobatStep() {
 
   return true;
 }
-
-
 function drop() {
-  if (sAcrobatAnimation) return;
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
@@ -3418,18 +3409,12 @@ function applyGravity() {
             arena[writeY][x] = originalLetter;
             illusion9RainArena[writeY][x] = rainLetter;
 
-           kickLetterRotations[writeY][x] =
-           originalLetter !== null
-           ? kickLetterRotations[readY][x]
-           : 0;
-
-           sAcrobatLetterRotations[writeY][x] =
-           originalLetter !== null
-           ? sAcrobatLetterRotations[readY][x]
-           : 0;
+            kickLetterRotations[writeY][x] =
+            originalLetter !== null
+            ? kickLetterRotations[readY][x]
+            : 0;
 
             kickLetterRotations[readY][x] = 0;
-            sAcrobatLetterRotations[readY][x] = 0;
             
             arena[readY][x] = null;
             illusion9RainArena[readY][x] = null;
@@ -3451,7 +3436,6 @@ function applyGravity() {
         illusion9RainArena[y][x] = null;
         illusion4LetterColors[y][x] = null;
         kickLetterRotations[y][x] = 0;
-        sAcrobatLetterRotations[y][x] = 0;
       }
     }
 
@@ -4299,7 +4283,7 @@ ctx.fillStyle =
    illusion4LetterColors[y][x] ||
      COLORS[(x+y)%COLORS.length]; 
        
-const kickRotation = kickLetterRotations[y][x];
+   const kickRotation = kickLetterRotations[y][x];
 
 if (kickRotation !== 0) {
   ctx.save();
@@ -4309,17 +4293,7 @@ if (kickRotation !== 0) {
   ctx.restore();
   return;
 }   
-const sRotation = sAcrobatLetterRotations[y][x];
-
-if (sRotation !== 0) {
-  ctx.save();
-  ctx.translate(x + 0.5, y + 0.5);
-  ctx.rotate(sRotation);
-  ctx.fillText(v, 0, 0);
-  ctx.restore();
-  return;
-} 
-    // ===== RUBBER IMPACT =====
+      // ===== RUBBER IMPACT =====
 // ===== RUBBER IMPACT =====
 const key = `${x},${y}`;
 const impactTime = rubberImpactTimes[key];
@@ -4491,14 +4465,9 @@ if (!kickAnimation.active && mwSaltoActive) {
 
       angle = sAcrobatRotation * progress;
 
-if (progress >= 1) {
-  player.pos.x = animation.toX;
-  player.pos.y = animation.toY;
-
-  updateFrameFloorContact();
-
-  sAcrobatAnimation = null;
-}
+      if (progress >= 1) {
+        sAcrobatAnimation = null;
+      }
     }
 
     ctx.save();
