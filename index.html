@@ -853,6 +853,9 @@ let kickSensorUsed = false;
 const kickLetterRotations =
   Array.from({ length: 20 }, () => Array(12).fill(0));
 
+const sAcrobatLetterRotations =
+  Array.from({ length: 20 }, () => Array(12).fill(0));
+
 const kickLetterLocked =
   Array.from({ length: 20 }, () => Array(12).fill(false));
 
@@ -2493,7 +2496,10 @@ function rubberImpact(x, y) {
   
 function merge(arena, player) { 
    kickLetterRotations[player.pos.y][player.pos.x] = 0;
-  
+   sAcrobatLetterRotations[player.pos.y][player.pos.x] =
+   player.letter === 'S' && sAcrobatTriggered
+    ? sAcrobatRotation
+    : 0;
   arena[player.pos.y][player.pos.x] = player.letter;
    createLandingEffect(player.pos.x, player.pos.y);
   // GUMMI-EFFEKT BEIM AUFPRALL
@@ -4283,7 +4289,7 @@ ctx.fillStyle =
    illusion4LetterColors[y][x] ||
      COLORS[(x+y)%COLORS.length]; 
        
-   const kickRotation = kickLetterRotations[y][x];
+const kickRotation = kickLetterRotations[y][x];
 
 if (kickRotation !== 0) {
   ctx.save();
@@ -4293,7 +4299,17 @@ if (kickRotation !== 0) {
   ctx.restore();
   return;
 }   
-      // ===== RUBBER IMPACT =====
+const sRotation = sAcrobatLetterRotations[y][x];
+
+if (sRotation !== 0) {
+  ctx.save();
+  ctx.translate(x + 0.5, y + 0.5);
+  ctx.rotate(sRotation);
+  ctx.fillText(v, 0, 0);
+  ctx.restore();
+  return;
+} 
+    // ===== RUBBER IMPACT =====
 // ===== RUBBER IMPACT =====
 const key = `${x},${y}`;
 const impactTime = rubberImpactTimes[key];
