@@ -2633,36 +2633,31 @@ function drop() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
-  
-// M/W-SALTO-SENSOR – 2 FELDER VOR LANDUNG
-if (checkMWSaltoSensor()) return;
 
-updateFrameFloorContact();
-player.pos.y++;
+  // S-KIPPANIMATION NICHT UNTERBRECHEN
+  if (sAcrobatAnimation) return;
 
-  // ILLUSION 7: SENSOR WÄHREND DES FALLENS
+  if (checkMWSaltoSensor()) return;
+
+  updateFrameFloorContact();
+  player.pos.y++;
+
   if (detectIllusion7FirstLetter()) {
     checkAndClearWords();
     return;
   }
 
-  // ILLUSION 1 – S KIPPT NEBEN EINEM HINDERNIS
-  
-
   if (collide(arena, player)) {
     player.pos.y--;
 
-    // SENSOR AUCH AN DER LANDPOSITION
     if (detectIllusion7FirstLetter()) {
       checkAndClearWords();
       return;
     }
 
-    // ILLUSION 1 – S WECHSELT DIAGONAL DIE SPALTE
     if (trySAcrobatStep()) return;
 
     merge(arena, player);
-    
     checkAndClearWords();
     clearDiagonalSixByColor();
     resetPlayer();
@@ -4433,57 +4428,75 @@ if (!kickAnimation.active && mwSaltoActive) {
 
 } else if (!kickAnimation.active) {
 
-  if (
-    getIllusionRound() === 1 &&
-    player.letter === 'S' &&
-    sAcrobatTriggered
-  ) {
+if (
+  getIllusionRound() === 1 &&
+  player.letter === 'S' &&
+  sAcrobatTriggered
+) {
+  let x = player.pos.x;
+  let y = player.pos.y;
 
-    let x = player.pos.x;
-    let y = player.pos.y;
-    let angle = sAcrobatRotation;
+  if (sAcrobatAnimation) {
+    const animation = sAcrobatAnimation;
 
-    if (sAcrobatAnimation) {
+    const progress = Math.min(
+      (performance.now() - animation.start) /
+      animation.duration,
+      1
+    );
 
-      const animation = sAcrobatAnimation;
+    const direction = animation.direction;
+    const angle = direction * (Math.PI / 2) * progress;
 
-      const progress = Math.min(
-        (performance.now() - animation.start) /
-        animation.duration,
-        1
-      );
+    // KIPPBEWEGUNG UM DIE UNTERE KANTE
+    const pivotX = animation.fromX +
+      (direction === 1 ? 0 : 1);
 
-      // SPALTENWECHSEL UND DREHUNG GLEICHZEITIG
-      x = animation.fromX +
-        (animation.toX - animation.fromX) * progress;
+    const pivotY = animation.fromY + 1;
 
-      y = animation.fromY +
-        (animation.toY - animation.fromY) * progress;
+    const offsetX = 0.5 * Math.cos(angle) -
+      (-0.5) * Math.sin(angle);
 
-      angle = sAcrobatRotation * progress;
+    const offsetY = 0.5 * Math.sin(angle) +
+      (-0.5) * Math.cos(angle);
 
-      if (progress >= 1) {
-        sAcrobatAnimation = null;
-      }
-    }
+    x = pivotX + offsetX - 0.5;
+    y = pivotY + offsetY - 0.5;
 
-ctx.save();
-
-ctx.translate(x + 0.5, y + 0.5);
-ctx.rotate(angle);
-ctx.fillText(player.letter, 0, 0);
-
-ctx.restore();
-
-  } else {
+    ctx.save();
+    ctx.translate(pivotX, pivotY);
+    ctx.rotate(angle);
 
     ctx.fillText(
       player.letter,
-      player.pos.x + 0.5,
-      player.pos.y + 0.5
+      direction === 1 ? 0.5 : -0.5,
+      -0.5
     );
 
+    ctx.restore();
+
+    if (progress >= 1) {
+      player.pos.x = animation.toX;
+      player.pos.y = animation.toY;
+
+      updateFrameFloorContact();
+
+      sAcrobatAnimation = null;
+    }
+  } else {
+    ctx.save();
+    ctx.translate(x + 0.5, y + 0.5);
+    ctx.rotate(sAcrobatRotation);
+    ctx.fillText(player.letter, 0, 0);
+    ctx.restore();
   }
+
+} else {
+  ctx.fillText(
+    player.letter,
+    player.pos.x + 0.5,
+    player.pos.y + 0.5
+  );
 }
 
 
@@ -4713,6 +4726,7 @@ kickAnimation.kicker = null;
 
 function dropFast() {
   if (kickAnimation.active) return;
+  if (sAcrobatAnimation) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
   if (getIllusionRound() === 9) {
