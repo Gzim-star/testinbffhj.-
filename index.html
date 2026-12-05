@@ -2562,6 +2562,7 @@ function move(dir) {
 
 let sAcrobatTriggered = false;
 let sAcrobatAnimation = null;
+let sAcrobatRotation = 0;
 
 function isSAcrobatCellFree(x, y) {
   const oldX = player.pos.x;
@@ -2617,7 +2618,8 @@ function trySAcrobatStep() {
   updateFrameFloorContact();
 
   sAcrobatTriggered = true;
-
+  sAcrobatRotation = direction * Math.PI;
+  
   sAcrobatAnimation = {
     start: performance.now(),
     duration: 260,
@@ -3570,6 +3572,7 @@ function updateIllusion9Drops(delta) {
 function resetPlayer(){
   sAcrobatTriggered = false;
   sAcrobatAnimation = null;
+  sAcrobatRotation = 0;
   // M/W-SALTO FÜR DEN NEUEN BUCHSTABEN FREIGEBEN
   mwSaltoDone = false;
   mwSaltoFastDrop = false;
@@ -4436,40 +4439,38 @@ if (!kickAnimation.active && mwSaltoActive) {
   if (
     getIllusionRound() === 1 &&
     player.letter === 'S' &&
-    sAcrobatAnimation
+    sAcrobatTriggered
   ) {
 
-    const animation = sAcrobatAnimation;
+    let angle = sAcrobatRotation;
 
-    const progress = Math.min(
-      (performance.now() - animation.start) /
-      animation.duration,
-      1
-    );
+    if (sAcrobatAnimation) {
 
-    const x =
-      animation.fromX +
-      (animation.toX - animation.fromX) * progress;
+      const progress = Math.min(
+        (performance.now() - sAcrobatAnimation.start) /
+        sAcrobatAnimation.duration,
+        1
+      );
 
-    const y =
-      animation.fromY +
-      (animation.toY - animation.fromY) * progress;
+      angle = sAcrobatRotation * progress;
 
-    const angle =
-      Math.sin(progress * Math.PI) *
-      animation.direction * Math.PI;
+      if (progress >= 1) {
+        sAcrobatAnimation = null;
+      }
+    }
 
     ctx.save();
 
-    ctx.translate(x + 0.5, y + 0.5);
+    ctx.translate(
+      player.pos.x + 0.5,
+      player.pos.y + 0.5
+    );
+
     ctx.rotate(angle);
+
     ctx.fillText(player.letter, 0, 0);
 
     ctx.restore();
-
-    if (progress >= 1) {
-      sAcrobatAnimation = null;
-    }
 
   } else {
 
