@@ -4442,15 +4442,26 @@ if (!kickAnimation.active && mwSaltoActive) {
     sAcrobatTriggered
   ) {
 
+    let x = player.pos.x;
+    let y = player.pos.y;
     let angle = sAcrobatRotation;
 
     if (sAcrobatAnimation) {
 
+      const animation = sAcrobatAnimation;
+
       const progress = Math.min(
-        (performance.now() - sAcrobatAnimation.start) /
-        sAcrobatAnimation.duration,
+        (performance.now() - animation.start) /
+        animation.duration,
         1
       );
+
+      // SPALTENWECHSEL UND DREHUNG GLEICHZEITIG
+      x = animation.fromX +
+        (animation.toX - animation.fromX) * progress;
+
+      y = animation.fromY +
+        (animation.toY - animation.fromY) * progress;
 
       angle = sAcrobatRotation * progress;
 
@@ -4461,13 +4472,8 @@ if (!kickAnimation.active && mwSaltoActive) {
 
     ctx.save();
 
-ctx.translate(
-  player.pos.x + 0.5,
-  player.pos.y + 0.5
-);
-
+    ctx.translate(x + 0.5, y + 0.5);
     ctx.rotate(angle);
-
     ctx.fillText(player.letter, 0, 0);
 
     ctx.restore();
