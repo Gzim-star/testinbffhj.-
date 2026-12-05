@@ -2612,17 +2612,21 @@ function trySAcrobatStep() {
 
   const targetX = fromX + direction;
 
+  // ERSTE LANDUNG: beide Effekte sofort auslösen
+  createLandingEffect(fromX, fromY);
+  rubberImpact(fromX, fromY);
+
   player.pos.x = targetX;
   player.pos.y = targetY;
 
   updateFrameFloorContact();
 
   sAcrobatTriggered = true;
-  sAcrobatRotation = direction * Math.PI / 1;
-  
+  sAcrobatRotation = direction * Math.PI;
+
   sAcrobatAnimation = {
     start: performance.now(),
-    duration: dropInterval,
+    duration: 100,
     fromX,
     fromY,
     toX: targetX,
@@ -2632,6 +2636,8 @@ function trySAcrobatStep() {
 
   return true;
 }
+
+
 function drop() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
