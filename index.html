@@ -2587,7 +2587,7 @@ function isSAcrobatCellFree(x, y) {
 function trySAcrobatStep() {
 
   if (getIllusionRound() !== 1) return false;
-  if (player.letter !== 'ABCDEFGHIJKLMNOPQRSTUVWXYZ') return false;
+  if (!'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(player.letter)) return false;
   if (sAcrobatTriggered) return false;
 
   const fromX = player.pos.x;
@@ -4438,7 +4438,7 @@ if (!kickAnimation.active && mwSaltoActive) {
 
 if (
   getIllusionRound() === 1 &&
-  player.letter === 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' &&
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(player.letter) &&
   sAcrobatTriggered
 ) {
 
