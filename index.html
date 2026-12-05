@@ -4476,7 +4476,7 @@ if (
   ctx.save();
 
   ctx.translate(x + 0.5, y + 0.5);
-  ctx.scale(1, scaleX);
+  ctx.rotate(progress * Math.PI);
 
   ctx.fillText(player.letter, 0, 0);
 
