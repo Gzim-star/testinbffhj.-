@@ -2684,11 +2684,7 @@ player.pos.y++;
 if (
   'BDFHJLNPRTVXZ'.includes(player.letter) &&
   trySAcrobatStep()
-) {
-  resetPlayer();
-  return;
-}
-
+) return;
     merge(arena, player);
     
     checkAndClearWords();
@@ -4844,7 +4840,6 @@ if (
   'ACEGIKMOQSUWY'.includes(player.letter) &&
   trySAcrobatStep()
 ) {
-  resetPlayer();
   return;
 }
   
