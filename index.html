@@ -2646,6 +2646,7 @@ function trySAcrobatStep() {
     toX: targetX,
     toY: targetY,
     direction
+    letter: player.letter
   };
 
   return true;
@@ -2678,7 +2679,7 @@ player.pos.y++;
       checkAndClearWords();
       return;
     }
-// ILLUSION 1 – DROP: B D F H J L N P R T V X Z
+
 // ILLUSION 1 – DROP: B D F H J L N P R T V X Z
 if (
   'BDFHJLNPRTVXZ'.includes(player.letter) &&
@@ -4522,7 +4523,7 @@ if (
 
   ctx.translate(x + 0.5, y + 0.5);
   ctx.scale(scaleX, 1);
-  ctx.fillText(player.letter, 0, 0);
+  ctx.fillText(animation.letter, 0, 0);
 
   ctx.restore();
 
