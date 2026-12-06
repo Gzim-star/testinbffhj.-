@@ -2684,7 +2684,10 @@ player.pos.y++;
 if (
   'BDFHJLNPRTVXZ'.includes(player.letter) &&
   trySAcrobatStep()
-) return;
+) {
+  resetPlayer();
+  return;
+}
 
     merge(arena, player);
     
@@ -3614,7 +3617,7 @@ function pulseDropButtonOnce() {
   
 function resetPlayer(){
   sAcrobatTriggered = false;
-  sAcrobatAnimation = null;
+ 
   
   // M/W-SALTO FÜR DEN NEUEN BUCHSTABEN FREIGEBEN
   mwSaltoDone = false;
@@ -4484,17 +4487,14 @@ if (!kickAnimation.active && mwSaltoActive) {
 
 if (
   getIllusionRound() === 1 &&
-  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(player.letter) &&
-  sAcrobatTriggered
+  sAcrobatAnimation
 ) {
-
+  const animation = sAcrobatAnimation;
   let x = player.pos.x;
   let y = player.pos.y;
   let scaleX = 1;
 
   if (sAcrobatAnimation) {
-
-    const animation = sAcrobatAnimation;
 
     const progress = Math.min(
       (performance.now() - animation.start) /
@@ -4521,11 +4521,18 @@ if (
 
   ctx.save();
 
-  ctx.translate(x + 0.5, y + 0.5);
-  ctx.scale(scaleX, 1);
-  ctx.fillText(animation.letter, 0, 0);
+ctx.translate(x + 0.5, y + 0.5);
+ctx.scale(scaleX, 1);
+ctx.fillText(animation.letter, 0, 0);
 
-  ctx.restore();
+ctx.restore();
+
+// Neuen Buchstaben oben anzeigen
+ctx.fillText(
+  player.letter,
+  player.pos.x + 0.5,
+  player.pos.y + 0.5
+);
 
 } else {
 
@@ -4837,6 +4844,7 @@ if (
   'ACEGIKMOQSUWY'.includes(player.letter) &&
   trySAcrobatStep()
 ) {
+  resetPlayer();
   return;
 }
   
