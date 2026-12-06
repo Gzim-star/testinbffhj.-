@@ -2646,7 +2646,6 @@ function trySAcrobatStep() {
     toX: targetX,
     toY: targetY,
     direction
-    letter: player.letter
   };
 
   return true;
@@ -2679,12 +2678,13 @@ player.pos.y++;
       checkAndClearWords();
       return;
     }
-
+// ILLUSION 1 – DROP: B D F H J L N P R T V X Z
 // ILLUSION 1 – DROP: B D F H J L N P R T V X Z
 if (
   'BDFHJLNPRTVXZ'.includes(player.letter) &&
   trySAcrobatStep()
 ) return;
+
     merge(arena, player);
     
     checkAndClearWords();
@@ -3613,7 +3613,7 @@ function pulseDropButtonOnce() {
   
 function resetPlayer(){
   sAcrobatTriggered = false;
- 
+  sAcrobatAnimation = null;
   
   // M/W-SALTO FÜR DEN NEUEN BUCHSTABEN FREIGEBEN
   mwSaltoDone = false;
@@ -4483,14 +4483,17 @@ if (!kickAnimation.active && mwSaltoActive) {
 
 if (
   getIllusionRound() === 1 &&
-  sAcrobatAnimation
+  'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(player.letter) &&
+  sAcrobatTriggered
 ) {
-  const animation = sAcrobatAnimation;
+
   let x = player.pos.x;
   let y = player.pos.y;
   let scaleX = 1;
 
   if (sAcrobatAnimation) {
+
+    const animation = sAcrobatAnimation;
 
     const progress = Math.min(
       (performance.now() - animation.start) /
@@ -4517,18 +4520,11 @@ if (
 
   ctx.save();
 
-ctx.translate(x + 0.5, y + 0.5);
-ctx.scale(scaleX, 1);
-ctx.fillText(animation.letter, 0, 0);
+  ctx.translate(x + 0.5, y + 0.5);
+  ctx.scale(scaleX, 1);
+  ctx.fillText(player.letter, 0, 0);
 
-ctx.restore();
-
-// Neuen Buchstaben oben anzeigen
-ctx.fillText(
-  player.letter,
-  player.pos.x + 0.5,
-  player.pos.y + 0.5
-);
+  ctx.restore();
 
 } else {
 
