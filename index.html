@@ -197,6 +197,24 @@ canvas {
   transform: scale(0.94);
 }
 
+@keyframes dropButtonPulse {
+  0% {
+    transform: scale(1);
+    box-shadow: 0 0 2px rgba(255,255,255,0.35);
+  }
+  50% {
+    transform: scale(1.13);
+    box-shadow: 0 0 12px rgba(255,255,255,0.9);
+  }
+  100% {
+    transform: scale(1);
+    box-shadow: 0 0 2px rgba(255,255,255,0.35);
+  }
+}
+
+.controls button.drop-button-pulse {
+  animation: dropButtonPulse 450ms ease-in-out 1;
+}
 /* ===== START / PAUSE SYMBOL ===== */
 .controls button .start-pause-icon {
   color: #ff3030;
@@ -3571,7 +3589,28 @@ function updateIllusion9Drops(delta) {
   }
 }
 
+function pulseDropButtonOnce() {
+  if (getIllusionRound() !== 1) return;
+  if (!'ACEGIKMOQSUWY'.includes(player.letter)) return;
 
+  const button = document.querySelector(
+    '.controls button:nth-child(3)'
+  );
+
+  if (!button) return;
+
+  button.classList.remove('drop-button-pulse');
+  void button.offsetWidth;
+  button.classList.add('drop-button-pulse');
+
+  const removePulse = () => {
+    button.classList.remove('drop-button-pulse');
+    button.removeEventListener('animationend', removePulse);
+  };
+
+  button.addEventListener('animationend', removePulse);
+}
+  
 function resetPlayer(){
   sAcrobatTriggered = false;
   sAcrobatAnimation = null;
@@ -3646,6 +3685,7 @@ if (
     illusion4LetterColors.forEach(row => row.fill(null));
   }
 }
+pulseDropButtonOnce();
 /* ===== FALLING LETTERS PREVIEW ===== */
 function startFallingLettersPreview() {
   startFallingIntroText();
