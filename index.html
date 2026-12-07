@@ -1219,8 +1219,12 @@ function activateOpticalHintLetter() {
 
   // ILLUSION 7
   if (
-    getIllusionRound() === 7 &&
-    !illusion7HintLetterUsed
+(
+  playthrough === 1
+    ? getIllusionRound() === 7
+    : secondRunPairs[round - 1]?.includes('illusion7-trap')
+) &&
+!illusion7HintLetterUsed
   ) {
     player.letter = targetWord[0];
     player.color = illusion7OpticalColor;
@@ -1230,8 +1234,12 @@ function activateOpticalHintLetter() {
 
   // ILLUSION 8
   else if (
-    getIllusionRound() === 8 &&
-    !illusion8HintLetterUsed
+(
+  playthrough === 1
+    ? getIllusionRound() === 8
+    : secondRunPairs[round - 1]?.includes('illusion8-optical')
+) &&
+!illusion8HintLetterUsed
   ) {
     player.letter = targetWord[0];
     player.color = illusion8OpticalColor;
@@ -2807,7 +2815,11 @@ if (
 
 // ===== M/W SALTO SENSOR – 1 FELD VOR LANDUNG =====
 function checkMWSaltoSensor() {
- if (getIllusionRound() !== 10) return false;
+ if (
+  playthrough === 1
+    ? getIllusionRound() !== 10
+    : !secondRunPairs[round - 1]?.includes('mw-salto')
+) return false;
   if (mwSaltoDone || mwSaltoActive) return false;
 
   if (player.letter !== 'M' && player.letter !== 'W') {
@@ -2846,6 +2858,12 @@ function checkMWSaltoSensor() {
 // ===== M/W SALTO STARTEN =====
 // ===== M/W SALTO STARTEN =====
 function startMWSalto() {
+
+  if (
+    playthrough === 1
+      ? getIllusionRound() !== 10
+      : !secondRunPairs[round - 1]?.includes('mw-salto')
+  ) return false;
 
   if (player.letter !== 'M' && player.letter !== 'W') {
     return false;
@@ -2904,7 +2922,11 @@ function updateMWSalto(delta) {
 // ===== ILLUSION 9: THE CONTROL LIE =====
 function moveControl(dir) {
 
-  if (getIllusionRound() === 9) {
+ if (
+  playthrough === 1
+    ? getIllusionRound() === 9
+    : secondRunPairs[round - 1]?.includes('control-lie')
+) { 
     dir = -dir;
   }
 
@@ -2913,7 +2935,11 @@ function moveControl(dir) {
 
 function detectIllusion7FirstLetter() {
 
-  if (getIllusionRound() !== 7) return false;
+ if (
+  playthrough === 1
+    ? getIllusionRound() !== 7
+    : !secondRunPairs[round - 1]?.includes('illusion7-trap')
+) return false; 
   if (illusion7TrapTriggered) return false;
   if (!targetWord || !player.letter) return false;
 
@@ -2951,7 +2977,9 @@ const secondRunMechanisms = [
   'rain',
   'mw-salto',
   'cycle-hint-3',
-  'cycle-hint-10'
+  'cycle-hint-10',
+  'illusion7-trap',
+  'illusion8-optical'
 ];
 
 let secondRunPairs = [];
@@ -3657,6 +3685,12 @@ function randomLetter(){ return String.fromCharCode(65+Math.floor(Math.random()*
 
 function createIllusion9DropGroup() {
 
+  if (
+    playthrough === 1
+      ? getIllusionRound() !== 9
+      : !secondRunPairs[round - 1]?.includes('rain')
+  ) return;
+
   const count = 30 + Math.floor(Math.random() * 16);
 
   for (let i = 0; i < count; i++) {
@@ -4228,7 +4262,13 @@ function drawRoundOneHintLetters() {
 /* ===== ILLUSION 7: OPTICAL FAKE WORD ===== */
 function drawRoundSevenHintLetters() {
 
-  if (getIllusionRound() !== 7 || !targetWord) return;
+  if (
+  (
+    playthrough === 1
+      ? getIllusionRound() !== 7
+      : !secondRunPairs[round - 1]?.includes('illusion7-trap')
+  ) || !targetWord
+) return;
 
   const f = fakeFrames[illusion7OpticalFrameIndex];
   if (!f) return;
@@ -4255,7 +4295,13 @@ function drawRoundSevenHintLetters() {
 /* ===== ILLUSION 8: OPTICAL FAKE WORD ===== */
 function drawRoundEightHintLetters() {
 
-  if (getIllusionRound() !== 8 || !targetWord) return;
+ if (
+  (
+    playthrough === 1
+      ? getIllusionRound() !== 8
+      : !secondRunPairs[round - 1]?.includes('illusion8-optical')
+  ) || !targetWord
+) return; 
 
   const f = fakeFrames[illusion8OpticalFrameIndex];
   if (!f) return;
