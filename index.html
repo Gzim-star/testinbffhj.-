@@ -2504,6 +2504,48 @@ function drawLandingEffects() {
     ctx.restore();
   });
 }
+// ===== AKROBATIK SPEED LINE =====
+let acrobatSpeedLines = [];
+
+function createAcrobatSpeedLine(x, y, direction) {
+  acrobatSpeedLines.push({
+    x: x + 0.5,
+    y: y + 0.5,
+    direction,
+    start: performance.now()
+  });
+}
+
+function drawAcrobatSpeedLines() {
+  const now = performance.now();
+
+  acrobatSpeedLines = acrobatSpeedLines.filter(
+    line => now - line.start < 180
+  );
+
+  acrobatSpeedLines.forEach(line => {
+    const progress = (now - line.start) / 180;
+
+    ctx.save();
+    ctx.globalAlpha = 1 - progress;
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 0.045;
+    ctx.lineCap = 'round';
+
+    ctx.beginPath();
+    ctx.moveTo(
+      line.x - line.direction * 0.65,
+      line.y
+    );
+    ctx.lineTo(
+      line.x - line.direction * 0.08,
+      line.y
+    );
+    ctx.stroke();
+
+    ctx.restore();
+  });
+}
 // ===== RUBBER IMPACT =====
 function rubberImpact(x, y) {
   rubberImpactTimes[`${x},${y}`] = Date.now();
@@ -2637,6 +2679,7 @@ function trySAcrobatStep() {
 
   sAcrobatTriggered = true;
   sAcrobatRotation = direction * Math.PI;
+  createAcrobatSpeedLine(fromX, fromY, direction);
   
   sAcrobatAnimation = {
     start: performance.now(),
@@ -4538,6 +4581,7 @@ if (
 
 
   drawLandingEffects();
+  drawAcrobatSpeedLines();
   drawKickAnimation();
  }
 }
