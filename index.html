@@ -1701,7 +1701,11 @@ const colorLiePalette = [
 ];
 
 function activateColorLie() {
-  if (getIllusionRound() !== 2) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() !== 2
+    : !secondRunPairs[round - 1]?.includes('color-swap')
+) return;
 
   // Zufällige Farbe für den Originalrahmen
   frameColor = colorLiePalette[
@@ -1717,7 +1721,11 @@ colorLieOriginalColor = frameColor;
   });
 }
 function swapColorLieOnce() {
-  if (getIllusionRound() !== 2) return;
+ if (
+  playthrough === 1
+    ? getIllusionRound() !== 2
+    : !secondRunPairs[round - 1]?.includes('color-swap')
+) return; 
   if (colorLieSwapped) return;
 
   const allFrames = [
@@ -1877,43 +1885,73 @@ if (getIllusionRound() === 10) {
   
   activateColorLie();
   // ILLUSION 2 – Hint-Buchstaben rückwärts vorbereiten
-if (getIllusionRound() === 2) {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 2
+    : secondRunPairs[round - 1]?.includes('reverse-hint')
+) {
   illusion2Letters = targetWord.split('').reverse();
   illusion2Color = colorLieOriginalColor;
- }
+}
   // Alten Timer stoppen
   if(colorShiftTimeout){
     clearTimeout(colorShiftTimeout);
   }
   // Flag zurücksetzen
   colorShiftIllusionTriggered = false;
-   if(getIllusionRound() === 2){
+const secondRunPair = secondRunPairs[round - 1] || [];
 
-    colorLieSwapped = false;
+const useColorSwap = playthrough === 1
+  ? getIllusionRound() === 2
+  : secondRunPair.includes('color-swap');
 
-colorShiftTimeout = setTimeout(() => {
+const useReverseHint = playthrough === 1
+  ? getIllusionRound() === 2
+  : secondRunPair.includes('reverse-hint');
 
-  if(gameRunning && getIllusionRound() === 2){
+// Erster Durchlauf bleibt unverändert
+if (playthrough === 1 && getIllusionRound() === 2) {
+  colorLieSwapped = false;
 
-    swapColorLieOnce();
+  colorShiftTimeout = setTimeout(() => {
+    if (gameRunning && getIllusionRound() === 2) {
+      swapColorLieOnce();
 
-    // Hint bekommt die ursprüngliche Originalrahmenfarbe
-   hintEl.style.color = colorLieOriginalColor;
-   // Random entscheidet über den Startabstand
-   illusion2Wait = 2 + Math.floor(Math.random() * 5);
-   illusion2Ready = true;
-    
-  }
+      hintEl.style.color = colorLieOriginalColor;
 
-}, 6000);
+      illusion2Wait = 2 + Math.floor(Math.random() * 5);
+      illusion2Ready = true;
+    }
+  }, 6000);
 
-  } else {
-  // Neuen Timer speichern
+} else if (playthrough >= 2 && (useColorSwap || useReverseHint)) {
+
+  colorLieSwapped = false;
+
+  colorShiftTimeout = setTimeout(() => {
+    if (!gameRunning) return;
+
+    if (useColorSwap) {
+      swapColorLieOnce();
+    }
+
+    if (useReverseHint) {
+      illusion2Color = useColorSwap
+        ? colorLieOriginalColor
+        : frameColor;
+
+      hintEl.style.color = illusion2Color;
+
+      illusion2Wait = 2 + Math.floor(Math.random() * 5);
+      illusion2Ready = true;
+    }
+  }, 6000);
+
+} else {
   colorShiftTimeout = setTimeout(() => {
     triggerColorShiftIllusion();
-   }, 5000);
+  }, 5000);
  }
-
 }
 function getMaskedWord(word, round){
 
@@ -2521,7 +2559,11 @@ function merge(arena, player) {
 // Farbe des gelandeten Buchstabens speichern
 illusion4LetterColors[player.pos.y][player.pos.x] =
   player.color ||
-  (getIllusionRound() === 4 ? illusion4PlayerColor : null);
+  ((
+  playthrough === 1
+    ? getIllusionRound() === 4
+    : secondRunPairs[round - 1]?.includes('color-trap')
+) ? illusion4PlayerColor : null;
 
 // Anzahl gelandeter Buchstaben zählen
 if (
@@ -2533,7 +2575,11 @@ if (
 
   // Runde 4 Trick
 // ILLUSION 4 – Unsichtbarer Buchstabe löst Fake-Pulse aus
-if(getIllusionRound() === 4){
+if (
+  playthrough === 1
+    ? getIllusionRound() === 4
+    : secondRunPairs[round - 1]?.includes('color-trap')
+) {
   const secondFromBottom = frameY + frameH - 1;
 
   if(
@@ -2604,7 +2650,11 @@ function isSAcrobatCellFree(x, y) {
 
 function trySAcrobatStep() {
 
-  if (getIllusionRound() !== 1) return false;
+  if (
+  playthrough === 1
+    ? getIllusionRound() !== 1
+    : !secondRunPairs[round - 1]?.includes('acrobat')
+) return false;
   if (!'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(player.letter)) return false;
   if (sAcrobatTriggered) return false;
 
@@ -2825,6 +2875,48 @@ function detectIllusion7FirstLetter() {
 
   return false;
 }
+// ===== GEHEIMER DURCHLAUF-MIXER =====
+let playthrough = 1;
+// ===== ZWEITER DURCHLAUF – TÄUSCHUNGSMIXER =====
+
+const secondRunMechanisms = [
+  'acrobat',
+  'color-swap',
+  'reverse-hint',
+  'color-trap',
+  'echo',
+  'fake-return',
+  'control-lie',
+  'rain',
+  'mw-salto'
+  'cycle-hint'
+];
+
+let secondRunPairs = [];
+
+function createSecondRunPairs() {
+
+  const allPairs = [];
+
+  for (let i = 0; i < secondRunMechanisms.length; i++) {
+    for (let j = i + 1; j < secondRunMechanisms.length; j++) {
+      allPairs.push([
+        secondRunMechanisms[i],
+        secondRunMechanisms[j]
+      ]);
+    }
+  }
+
+  // Alle Kombinationen zufällig mischen
+  for (let i = allPairs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allPairs[i], allPairs[j]] = [allPairs[j], allPairs[i]];
+  }
+
+  // Genau zehn verschiedene Paare verwenden
+  secondRunPairs = allPairs.slice(0, 10);
+}
+
 /* ===== WORD DETECTION ===== */
 function checkAndClearWords() {
   clearHighlights();
@@ -3093,6 +3185,12 @@ else if(
 resetRound5Void();
     
 if(round > maxRounds){
+  playthrough++;
+
+  if (playthrough >= 2) {
+    createSecondRunPairs();
+  }
+
   round = 1;
 
   prepareOpticalHintSchedule();
@@ -3657,7 +3755,11 @@ function resetPlayer(){
 
   // ILLUSION 2 – Farbige Hint-Buchstaben
 if (
-  illusion === 2 &&
+  (
+    playthrough === 1
+      ? illusion === 2
+      : secondRunPairs[round - 1]?.includes('reverse-hint')
+  ) &&
   illusion2Ready &&
   illusion2Letters.length > 0
 ) {
@@ -4214,7 +4316,11 @@ if(
 let illusion4PulseColor = null;
 
 if (
-  getIllusionRound() === 4 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 4
+      : secondRunPairs[round - 1]?.includes('color-trap')
+  ) &&
   illusion4FakePulseActive &&
   index === illusion4FakePulseIndex
 ) {
@@ -4271,8 +4377,12 @@ if (
 ctx.fillStyle = '#000000';
 ctx.globalAlpha = alpha;
 ctx.strokeStyle =
-  (
-    getIllusionRound() === 4 &&
+(
+    (
+      playthrough === 1
+        ? getIllusionRound() === 4
+        : secondRunPairs[round - 1]?.includes('color-trap')
+    ) &&
     index === illusion4ColoredFrameIndex
   )
     ? illusion4LetterColor
@@ -4319,7 +4429,15 @@ if (
   y === kickAnimation.kicker.y
 ) return;
       // Runde 4 Buchstabe unsichtbar
-      if(getIllusionRound() === 4 && x === frameX && y === round4InvisibleY){
+     if (
+  (
+    playthrough === 1
+      ? getIllusionRound() === 4
+      : secondRunPairs[round - 1]?.includes('color-trap')
+  ) &&
+  x === frameX &&
+  y === round4InvisibleY
+) { 
         return;
       }
 
@@ -4448,7 +4566,11 @@ if (
   
 if (player.color) {
   ctx.fillStyle = player.color;
-} else if (getIllusionRound() === 4) {
+} else if (
+  playthrough === 1
+    ? getIllusionRound() === 4
+    : secondRunPairs[round - 1]?.includes('color-trap')
+) {
   ctx.fillStyle = illusion4PlayerColor;
 } else {
   ctx.fillStyle = COLORS[(player.pos.x + player.pos.y) % COLORS.length];
@@ -4482,7 +4604,11 @@ if (!kickAnimation.active && mwSaltoActive) {
 } else if (!kickAnimation.active) {
 
 if (
-  getIllusionRound() === 1 &&
+  (
+  playthrough === 1
+    ? getIllusionRound() === 1
+    : secondRunPairs[round - 1]?.includes('acrobat')
+) &&
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(player.letter) &&
   sAcrobatTriggered
 ) {
@@ -4633,6 +4759,8 @@ function resumeGame() {
 
 function startGame() {
 
+playthrough = 1;
+  
   initAudio();
 
   // Laufendes Spiel pausieren
@@ -4691,6 +4819,8 @@ function startGame() {
 
 function restartGame() {
 
+playthrough = 1; 
+  
 kickSensorUsed = false;
 kickSensorTriggered = false;
 
