@@ -2682,7 +2682,11 @@ function move(dir) {
     return;
   }
 
-  if (getIllusionRound() === 9) {
+  if (
+  playthrough === 1
+    ? getIllusionRound() === 9
+    : secondRunPairs[round - 1]?.includes('rain')
+) {
     illusion9Drops.forEach(drop => {
       drop.x = Math.max(
         0,
@@ -2971,6 +2975,7 @@ const secondRunMechanisms = [
   'color-swap',
   'reverse-hint',
   'color-trap',
+  'rainbow',
   'echo',
   'fake-return',
   'control-lie',
@@ -3837,24 +3842,34 @@ function resetPlayer(){
   }
 
   // RANDOM OPTICAL HINT – ILLUSION 7 / 8
-  const illusion = getIllusionRound();
-  const scheduledDrop = opticalHintSchedule[round - 1];
+// RANDOM OPTICAL HINT – ILLUSION 7 / 8
+const illusion = getIllusionRound();
+const scheduledDrop = opticalHintSchedule[round - 1];
 
-  if (
-    (illusion === 7 || illusion === 8) &&
-    !opticalHintShown &&
-    scheduledDrop !== undefined &&
-    opticalHintLandedCount >= scheduledDrop
-  ) {
-    player.letter = targetWord[0];
+const hasIllusion7Optical =
+  playthrough === 1
+    ? illusion === 7
+    : secondRunPairs[round - 1]?.includes('illusion7-trap');
 
-    player.color =
-      illusion === 7
-        ? illusion7OpticalColor
-        : illusion8OpticalColor;
+const hasIllusion8Optical =
+  playthrough === 1
+    ? illusion === 8
+    : secondRunPairs[round - 1]?.includes('illusion8-optical');
 
-    opticalHintShown = true;
-  }
+if (
+  (hasIllusion7Optical || hasIllusion8Optical) &&
+  !opticalHintShown &&
+  scheduledDrop !== undefined &&
+  opticalHintLandedCount >= scheduledDrop
+) {
+  player.letter = targetWord[0];
+
+  player.color = hasIllusion7Optical
+    ? illusion7OpticalColor
+    : illusion8OpticalColor;
+
+  opticalHintShown = true;
+}
 
   // ILLUSION 2 – Farbige Hint-Buchstaben
 if (
@@ -4624,67 +4639,79 @@ if (impactTime) {
 });
 
   // ILLUSION 9 – GELANDETE REGENBUCHSTABEN
-illusion9RainArena.forEach((row, y) => {
-  row.forEach((v, x) => {
-    if (v !== null) {
+// REGEN – NUR WENN AKTIV
+const illusion9RainActive =
+  playthrough === 1
+    ? getIllusionRound() === 9
+    : secondRunPairs[round - 1]?.includes('rain');
 
-      ctx.fillStyle =
-        highlights[y][x] || '#ffffff';
+// ILLUSION 9 – GELANDETE REGENBUCHSTABEN
+if (illusion9RainActive) {
 
-      const key = `${x},${y}`;
-      const impactTime = rubberImpactTimes[key];
+  illusion9RainArena.forEach((row, y) => {
+    row.forEach((v, x) => {
+      if (v !== null) {
 
-      if (impactTime) {
-        const elapsed = Date.now() - impactTime;
+        ctx.fillStyle =
+          highlights[y][x] || '#ffffff';
 
-        if (elapsed < 300) {
-          const progress = elapsed / 300;
-          const squash = Math.sin(progress * Math.PI * 2);
+        const key = `${x},${y}`;
+        const impactTime = rubberImpactTimes[key];
 
-          const sx = 1 + squash * 0.16;
-          const sy = 1 - squash * 0.16;
+        if (impactTime) {
+          const elapsed = Date.now() - impactTime;
 
-          ctx.save();
-          ctx.translate(x + 0.5, y + 0.5);
-          ctx.scale(sx, sy);
-          ctx.fillText(v, 0, 0);
-          ctx.restore();
+          if (elapsed < 300) {
+            const progress = elapsed / 300;
+            const squash = Math.sin(progress * Math.PI * 2);
+
+            const sx = 1 + squash * 0.16;
+            const sy = 1 - squash * 0.16;
+
+            ctx.save();
+            ctx.translate(x + 0.5, y + 0.5);
+            ctx.scale(sx, sy);
+            ctx.fillText(v, 0, 0);
+            ctx.restore();
+
+          } else {
+            delete rubberImpactTimes[key];
+            ctx.fillText(v, x + 0.5, y + 0.5);
+          }
 
         } else {
-          delete rubberImpactTimes[key];
           ctx.fillText(v, x + 0.5, y + 0.5);
         }
-
-      } else {
-        ctx.fillText(v, x + 0.5, y + 0.5);
       }
+    });
+  });
+
+  // Zusätzliche fallende Buchstaben
+  illusion9Drops.forEach(letter => {
+
+    if (
+      letter.y < arena.length &&
+      letter.y > -1
+    ) {
+      ctx.fillStyle = '#ffffff';
+
+      ctx.fillText(
+        letter.letter,
+        letter.x + 0.5,
+        letter.y + 0.5
+      );
     }
   });
-});
 
-  // ILLUSION 9 – Zusätzliche fallende Buchstaben
-illusion9Drops.forEach(letter => {
-
-
-  if (
-    letter.y < arena.length &&
-    letter.y > -1
-  ) {
-
-    ctx.fillStyle = '#ffffff';
-
-    ctx.fillText(
-      letter.letter,
-      letter.x + 0.5,
-      letter.y + 0.5
-    );
-
-  }
-
-});
+}
+// 🌈 ILLUSION 9 – JEDER BUCHSTABE BEKOMMT EINE EIGENE FARBE
 // 🌈 ILLUSION 9 – JEDER BUCHSTABE BEKOMMT EINE EIGENE FARBE
 if (
-  getIllusionRound() === 9 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 9
+      : secondRunPairs[round - 1]?.includes('rainbow')
+  ) &&
   !illusion9RainbowColorAssigned
 ) {
   player.color =
@@ -4821,11 +4848,15 @@ function update(time=0){
     }
   }
 
-  if (
-    gameRunning &&
-    getIllusionRound() === 9 &&
-    illusion9Drops.length > 0
-  ) {
+if (
+  gameRunning &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 9
+      : secondRunPairs[round - 1]?.includes('rain')
+  ) &&
+  illusion9Drops.length > 0
+) {
     updateIllusion9Drops(Math.min(delta, 50));
   }
 
@@ -4889,22 +4920,20 @@ function resumeGame() {
 }
 
 function startGame() {
-
-playthrough = 1;
-  
   initAudio();
 
-  // Laufendes Spiel pausieren
   if (gameRunning) {
     pauseGame();
     return;
   }
 
-  // Pausiertes Spiel fortsetzen
   if (gamePaused) {
     resumeGame();
     return;
   }
+
+  playthrough = 1;
+  secondRunPairs = [];
 
   if (window.introTextAnim) {
     cancelAnimationFrame(window.introTextAnim);
@@ -5026,13 +5055,17 @@ function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
-  if (getIllusionRound() === 9) {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 9
+    : secondRunPairs[round - 1]?.includes('rain')
+) {
 
-    createIllusion9DropGroup();
+  createIllusion9DropGroup();
 
-    return;
+  return;
 
-  }
+}
 
 // ILLUSION 5 – MANUELLER DROP NACH OBEN
 if (
