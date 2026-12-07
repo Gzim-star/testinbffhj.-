@@ -1181,6 +1181,8 @@ let illusion10ResizeTimer = null;
 // 🟫 FAKE FRAMES SYSTEM
 let round = 1;
 const maxRounds = 10;
+// ===== ENTWICKLER-TEST =====
+let testIllusion = 6; // 0 = Zufall, 1–10 = gewünschte Illusion
 // ===== RANDOM ILLUSION SYSTEM =====
 let illusionOrder = [1,2,3,4,5,6,7,8,9,10];
 
@@ -4744,6 +4746,13 @@ kickAnimation.kicker = null;
   illusion4LetterColors.forEach(row => row.fill(null));
   clearHighlights();
   shuffleIllusions();
+
+if (testIllusion >= 1 && testIllusion <= 10) {
+  illusionOrder = [
+    testIllusion,
+    ...illusionOrder.filter(i => i !== testIllusion)
+  ];
+}
   shuffleWords();
   shuffleFrameColors();
   colorIndex = 0;
