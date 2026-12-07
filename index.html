@@ -2504,7 +2504,6 @@ function drawLandingEffects() {
     ctx.restore();
   });
 }
-
 // ===== RUBBER IMPACT =====
 function rubberImpact(x, y) {
   rubberImpactTimes[`${x},${y}`] = Date.now();
@@ -2582,48 +2581,7 @@ function move(dir) {
 let sAcrobatTriggered = false;
 let sAcrobatAnimation = null;
 let sAcrobatRotation = 0;
-// ===== ILLUSION 1 – SPEED-LINIE NACH DEM AUSWEICHEN =====
-let acrobatSpeedLines = [];
 
-function createAcrobatSpeedLine(x, y, direction) {
-  acrobatSpeedLines.push({
-    x: x + 0.5,
-    y: y + 0.5,
-    direction,
-    start: performance.now()
-  });
-}
-
-function drawAcrobatSpeedLines() {
-  const now = performance.now();
-
-  acrobatSpeedLines = acrobatSpeedLines.filter(
-    line => now - line.start < 100
-  );
-
-  acrobatSpeedLines.forEach(line => {
-    const progress = (now - line.start) / 180;
-
-    ctx.save();
-    ctx.globalAlpha = (1 - progress) * 0.9;
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 0.045;
-    ctx.lineCap = 'round';
-
-    ctx.beginPath();
-    ctx.moveTo(
-      line.x - line.direction * 0.95,
-      line.y
-    );
-    ctx.lineTo(
-      line.x - line.direction * 0.55,
-      line.y
-    );
-    ctx.stroke();
-
-    ctx.restore();
-  });
-}
 function isSAcrobatCellFree(x, y) {
   const oldX = player.pos.x;
   const oldY = player.pos.y;
@@ -2679,7 +2637,6 @@ function trySAcrobatStep() {
 
   sAcrobatTriggered = true;
   sAcrobatRotation = direction * Math.PI;
-  
   
   sAcrobatAnimation = {
     start: performance.now(),
@@ -4556,18 +4513,10 @@ if (
       Math.abs(Math.cos(progress * Math.PI))
     );
 
-if (progress >= 1) {
-
-  // Erst wenn der Buchstabe seitlich ausgewichen ist
-  createAcrobatSpeedLine(
-    animation.toX,
-    animation.toY,
-    animation.direction
-  );
-
-  sAcrobatAnimation = null;
- }
-}
+    if (progress >= 1) {
+      sAcrobatAnimation = null;
+    }
+  }
 
   ctx.save();
 
@@ -4589,7 +4538,6 @@ if (progress >= 1) {
 
 
   drawLandingEffects();
-  drawAcrobatSpeedLines();
   drawKickAnimation();
  }
 }
@@ -4767,7 +4715,6 @@ kickAnimation.kicker = null;
   
   resetRound5Void();
 
-  
   round = 1;
   
   prepareOpticalHintSchedule();
@@ -4796,7 +4743,6 @@ kickAnimation.kicker = null;
   illusion4LetterColors.forEach(row => row.fill(null));
   clearHighlights();
   shuffleIllusions();
-
   shuffleWords();
   shuffleFrameColors();
   colorIndex = 0;
