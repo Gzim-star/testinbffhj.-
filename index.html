@@ -3088,7 +3088,7 @@ if (!found.length && !fakeFrameHit) return;
   
   let targetWordFound = false;
   let falseHintFound = false;
-  let illusion1SaltoWrongFound = false;
+  let illusion10SaltoWrongFound = false;
   let illusion2InvalidWord = false;
   
   found.forEach(group=>{
@@ -3329,7 +3329,7 @@ else if(
   targetWordFound ||
   falseHintFound ||
   fakeFrameHit ||
-  illusion1SaltoWrongFound
+  illusion10SaltoWrongFound
 ){
   flashWrongAnswer();
 }
@@ -3956,7 +3956,15 @@ function resetPlayer(){
 
   illusion9RainbowColorAssigned = false;
   // ILLUSION 4
-  if (getIllusionRound() === 4 && illusion4LetterColor) {
+  // COLOR-TRAP – erster und zweiter Durchlauf
+  if (
+    (
+      playthrough === 1
+        ? getIllusionRound() === 4
+        : secondRunPairs[round - 1]?.includes('color-trap')
+    ) &&
+    illusion4LetterColor
+  ) {
     illusion4PlayerColor =
       Math.random() < 0.5 ? '#ffffff' : illusion4LetterColor;
   } else {
