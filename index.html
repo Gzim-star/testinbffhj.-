@@ -2179,15 +2179,27 @@ targetWord !== expectedTarget ||
   illusion10HintTimer = setTimeout(showNextHint, 6000);
 }
 function revealHint(){
-  if (getIllusionRound() === 3) return;
-  if (getIllusionRound() === 10) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() === 3
+    : secondRunPairs[round - 1]?.includes('cycle-hint-3')
+) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() === 10
+    : secondRunPairs[round - 1]?.includes('frame-avoid')
+) return;
   if(hintDisabled) return;
   if(hintRevealed) return;
 
   hintRevealed = true;
   const hintEl = document.getElementById('wordHint');
 
-  if(getIllusionRound() === 9){
+  if (
+  playthrough === 1
+    ? getIllusionRound() === 9
+    : secondRunPairs[round - 1]?.includes('cycle-hint-9')
+) {
     // 🎭 Fake Hint zuerst
  const fakeWord = getFakeWord(targetWord);
 
@@ -2220,9 +2232,13 @@ illusion9FakeHints.push(fakeWord.toUpperCase());
 function randomizeFrame() {
   frameX = Math.floor(Math.random() * arena[0].length);
 
-  if (getIllusionRound() === 10) {
-    frameY = 5 + Math.floor(Math.random() * 6);
-  } else {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 10
+    : secondRunPairs[round - 1]?.includes('frame-avoid')
+) {
+  frameY = 5 + Math.floor(Math.random() * 6);
+} else {
     const minY = 5;
     const maxY = arena.length - frameH;
     frameY = Math.floor(Math.random() * (maxY - minY)) + minY;
@@ -2232,9 +2248,13 @@ function randomizeFrame() {
 function generateFakeFrames() {
   fakeFrames = [];
 
-  let fakeCount = getIllusionRound() === 3
-    ? Math.max(2, round - 1)
-    : round - 1;
+let fakeCount = (
+  playthrough === 1
+    ? getIllusionRound() === 3
+    : secondRunPairs[round - 1]?.includes('cycle-hint-3')
+)
+  ? Math.max(2, round - 1)
+  : round - 1;
 
   let availableColors = [...COLORS];
 
@@ -2250,9 +2270,13 @@ function generateFakeFrames() {
 
       fx = Math.floor(Math.random() * arena[0].length);
 
-      if (getIllusionRound() === 10) {
-        fy = 5 + Math.floor(Math.random() * 6);
-      } else {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 10
+    : secondRunPairs[round - 1]?.includes('frame-avoid')
+) {
+  fy = 5 + Math.floor(Math.random() * 6);
+} else {
         const minY = 5;
         const maxY = arena.length - frameH;
         fy = Math.floor(Math.random() * (maxY - minY)) + minY;
@@ -2288,7 +2312,15 @@ function generateFakeFrames() {
       x: fx,
       y: fy,
       color: color,
-      ...(getIllusionRound() === 10 ? { h: frameH } : {})
+     ...(
+  (
+    playthrough === 1
+      ? getIllusionRound() === 10
+      : secondRunPairs[round - 1]?.includes('frame-avoid')
+  )
+    ? { h: frameH }
+    : {}
+) 
     });
   }
 }
@@ -2315,7 +2347,11 @@ function triggerColorShift(){
 
 function triggerColorShiftIllusion(){
   
-  if(getIllusionRound() === 2) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() === 2
+    : secondRunPairs[round - 1]?.includes('color-swap')
+) return;
   if(round <= 1) return;
   if(colorShiftIllusionTriggered) return;
   colorShiftIllusionTriggered = true;
@@ -2639,8 +2675,21 @@ illusion4LetterColors[player.pos.y][player.pos.x] =
 ) ? illusion4PlayerColor : null;
 
 // Anzahl gelandeter Buchstaben zählen
+// Anzahl gelandeter Buchstaben zählen
+const currentIllusion = getIllusionRound();
+
+const hasIllusion7Optical =
+  playthrough === 1
+    ? currentIllusion === 7
+    : secondRunPairs[round - 1]?.includes('illusion7-trap');
+
+const hasIllusion8Optical =
+  playthrough === 1
+    ? currentIllusion === 8
+    : secondRunPairs[round - 1]?.includes('illusion8-optical');
+
 if (
-  (getIllusionRound() === 7 || getIllusionRound() === 8) &&
+  (hasIllusion7Optical || hasIllusion8Optical) &&
   !opticalHintShown
 ) {
   opticalHintLandedCount++;
@@ -3524,7 +3573,14 @@ function extract(word,pos,found){
   });
 
   // ILLUSION 10 – M/W SALTO: FALSCHES WORT ERKENNEN
-  if (getIllusionRound() === 10 && targetWord) {
+  if (
+  (
+    playthrough === 1
+      ? getIllusionRound() === 10
+      : secondRunPairs[round - 1]?.includes('mw-salto')
+  ) &&
+  targetWord
+) {
 
     for (
       let i = 0;
