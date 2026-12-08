@@ -1219,8 +1219,12 @@ function activateOpticalHintLetter() {
 
   // ILLUSION 7
   if (
-    getIllusionRound() === 7 &&
-    !illusion7HintLetterUsed
+(
+  playthrough === 1
+    ? getIllusionRound() === 7
+    : secondRunPairs[round - 1]?.includes('illusion7-trap')
+) &&
+!illusion7HintLetterUsed
   ) {
     player.letter = targetWord[0];
     player.color = illusion7OpticalColor;
@@ -1230,8 +1234,12 @@ function activateOpticalHintLetter() {
 
   // ILLUSION 8
   else if (
-    getIllusionRound() === 8 &&
-    !illusion8HintLetterUsed
+(
+  playthrough === 1
+    ? getIllusionRound() === 8
+    : secondRunPairs[round - 1]?.includes('illusion8-optical')
+) &&
+!illusion8HintLetterUsed
   ) {
     player.letter = targetWord[0];
     player.color = illusion8OpticalColor;
@@ -1310,7 +1318,14 @@ function resetIllusion3Echo() {
 }
 
 function startIllusion3Echo() {
-  if (getIllusionRound() !== 3 || !gameRunning) return;
+  if (
+  (
+    playthrough === 1
+      ? getIllusionRound() === 3
+      : secondRunPairs[round - 1]?.includes('echo')
+  ) === false ||
+  !gameRunning
+) return;
 
   resetIllusion3Echo();
 
@@ -1330,7 +1345,11 @@ function startIllusion3Echo() {
     if (
       !gameRunning ||
       round !== expectedRound ||
-      getIllusionRound() !== 3
+      (
+  playthrough === 1
+    ? getIllusionRound() !== 3
+    : !secondRunPairs[round - 1]?.includes('echo')
+)
     ) return;
 
     // Nur den Original-Pulse während des Fake-Blinks beenden.
@@ -1380,7 +1399,11 @@ function resetIllusion6Fake() {
 
 function startIllusion6SecondTrap() {
 
-  if (getIllusionRound() !== 6) return;
+ if (
+  playthrough === 1
+    ? getIllusionRound() !== 6
+    : !secondRunPairs[round - 1]?.includes('fake-return')
+) return; 
   if (!gameRunning || !illusion6FakeVisible) return;
   if (fakeFrames.length < 2) return;
 
@@ -1405,7 +1428,11 @@ function startIllusion6SecondTrap() {
     if (
       !gameRunning ||
       round !== expectedRound ||
-      getIllusionRound() !== 6
+      (
+  playthrough === 1
+    ? getIllusionRound() !== 6
+    : !secondRunPairs[round - 1]?.includes('fake-return')
+)
     ) return;
 
     let flashes = 0;
@@ -1415,7 +1442,11 @@ function startIllusion6SecondTrap() {
       if (
         !gameRunning ||
         round !== expectedRound ||
-        getIllusionRound() !== 6
+        (
+  playthrough === 1
+    ? getIllusionRound() !== 6
+    : !secondRunPairs[round - 1]?.includes('fake-return')
+)
       ) {
         illusion6BlinkVisible = false;
         return;
@@ -1477,13 +1508,18 @@ function clearVoidTimers() {
 }
 
 function startRound5Void() {
-  if (getIllusionRound() !== 5 || voidTriggeredForRound5) return;
+  const isVoidRound =
+  playthrough === 1
+    ? getIllusionRound() === 5
+    : secondRunPairs[round - 1]?.includes('void');
+
+if (!isVoidRound || voidTriggeredForRound5) return;
 
   voidTriggeredForRound5 = true;
 
   // Rund 10 Sekunden nach Beginn von Runde 5
   voidStartTimer = setTimeout(() => {
-    if (getIllusionRound() !== 5 || !gameRunning) return;
+   if (!isVoidRound || !gameRunning) return; 
 
     // Nur die Sichtbarkeit verändern.
     // Die Spiellogik und Animation laufen weiter.
@@ -1499,11 +1535,11 @@ timer.textContent = '00:00:10';
 
 fakeVoidDelay = setTimeout(() => {
 
-  if (
-    getIllusionRound() !== 5 ||
-    !gameRunning ||
-    !gameElement.classList.contains('void-hidden')
-  ) return;
+if (
+  !isVoidRound ||
+  !gameRunning ||
+  !gameElement.classList.contains('void-hidden')
+) return;
 
   let seconds = 10;
 
@@ -1701,7 +1737,11 @@ const colorLiePalette = [
 ];
 
 function activateColorLie() {
-  if (getIllusionRound() !== 2) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() !== 2
+    : !secondRunPairs[round - 1]?.includes('color-swap')
+) return;
 
   // Zufällige Farbe für den Originalrahmen
   frameColor = colorLiePalette[
@@ -1717,7 +1757,11 @@ colorLieOriginalColor = frameColor;
   });
 }
 function swapColorLieOnce() {
-  if (getIllusionRound() !== 2) return;
+ if (
+  playthrough === 1
+    ? getIllusionRound() !== 2
+    : !secondRunPairs[round - 1]?.includes('color-swap')
+) return; 
   if (colorLieSwapped) return;
 
   const allFrames = [
@@ -1781,9 +1825,17 @@ illusion2Color = null;
   frameH = targetWord.length < 10 ? targetWord.length : 10;
 
 // Hint in Runde 4 deaktivieren
-hintDisabled = (getIllusionRound() === 4);
+hintDisabled = (
+  playthrough === 1
+    ? getIllusionRound() === 4
+    : secondRunPairs[round - 1]?.includes('color-trap')
+);
 // ILLUSION 4 – Eine zufällige Fallenfarbe auswählen
-if (getIllusionRound() === 4) {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 4
+    : secondRunPairs[round - 1]?.includes('color-trap')
+) {
   const availableColors = colorLiePalette.filter(
     color => color !== '#ffffff'
   );
@@ -1794,7 +1846,13 @@ if (getIllusionRound() === 4) {
   illusion4LetterColor = null;
 }
 
-if (getIllusionRound() === 4 && illusion4LetterColor) {
+if (
+  (
+    playthrough === 1
+      ? getIllusionRound() === 4
+      : secondRunPairs[round - 1]?.includes('color-trap')
+  ) && illusion4LetterColor
+) {
   illusion4PlayerColor =
     Math.random() < 0.5 ? '#ffffff' : illusion4LetterColor;
 } else {
@@ -1823,10 +1881,18 @@ illusion9RainArena.forEach(row => row.fill(null));
 // Hint wieder sichtbar machen
 hintEl.style.visibility = 'visible';
 
-if (getIllusionRound() === 3) {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 3
+    : secondRunPairs[round - 1]?.includes('cycle-hint-3')
+) {
   startIllusion3HintCycle();
 
-} else if (getIllusionRound() === 10) {
+} else if (
+  playthrough === 1
+    ? getIllusionRound() === 10
+    : secondRunPairs[round - 1]?.includes('cycle-hint-10')
+) {
   startIllusion10HintCycle();
 
 } else {
@@ -1877,43 +1943,73 @@ if (getIllusionRound() === 10) {
   
   activateColorLie();
   // ILLUSION 2 – Hint-Buchstaben rückwärts vorbereiten
-if (getIllusionRound() === 2) {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 2
+    : secondRunPairs[round - 1]?.includes('reverse-hint')
+) {
   illusion2Letters = targetWord.split('').reverse();
   illusion2Color = colorLieOriginalColor;
- }
+}
   // Alten Timer stoppen
   if(colorShiftTimeout){
     clearTimeout(colorShiftTimeout);
   }
   // Flag zurücksetzen
   colorShiftIllusionTriggered = false;
-   if(getIllusionRound() === 2){
+const secondRunPair = secondRunPairs[round - 1] || [];
 
-    colorLieSwapped = false;
+const useColorSwap = playthrough === 1
+  ? getIllusionRound() === 2
+  : secondRunPair.includes('color-swap');
 
-colorShiftTimeout = setTimeout(() => {
+const useReverseHint = playthrough === 1
+  ? getIllusionRound() === 2
+  : secondRunPair.includes('reverse-hint');
 
-  if(gameRunning && getIllusionRound() === 2){
+// Erster Durchlauf bleibt unverändert
+if (playthrough === 1 && getIllusionRound() === 2) {
+  colorLieSwapped = false;
 
-    swapColorLieOnce();
+  colorShiftTimeout = setTimeout(() => {
+    if (gameRunning && getIllusionRound() === 2) {
+      swapColorLieOnce();
 
-    // Hint bekommt die ursprüngliche Originalrahmenfarbe
-   hintEl.style.color = colorLieOriginalColor;
-   // Random entscheidet über den Startabstand
-   illusion2Wait = 2 + Math.floor(Math.random() * 5);
-   illusion2Ready = true;
-    
-  }
+      hintEl.style.color = colorLieOriginalColor;
 
-}, 6000);
+      illusion2Wait = 2 + Math.floor(Math.random() * 5);
+      illusion2Ready = true;
+    }
+  }, 6000);
 
-  } else {
-  // Neuen Timer speichern
+} else if (playthrough >= 2 && (useColorSwap || useReverseHint)) {
+
+  colorLieSwapped = false;
+
+  colorShiftTimeout = setTimeout(() => {
+    if (!gameRunning) return;
+
+    if (useColorSwap) {
+      swapColorLieOnce();
+    }
+
+    if (useReverseHint) {
+      illusion2Color = useColorSwap
+        ? colorLieOriginalColor
+        : frameColor;
+
+      hintEl.style.color = illusion2Color;
+
+      illusion2Wait = 2 + Math.floor(Math.random() * 5);
+      illusion2Ready = true;
+    }
+  }, 6000);
+
+} else {
   colorShiftTimeout = setTimeout(() => {
     triggerColorShiftIllusion();
-   }, 5000);
+  }, 5000);
  }
-
 }
 function getMaskedWord(word, round){
 
@@ -1957,7 +2053,11 @@ function startIllusion3HintCycle() {
 
   stopIllusion3HintCycle();
 
-  if (getIllusionRound() !== 3) return;
+ if (
+  playthrough === 1
+    ? getIllusionRound() !== 3
+    : !secondRunPairs[round - 1]?.includes('cycle-hint-3')
+) return; 
 
   const candidates = WORDS.filter(word =>
     word.length === targetWord.length &&
@@ -1996,7 +2096,11 @@ if (
   !illusion3HintActive ||
   round !== expectedRound ||
   targetWord !== expectedTarget ||
-  getIllusionRound() !== 3
+  (
+  playthrough === 1
+    ? getIllusionRound() !== 3
+    : !secondRunPairs[round - 1]?.includes('cycle-hint-3')
+ )
 ) {
       stopIllusion3HintCycle();
       return;
@@ -2024,7 +2128,11 @@ function startIllusion10HintCycle() {
 
   stopIllusion10HintCycle();
 
-  if (getIllusionRound() !== 10) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() !== 10
+    : !secondRunPairs[round - 1]?.includes('cycle-hint-10')
+) return;
 
   const hints = [targetWord];
 
@@ -2055,8 +2163,12 @@ function startIllusion10HintCycle() {
     if (
       !illusion10HintActive ||
       round !== expectedRound ||
-      targetWord !== expectedTarget ||
-      getIllusionRound() !== 10
+targetWord !== expectedTarget ||
+(
+  playthrough === 1
+    ? getIllusionRound() !== 10
+    : !secondRunPairs[round - 1]?.includes('cycle-hint-10')
+)
     ) {
       stopIllusion10HintCycle();
       return;
@@ -2072,15 +2184,27 @@ function startIllusion10HintCycle() {
   illusion10HintTimer = setTimeout(showNextHint, 6000);
 }
 function revealHint(){
-  if (getIllusionRound() === 3) return;
-  if (getIllusionRound() === 10) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() === 3
+    : secondRunPairs[round - 1]?.includes('cycle-hint-3')
+) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() === 10
+    : secondRunPairs[round - 1]?.includes('frame-avoid')
+) return;
   if(hintDisabled) return;
   if(hintRevealed) return;
 
   hintRevealed = true;
   const hintEl = document.getElementById('wordHint');
 
-  if(getIllusionRound() === 9){
+  if (
+  playthrough === 1
+    ? getIllusionRound() === 9
+    : secondRunPairs[round - 1]?.includes('cycle-hint-9')
+) {
     // 🎭 Fake Hint zuerst
  const fakeWord = getFakeWord(targetWord);
 
@@ -2113,9 +2237,13 @@ illusion9FakeHints.push(fakeWord.toUpperCase());
 function randomizeFrame() {
   frameX = Math.floor(Math.random() * arena[0].length);
 
-  if (getIllusionRound() === 10) {
-    frameY = 5 + Math.floor(Math.random() * 6);
-  } else {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 10
+    : secondRunPairs[round - 1]?.includes('frame-avoid')
+) {
+  frameY = 5 + Math.floor(Math.random() * 6);
+} else {
     const minY = 5;
     const maxY = arena.length - frameH;
     frameY = Math.floor(Math.random() * (maxY - minY)) + minY;
@@ -2125,9 +2253,13 @@ function randomizeFrame() {
 function generateFakeFrames() {
   fakeFrames = [];
 
-  let fakeCount = getIllusionRound() === 3
-    ? Math.max(2, round - 1)
-    : round - 1;
+let fakeCount = (
+  playthrough === 1
+    ? getIllusionRound() === 3
+    : secondRunPairs[round - 1]?.includes('cycle-hint-3')
+)
+  ? Math.max(2, round - 1)
+  : round - 1;
 
   let availableColors = [...COLORS];
 
@@ -2143,9 +2275,13 @@ function generateFakeFrames() {
 
       fx = Math.floor(Math.random() * arena[0].length);
 
-      if (getIllusionRound() === 10) {
-        fy = 5 + Math.floor(Math.random() * 6);
-      } else {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 10
+    : secondRunPairs[round - 1]?.includes('frame-avoid')
+) {
+  fy = 5 + Math.floor(Math.random() * 6);
+} else {
         const minY = 5;
         const maxY = arena.length - frameH;
         fy = Math.floor(Math.random() * (maxY - minY)) + minY;
@@ -2181,14 +2317,26 @@ function generateFakeFrames() {
       x: fx,
       y: fy,
       color: color,
-      ...(getIllusionRound() === 10 ? { h: frameH } : {})
+     ...(
+  (
+    playthrough === 1
+      ? getIllusionRound() === 10
+      : secondRunPairs[round - 1]?.includes('frame-avoid')
+  )
+    ? { h: frameH }
+    : {}
+) 
     });
   }
 }
   
 function triggerColorShift(){
 
-  if(getIllusionRound() <= 1) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() <= 1
+    : !secondRunPairs[round - 1]?.includes('color-swap')
+) return;
   if(colorShiftFakeTriggered) return;
 
   colorShiftFakeTriggered = true;
@@ -2208,7 +2356,11 @@ function triggerColorShift(){
 
 function triggerColorShiftIllusion(){
   
-  if(getIllusionRound() === 2) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() === 2
+    : secondRunPairs[round - 1]?.includes('color-swap')
+) return;
   if(round <= 1) return;
   if(colorShiftIllusionTriggered) return;
   colorShiftIllusionTriggered = true;
@@ -2241,9 +2393,12 @@ function triggerColorShiftIllusion(){
 
  function triggerFakeFramePulse() {
 
-  const illusion = getIllusionRound();
+const isVoidRound =
+  playthrough === 1
+    ? getIllusionRound() === 5
+    : secondRunPairs[round - 1]?.includes('void');
 
-  if(illusion !== 5) return;
+if (!isVoidRound) return;
   if(fakePulseTriggered) return;
   if(fakeFrames.length === 0) return;
 
@@ -2259,9 +2414,12 @@ function triggerColorShiftIllusion(){
   
 function triggerOriginalFramePulse() {
 
-  const illusion = getIllusionRound();
+const isVoidRound =
+  playthrough === 1
+    ? getIllusionRound() === 5
+    : secondRunPairs[round - 1]?.includes('void');
 
-  if(illusion !== 5) return;
+if (!isVoidRound) return;
 
   setTimeout(() => {
     pulseActive = true;
@@ -2287,6 +2445,8 @@ function triggerOriginalFramePulse() {
   
 function returnToIntroAfterWrongLimit() {
 
+resetRound5Void();
+  
 gameRunning = false;
 
 gamePaused = false;
@@ -2412,10 +2572,14 @@ function updateFrameFloorContact(direction = 1) {
 
   player.frameFloor = null;
 
-  const upward =
-    direction === -1 &&
-    getIllusionRound() === 5 &&
-    illusion5FloorOnly;
+const upward =
+  direction === -1 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 5
+      : secondRunPairs[round - 1]?.includes('void')
+  ) &&
+  illusion5FloorOnly;
 
   // Originalrahmen
   if (
@@ -2439,7 +2603,11 @@ function updateFrameFloorContact(direction = 1) {
     const visible =
       !framesInvisible ||
       (
-        getIllusionRound() === 6 &&
+      (
+  playthrough === 1
+    ? getIllusionRound() === 6
+    : secondRunPairs[round - 1]?.includes('fake-return')
+) &&  
         (
           (illusion6FakeVisible && index === illusion6FakeIndex) ||
           (illusion6BlinkVisible && index === illusion6BlinkIndex)
@@ -2521,11 +2689,28 @@ function merge(arena, player) {
 // Farbe des gelandeten Buchstabens speichern
 illusion4LetterColors[player.pos.y][player.pos.x] =
   player.color ||
-  (getIllusionRound() === 4 ? illusion4PlayerColor : null);
+  ((
+  playthrough === 1
+    ? getIllusionRound() === 4
+    : secondRunPairs[round - 1]?.includes('color-trap')
+) ? illusion4PlayerColor : null);
 
 // Anzahl gelandeter Buchstaben zählen
+// Anzahl gelandeter Buchstaben zählen
+const currentIllusion = getIllusionRound();
+
+const hasIllusion7Optical =
+  playthrough === 1
+    ? currentIllusion === 7
+    : secondRunPairs[round - 1]?.includes('illusion7-trap');
+
+const hasIllusion8Optical =
+  playthrough === 1
+    ? currentIllusion === 8
+    : secondRunPairs[round - 1]?.includes('illusion8-optical');
+
 if (
-  (getIllusionRound() === 7 || getIllusionRound() === 8) &&
+  (hasIllusion7Optical || hasIllusion8Optical) &&
   !opticalHintShown
 ) {
   opticalHintLandedCount++;
@@ -2533,7 +2718,11 @@ if (
 
   // Runde 4 Trick
 // ILLUSION 4 – Unsichtbarer Buchstabe löst Fake-Pulse aus
-if(getIllusionRound() === 4){
+if (
+  playthrough === 1
+    ? getIllusionRound() === 4
+    : secondRunPairs[round - 1]?.includes('color-trap')
+) {
   const secondFromBottom = frameY + frameH - 1;
 
   if(
@@ -2567,7 +2756,11 @@ function move(dir) {
     return;
   }
 
-  if (getIllusionRound() === 9) {
+  if (
+  playthrough === 1
+    ? getIllusionRound() === 9
+    : secondRunPairs[round - 1]?.includes('rain')
+) {
     illusion9Drops.forEach(drop => {
       drop.x = Math.max(
         0,
@@ -2604,7 +2797,11 @@ function isSAcrobatCellFree(x, y) {
 
 function trySAcrobatStep() {
 
-  if (getIllusionRound() !== 1) return false;
+  if (
+  playthrough === 1
+    ? getIllusionRound() !== 1
+    : !secondRunPairs[round - 1]?.includes('acrobat')
+) return false;
   if (!'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(player.letter)) return false;
   if (sAcrobatTriggered) return false;
 
@@ -2696,7 +2893,11 @@ if (
 
 // ===== M/W SALTO SENSOR – 1 FELD VOR LANDUNG =====
 function checkMWSaltoSensor() {
- if (getIllusionRound() !== 10) return false;
+ if (
+  playthrough === 1
+    ? getIllusionRound() !== 10
+    : !secondRunPairs[round - 1]?.includes('mw-salto')
+) return false;
   if (mwSaltoDone || mwSaltoActive) return false;
 
   if (player.letter !== 'M' && player.letter !== 'W') {
@@ -2735,6 +2936,12 @@ function checkMWSaltoSensor() {
 // ===== M/W SALTO STARTEN =====
 // ===== M/W SALTO STARTEN =====
 function startMWSalto() {
+
+  if (
+    playthrough === 1
+      ? getIllusionRound() !== 10
+      : !secondRunPairs[round - 1]?.includes('mw-salto')
+  ) return false;
 
   if (player.letter !== 'M' && player.letter !== 'W') {
     return false;
@@ -2793,7 +3000,11 @@ function updateMWSalto(delta) {
 // ===== ILLUSION 9: THE CONTROL LIE =====
 function moveControl(dir) {
 
-  if (getIllusionRound() === 9) {
+ if (
+  playthrough === 1
+    ? getIllusionRound() === 9
+    : secondRunPairs[round - 1]?.includes('control-lie')
+) { 
     dir = -dir;
   }
 
@@ -2802,7 +3013,11 @@ function moveControl(dir) {
 
 function detectIllusion7FirstLetter() {
 
-  if (getIllusionRound() !== 7) return false;
+ if (
+  playthrough === 1
+    ? getIllusionRound() !== 7
+    : !secondRunPairs[round - 1]?.includes('illusion7-trap')
+) return false; 
   if (illusion7TrapTriggered) return false;
   if (!targetWord || !player.letter) return false;
 
@@ -2825,6 +3040,71 @@ function detectIllusion7FirstLetter() {
 
   return false;
 }
+// ===== GEHEIMER DURCHLAUF-MIXER =====
+let playthrough = 1;
+// ===== ZWEITER DURCHLAUF – TÄUSCHUNGSMIXER =====
+
+const secondRunMechanisms = [
+  'acrobat',
+  'color-swap',
+  'reverse-hint',
+  'color-trap',
+  'rainbow',
+  'void',
+  'echo',
+  'fake-return',
+  'control-lie',
+  'rain',
+  'mw-salto',
+  'frame-avoid',
+  'cycle-hint-3',
+  'cycle-hint-9',
+  'cycle-hint-10',
+  'illusion7-trap',
+  'illusion8-optical'
+];
+
+let secondRunPairs = [];
+
+
+function createSecondRunPairs() {
+
+  const allPairs = [];
+
+  // Unvereinbare Kombinationen ausschließen
+  const incompatiblePairs = [
+    ['frame-avoid', 'illusion8-optical'],
+    ['illusion7-trap', 'illusion8-optical']
+  ];
+
+  for (let i = 0; i < secondRunMechanisms.length; i++) {
+    for (let j = i + 1; j < secondRunMechanisms.length; j++) {
+
+      const pair = [
+        secondRunMechanisms[i],
+        secondRunMechanisms[j]
+      ];
+
+      const incompatible = incompatiblePairs.some(([a, b]) =>
+        pair.includes(a) && pair.includes(b)
+      );
+
+      if (!incompatible) {
+        allPairs.push(pair);
+      }
+    }
+  }
+
+  // Alle erlaubten Kombinationen zufällig mischen
+  for (let i = allPairs.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [allPairs[i], allPairs[j]] = [allPairs[j], allPairs[i]];
+  }
+
+  // Genau zehn verschiedene Paare verwenden
+  secondRunPairs = allPairs.slice(0, 10);
+}
+
 /* ===== WORD DETECTION ===== */
 function checkAndClearWords() {
   clearHighlights();
@@ -2842,7 +3122,7 @@ if (!found.length && !fakeFrameHit) return;
   
   let targetWordFound = false;
   let falseHintFound = false;
-  let illusion1SaltoWrongFound = false;
+  let illusion10SaltoWrongFound = false;
   let illusion2InvalidWord = false;
   
   found.forEach(group=>{
@@ -2850,7 +3130,11 @@ if (!found.length && !fakeFrameHit) return;
     const upperLetters = letters.toUpperCase();
 // ILLUSION 10 – M/W SALTO IST KEIN RICHTIGES WORT
 if (
-  getIllusionRound() === 1 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 10
+      : secondRunPairs[round - 1]?.includes('mw-salto')
+  ) &&
   upperLetters.length === targetWord.length &&
   upperLetters !== targetWord
 ) {
@@ -2878,7 +3162,11 @@ if (
   }
 }
   // ILLUSION 4 – Gefundenes Wort mit Fallenfarbe?
-if (getIllusionRound() === 4) {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 4
+    : secondRunPairs[round - 1]?.includes('color-trap')
+) {
   const containsColoredLetter = group.some(([y, x]) => {
     const color = illusion4LetterColors[y][x];
     return color && color !== '#ffffff';
@@ -2890,21 +3178,33 @@ if (getIllusionRound() === 4) {
 }
     
 if (
-  getIllusionRound() === 3 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 3
+      : secondRunPairs[round - 1]?.includes('cycle-hint-3')
+  ) &&
   illusion3FakeHints.includes(upperLetters)
 ) {
   falseHintFound = true;
 }
 
 if (
-  getIllusionRound() === 9 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 9
+      : secondRunPairs[round - 1]?.includes('cycle-hint-9')
+  ) &&
   illusion9FakeHints.includes(upperLetters)
 ) {
   falseHintFound = true;
 }
 
 if (
-  getIllusionRound() === 10 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 10
+      : secondRunPairs[round - 1]?.includes('cycle-hint-10')
+  ) &&
   illusion10FakeHints.includes(upperLetters)
 ) {
   falseHintFound = true;
@@ -2925,7 +3225,11 @@ const inFakeFrame = fakeFrames.some(f =>
 );
 // ILLUSION 2 – Keine gemischten Farben in beiden Rahmen
 if (
-  getIllusionRound() === 2 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 2
+      : secondRunPairs[round - 1]?.includes('color-swap')
+  ) &&
   (inOriginalFrame || inFakeFrame)
 ) {
   const hasColoredLetter = group.some(([y,x]) => {
@@ -2938,7 +3242,11 @@ if (
   }
 }
 
-if(getIllusionRound() === 10){
+if (
+  playthrough === 1
+    ? getIllusionRound() === 10
+    : secondRunPairs[round - 1]?.includes('frame-avoid')
+) {
 
   // ILLUSION 10 – DAS GESAMTE WORT MUSS........
 
@@ -2962,7 +3270,11 @@ if(getIllusionRound() === 10){
   }
 
 }
-else if(getIllusionRound() === 8){
+else if (
+  playthrough === 1
+    ? getIllusionRound() === 8
+    : secondRunPairs[round - 1]?.includes('illusion8-optical')
+) {
 
     const opticalFrame =
       fakeFrames[illusion8OpticalFrameIndex];
@@ -2983,7 +3295,14 @@ else {
         targetFound = true;
     }
 
-    if(inFakeFrame && getIllusionRound() === 7){
+    if (
+  inFakeFrame &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 7
+      : secondRunPairs[round - 1]?.includes('illusion7-trap')
+  )
+) {
         fakeFrameHit = true;
     }
   }
@@ -2999,14 +3318,23 @@ if (illusion2InvalidWord) {
 // ILLUSION 7 / 8 – OPTISCHER BUCHSTABE MUSS NOCH EXISTIEREN
 const currentIllusion = getIllusionRound();
 
+const hasIllusion7Optical =
+  playthrough === 1
+    ? currentIllusion === 7
+    : secondRunPairs[round - 1]?.includes('illusion7-trap');
+
+const hasIllusion8Optical =
+  playthrough === 1
+    ? currentIllusion === 8
+    : secondRunPairs[round - 1]?.includes('illusion8-optical');
+
 if (
-  (currentIllusion === 7 || currentIllusion === 8) &&
+  (hasIllusion7Optical || hasIllusion8Optical) &&
   opticalHintShown
 ) {
-  const opticalColor =
-    currentIllusion === 7
-      ? illusion7OpticalColor
-      : illusion8OpticalColor;
+const opticalColor = hasIllusion7Optical
+  ? illusion7OpticalColor
+  : illusion8OpticalColor;
 
   const opticalLetterPresent = arena.some((row, y) =>
     row.some((letter, x) =>
@@ -3035,7 +3363,7 @@ else if(
   targetWordFound ||
   falseHintFound ||
   fakeFrameHit ||
-  illusion1SaltoWrongFound
+  illusion10SaltoWrongFound
 ){
   flashWrongAnswer();
 }
@@ -3093,6 +3421,12 @@ else if(
 resetRound5Void();
     
 if(round > maxRounds){
+  playthrough++;
+
+  if (playthrough >= 2) {
+    createSecondRunPairs();
+  }
+
   round = 1;
 
   prepareOpticalHintSchedule();
@@ -3114,7 +3448,12 @@ if(round > maxRounds){
   updateRoundDisplay();
 
 // Runde 5: THE VOID nach ca. 10 Sekunden planen
-if (getIllusionRound() === 5) {
+const useVoid =
+  playthrough === 1
+    ? getIllusionRound() === 5
+    : secondRunPairs[round - 1]?.includes('void');
+
+if (useVoid) {
   startRound5Void();
 }
 
@@ -3137,30 +3476,37 @@ if(getIllusionRound() > 1){
   // ILLUSION 3 – THE ECHO
   startIllusion3Echo();
   // ===== ILLUSION 6 – ONE FAKE FRAME RETURNS =====
-if (getIllusionRound() === 6) {
+// ===== ILLUSION 6 – ONE FAKE FRAME RETURNS =====
+const useFakeReturn = playthrough === 1
+  ? getIllusionRound() === 6
+  : secondRunPairs[round - 1]?.includes('fake-return');
+
+if (useFakeReturn) {
 
   const illusion6RoundNumber = round;
 
-  // Nach 6 Sekunden verschwinden alle Rahmen
   illusion6HideTimer = setTimeout(() => {
 
     if (
       gameRunning &&
       round === illusion6RoundNumber &&
-      getIllusionRound() === 6
+      (playthrough === 1
+        ? getIllusionRound() === 6
+        : secondRunPairs[round - 1]?.includes('fake-return'))
     ) {
       framesInvisible = true;
     }
 
   }, 6000);
 
-  // Nach insgesamt 30 Sekunden erscheint ein Fake-Rahmen
   illusion6FakeTimer = setTimeout(() => {
 
     if (
       gameRunning &&
       round === illusion6RoundNumber &&
-      getIllusionRound() === 6 &&
+      (playthrough === 1
+        ? getIllusionRound() === 6
+        : secondRunPairs[round - 1]?.includes('fake-return')) &&
       framesInvisible &&
       fakeFrames.length > 0
     ) {
@@ -3270,7 +3616,14 @@ function extract(word,pos,found){
   });
 
   // ILLUSION 10 – M/W SALTO: FALSCHES WORT ERKENNEN
-  if (getIllusionRound() === 10 && targetWord) {
+  if (
+  (
+    playthrough === 1
+      ? getIllusionRound() === 10
+      : secondRunPairs[round - 1]?.includes('mw-salto')
+  ) &&
+  targetWord
+) {
 
     for (
       let i = 0;
@@ -3393,7 +3746,11 @@ function applyGravity() {
       const visible =
         !framesInvisible ||
         (
-          getIllusionRound() === 6 &&
+          (
+  playthrough === 1
+    ? getIllusionRound() === 6
+    : secondRunPairs[round - 1]?.includes('fake-return')
+) &&
           (
             (illusion6FakeVisible && index === illusion6FakeIndex) ||
             (illusion6BlinkVisible && index === illusion6BlinkIndex)
@@ -3490,6 +3847,12 @@ function randomLetter(){ return String.fromCharCode(65+Math.floor(Math.random()*
 
 function createIllusion9DropGroup() {
 
+  if (
+    playthrough === 1
+      ? getIllusionRound() !== 9
+      : !secondRunPairs[round - 1]?.includes('rain')
+  ) return;
+
   const count = 30 + Math.floor(Math.random() * 16);
 
   for (let i = 0; i < count; i++) {
@@ -3518,7 +3881,11 @@ function illusion9FrameFloorAt(x, y) {
     const visible =
       !framesInvisible ||
       (
-        getIllusionRound() === 6 &&
+       (
+  playthrough === 1
+    ? getIllusionRound() === 6
+    : secondRunPairs[round - 1]?.includes('fake-return')
+) && 
         (
           (illusion6FakeVisible && index === illusion6FakeIndex) ||
           (illusion6BlinkVisible && index === illusion6BlinkIndex)
@@ -3628,7 +3995,15 @@ function resetPlayer(){
 
   illusion9RainbowColorAssigned = false;
   // ILLUSION 4
-  if (getIllusionRound() === 4 && illusion4LetterColor) {
+  // COLOR-TRAP – erster und zweiter Durchlauf
+  if (
+    (
+      playthrough === 1
+        ? getIllusionRound() === 4
+        : secondRunPairs[round - 1]?.includes('color-trap')
+    ) &&
+    illusion4LetterColor
+  ) {
     illusion4PlayerColor =
       Math.random() < 0.5 ? '#ffffff' : illusion4LetterColor;
   } else {
@@ -3636,28 +4011,42 @@ function resetPlayer(){
   }
 
   // RANDOM OPTICAL HINT – ILLUSION 7 / 8
-  const illusion = getIllusionRound();
-  const scheduledDrop = opticalHintSchedule[round - 1];
+// RANDOM OPTICAL HINT – ILLUSION 7 / 8
+const illusion = getIllusionRound();
+const scheduledDrop = opticalHintSchedule[round - 1];
 
-  if (
-    (illusion === 7 || illusion === 8) &&
-    !opticalHintShown &&
-    scheduledDrop !== undefined &&
-    opticalHintLandedCount >= scheduledDrop
-  ) {
-    player.letter = targetWord[0];
+const hasIllusion7Optical =
+  playthrough === 1
+    ? illusion === 7
+    : secondRunPairs[round - 1]?.includes('illusion7-trap');
 
-    player.color =
-      illusion === 7
-        ? illusion7OpticalColor
-        : illusion8OpticalColor;
+const hasIllusion8Optical =
+  playthrough === 1
+    ? illusion === 8
+    : secondRunPairs[round - 1]?.includes('illusion8-optical');
 
-    opticalHintShown = true;
-  }
+if (
+  (hasIllusion7Optical || hasIllusion8Optical) &&
+  !opticalHintShown &&
+  scheduledDrop !== undefined &&
+  opticalHintLandedCount >= scheduledDrop
+) {
+  player.letter = targetWord[0];
+
+  player.color = hasIllusion7Optical
+    ? illusion7OpticalColor
+    : illusion8OpticalColor;
+
+  opticalHintShown = true;
+}
 
   // ILLUSION 2 – Farbige Hint-Buchstaben
 if (
-  illusion === 2 &&
+  (
+    playthrough === 1
+      ? illusion === 2
+      : secondRunPairs[round - 1]?.includes('reverse-hint')
+  ) &&
   illusion2Ready &&
   illusion2Letters.length > 0
 ) {
@@ -4057,7 +4446,13 @@ function drawRoundOneHintLetters() {
 /* ===== ILLUSION 7: OPTICAL FAKE WORD ===== */
 function drawRoundSevenHintLetters() {
 
-  if (getIllusionRound() !== 7 || !targetWord) return;
+  if (
+  (
+    playthrough === 1
+      ? getIllusionRound() !== 7
+      : !secondRunPairs[round - 1]?.includes('illusion7-trap')
+  ) || !targetWord
+) return;
 
   const f = fakeFrames[illusion7OpticalFrameIndex];
   if (!f) return;
@@ -4084,7 +4479,13 @@ function drawRoundSevenHintLetters() {
 /* ===== ILLUSION 8: OPTICAL FAKE WORD ===== */
 function drawRoundEightHintLetters() {
 
-  if (getIllusionRound() !== 8 || !targetWord) return;
+ if (
+  (
+    playthrough === 1
+      ? getIllusionRound() !== 8
+      : !secondRunPairs[round - 1]?.includes('illusion8-optical')
+  ) || !targetWord
+) return; 
 
   const f = fakeFrames[illusion8OpticalFrameIndex];
   if (!f) return;
@@ -4139,7 +4540,11 @@ if(pulseActive){
 // THE ECHO: Originalrahmen während Fake-Blink ruhig halten
 // 🎭 Illusion 3: Originalrahmen bleibt immer ruhig
 if (
-  getIllusionRound() === 3 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 3
+      : secondRunPairs[round - 1]?.includes('echo')
+  ) &&
   illusion3EchoBlinkIndex !== -1
 ) {
   borderWidth = 0.05;
@@ -4164,10 +4569,14 @@ if(!framesInvisible){
 
   ctx.beginPath();
 
-  if (
-    getIllusionRound() === 5 &&
-    illusion5FloorOnly
-  ) {
+if (
+  (
+    playthrough === 1
+      ? getIllusionRound() === 5
+      : secondRunPairs[round - 1]?.includes('void')
+  ) &&
+  illusion5FloorOnly
+) {
     // Nur der Boden bleibt sichtbar
     ctx.moveTo(frameX + 0.05, frameY + frameH - 0.47);
     ctx.lineTo(frameX + 0.95, frameY + frameH - 0.47);
@@ -4193,15 +4602,23 @@ if(!framesInvisible){
 fakeFrames.forEach((f, index)=>{
 // ILLUSION 3 – ORIGINALRAHMEN NICHT ALS FAKE ZEICHNEN
 if (
-  getIllusionRound() === 3 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 3
+      : secondRunPairs[round - 1]?.includes('echo')
+  ) &&
   f.x === frameX &&
   f.y === frameY
 ) return;
 
+const useFakeReturn = playthrough === 1
+  ? getIllusionRound() === 6
+  : secondRunPairs[round - 1]?.includes('fake-return');
+
 if(
   framesInvisible &&
   !(
-    getIllusionRound() === 6 &&
+    useFakeReturn &&
     (
       (illusion6FakeVisible && index === illusion6FakeIndex) ||
       (illusion6BlinkVisible && index === illusion6BlinkIndex)
@@ -4214,7 +4631,11 @@ if(
 let illusion4PulseColor = null;
 
 if (
-  getIllusionRound() === 4 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 4
+      : secondRunPairs[round - 1]?.includes('color-trap')
+  ) &&
   illusion4FakePulseActive &&
   index === illusion4FakePulseIndex
 ) {
@@ -4250,7 +4671,11 @@ if (
 // ILLUSION 3 – THE ECHO BLINK
 
 if (
-  getIllusionRound() === 3 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 3
+      : secondRunPairs[round - 1]?.includes('echo')
+  ) &&
   index === illusion3EchoBlinkIndex &&
   (f.x !== frameX || f.y !== frameY)
 ) {
@@ -4271,8 +4696,12 @@ if (
 ctx.fillStyle = '#000000';
 ctx.globalAlpha = alpha;
 ctx.strokeStyle =
-  (
-    getIllusionRound() === 4 &&
+(
+    (
+      playthrough === 1
+        ? getIllusionRound() === 4
+        : secondRunPairs[round - 1]?.includes('color-trap')
+    ) &&
     index === illusion4ColoredFrameIndex
   )
     ? illusion4LetterColor
@@ -4283,7 +4712,11 @@ ctx.lineWidth = borderWidth;
 const fakeFrameH = f.h || frameH;
 // Boden des Fake-Rahmens
 if (
-  getIllusionRound() === 5 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 5
+      : secondRunPairs[round - 1]?.includes('void')
+  ) &&
   illusion5FloorOnly
 ) {
   ctx.beginPath();
@@ -4319,7 +4752,15 @@ if (
   y === kickAnimation.kicker.y
 ) return;
       // Runde 4 Buchstabe unsichtbar
-      if(getIllusionRound() === 4 && x === frameX && y === round4InvisibleY){
+     if (
+  (
+    playthrough === 1
+      ? getIllusionRound() === 4
+      : secondRunPairs[round - 1]?.includes('color-trap')
+  ) &&
+  x === frameX &&
+  y === round4InvisibleY
+) { 
         return;
       }
 
@@ -4375,67 +4816,79 @@ if (impactTime) {
 });
 
   // ILLUSION 9 – GELANDETE REGENBUCHSTABEN
-illusion9RainArena.forEach((row, y) => {
-  row.forEach((v, x) => {
-    if (v !== null) {
+// REGEN – NUR WENN AKTIV
+const illusion9RainActive =
+  playthrough === 1
+    ? getIllusionRound() === 9
+    : secondRunPairs[round - 1]?.includes('rain');
 
-      ctx.fillStyle =
-        highlights[y][x] || '#ffffff';
+// ILLUSION 9 – GELANDETE REGENBUCHSTABEN
+if (illusion9RainActive) {
 
-      const key = `${x},${y}`;
-      const impactTime = rubberImpactTimes[key];
+  illusion9RainArena.forEach((row, y) => {
+    row.forEach((v, x) => {
+      if (v !== null) {
 
-      if (impactTime) {
-        const elapsed = Date.now() - impactTime;
+        ctx.fillStyle =
+          highlights[y][x] || '#ffffff';
 
-        if (elapsed < 300) {
-          const progress = elapsed / 300;
-          const squash = Math.sin(progress * Math.PI * 2);
+        const key = `${x},${y}`;
+        const impactTime = rubberImpactTimes[key];
 
-          const sx = 1 + squash * 0.16;
-          const sy = 1 - squash * 0.16;
+        if (impactTime) {
+          const elapsed = Date.now() - impactTime;
 
-          ctx.save();
-          ctx.translate(x + 0.5, y + 0.5);
-          ctx.scale(sx, sy);
-          ctx.fillText(v, 0, 0);
-          ctx.restore();
+          if (elapsed < 300) {
+            const progress = elapsed / 300;
+            const squash = Math.sin(progress * Math.PI * 2);
+
+            const sx = 1 + squash * 0.16;
+            const sy = 1 - squash * 0.16;
+
+            ctx.save();
+            ctx.translate(x + 0.5, y + 0.5);
+            ctx.scale(sx, sy);
+            ctx.fillText(v, 0, 0);
+            ctx.restore();
+
+          } else {
+            delete rubberImpactTimes[key];
+            ctx.fillText(v, x + 0.5, y + 0.5);
+          }
 
         } else {
-          delete rubberImpactTimes[key];
           ctx.fillText(v, x + 0.5, y + 0.5);
         }
-
-      } else {
-        ctx.fillText(v, x + 0.5, y + 0.5);
       }
+    });
+  });
+
+  // Zusätzliche fallende Buchstaben
+  illusion9Drops.forEach(letter => {
+
+    if (
+      letter.y < arena.length &&
+      letter.y > -1
+    ) {
+      ctx.fillStyle = '#ffffff';
+
+      ctx.fillText(
+        letter.letter,
+        letter.x + 0.5,
+        letter.y + 0.5
+      );
     }
   });
-});
 
-  // ILLUSION 9 – Zusätzliche fallende Buchstaben
-illusion9Drops.forEach(letter => {
-
-
-  if (
-    letter.y < arena.length &&
-    letter.y > -1
-  ) {
-
-    ctx.fillStyle = '#ffffff';
-
-    ctx.fillText(
-      letter.letter,
-      letter.x + 0.5,
-      letter.y + 0.5
-    );
-
-  }
-
-});
+}
+// 🌈 ILLUSION 9 – JEDER BUCHSTABE BEKOMMT EINE EIGENE FARBE
 // 🌈 ILLUSION 9 – JEDER BUCHSTABE BEKOMMT EINE EIGENE FARBE
 if (
-  getIllusionRound() === 9 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 9
+      : secondRunPairs[round - 1]?.includes('rainbow')
+  ) &&
   !illusion9RainbowColorAssigned
 ) {
   player.color =
@@ -4448,7 +4901,11 @@ if (
   
 if (player.color) {
   ctx.fillStyle = player.color;
-} else if (getIllusionRound() === 4) {
+} else if (
+  playthrough === 1
+    ? getIllusionRound() === 4
+    : secondRunPairs[round - 1]?.includes('color-trap')
+) {
   ctx.fillStyle = illusion4PlayerColor;
 } else {
   ctx.fillStyle = COLORS[(player.pos.x + player.pos.y) % COLORS.length];
@@ -4482,7 +4939,11 @@ if (!kickAnimation.active && mwSaltoActive) {
 } else if (!kickAnimation.active) {
 
 if (
-  getIllusionRound() === 1 &&
+  (
+  playthrough === 1
+    ? getIllusionRound() === 1
+    : secondRunPairs[round - 1]?.includes('acrobat')
+) &&
   'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.includes(player.letter) &&
   sAcrobatTriggered
 ) {
@@ -4564,11 +5025,15 @@ function update(time=0){
     }
   }
 
-  if (
-    gameRunning &&
-    getIllusionRound() === 9 &&
-    illusion9Drops.length > 0
-  ) {
+if (
+  gameRunning &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 9
+      : secondRunPairs[round - 1]?.includes('rain')
+  ) &&
+  illusion9Drops.length > 0
+) {
     updateIllusion9Drops(Math.min(delta, 50));
   }
 
@@ -4632,20 +5097,22 @@ function resumeGame() {
 }
 
 function startGame() {
-
   initAudio();
 
-  // Laufendes Spiel pausieren
   if (gameRunning) {
     pauseGame();
     return;
   }
 
-  // Pausiertes Spiel fortsetzen
   if (gamePaused) {
     resumeGame();
     return;
   }
+
+  resetRound5Void();
+  
+  playthrough = 1;
+  secondRunPairs = [];
 
   if (window.introTextAnim) {
     cancelAnimationFrame(window.introTextAnim);
@@ -4691,6 +5158,8 @@ function startGame() {
 
 function restartGame() {
 
+playthrough = 1; 
+  
 kickSensorUsed = false;
 kickSensorTriggered = false;
 
@@ -4765,17 +5234,25 @@ function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
-  if (getIllusionRound() === 9) {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 9
+    : secondRunPairs[round - 1]?.includes('rain')
+) {
 
-    createIllusion9DropGroup();
+  createIllusion9DropGroup();
 
-    return;
+  return;
 
-  }
+}
 
 // ILLUSION 5 – MANUELLER DROP NACH OBEN
 if (
-  getIllusionRound() === 5 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 5
+      : secondRunPairs[round - 1]?.includes('void')
+  ) &&
   illusion5FloorOnly
 ) {
 
@@ -4873,7 +5350,14 @@ const messages = [
 
 setInterval(()=>{
 
-  if(getIllusionRound() === 6 && !mindMessageShown){
+  if (
+  (
+    playthrough === 1
+      ? getIllusionRound() === 6
+      : secondRunPairs[round - 1]?.includes('fake-return')
+  ) &&
+  !mindMessageShown
+) {
 
     const msg = document.getElementById("mindMessage");
 
