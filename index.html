@@ -2327,7 +2327,11 @@ if (
   
 function triggerColorShift(){
 
-  if(getIllusionRound() <= 1) return;
+  if (
+  playthrough === 1
+    ? getIllusionRound() <= 1
+    : !secondRunPairs[round - 1]?.includes('color-swap')
+) return;
   if(colorShiftFakeTriggered) return;
 
   colorShiftFakeTriggered = true;
@@ -5285,7 +5289,14 @@ const messages = [
 
 setInterval(()=>{
 
-  if(getIllusionRound() === 6 && !mindMessageShown){
+  if (
+  (
+    playthrough === 1
+      ? getIllusionRound() === 6
+      : secondRunPairs[round - 1]?.includes('fake-return')
+  ) &&
+  !mindMessageShown
+) {
 
     const msg = document.getElementById("mindMessage");
 
