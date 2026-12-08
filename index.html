@@ -3067,43 +3067,59 @@ const secondRunMechanisms = [
 let secondRunPairs = [];
 
 
+
 function createSecondRunPairs() {
-
-  const allPairs = [];
-
-  // Unvereinbare Kombinationen ausschließen
   const incompatiblePairs = [
     ['frame-avoid', 'illusion8-optical'],
     ['illusion7-trap', 'illusion8-optical']
   ];
 
-  for (let i = 0; i < secondRunMechanisms.length; i++) {
-    for (let j = i + 1; j < secondRunMechanisms.length; j++) {
+  let mechanisms;
+  let pairs;
+  let valid = false;
 
-      const pair = [
-        secondRunMechanisms[i],
-        secondRunMechanisms[j]
-      ];
+  // Zufällig mischen, bis keine verbotene Kombination entsteht
+  while (!valid) {
+    mechanisms = [...secondRunMechanisms];
 
-      const incompatible = incompatiblePairs.some(([a, b]) =>
-        pair.includes(a) && pair.includes(b)
-      );
+    for (let i = mechanisms.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [mechanisms[i], mechanisms[j]] =
+        [mechanisms[j], mechanisms[i]];
+    }
 
-      if (!incompatible) {
-        allPairs.push(pair);
+    pairs = Array.from({ length: 10 }, () => []);
+
+    const doubleRounds = [0, 1, 2, 3, 4, 5, 6];
+
+    for (let i = doubleRounds.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [doubleRounds[i], doubleRounds[j]] =
+        [doubleRounds[j], doubleRounds[i]];
+    }
+
+    let index = 0;
+
+    for (let round = 0; round < 10; round++) {
+      pairs[round].push(mechanisms[index++]);
+
+      if (doubleRounds.includes(round)) {
+        pairs[round].push(mechanisms[index++]);
       }
     }
+
+    valid = !pairs.some(pair =>
+      incompatiblePairs.some(([a, b]) =>
+        pair.includes(a) && pair.includes(b)
+      )
+    );
   }
 
-  // Alle erlaubten Kombinationen zufällig mischen
-  for (let i = allPairs.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [allPairs[i], allPairs[j]] = [allPairs[j], allPairs[i]];
-  }
-
-  // Genau zehn verschiedene Paare verwenden
-  secondRunPairs = allPairs.slice(0, 10);
+  secondRunPairs = pairs;
 }
+
+
+
 
 /* ===== WORD DETECTION ===== */
 function checkAndClearWords() {
