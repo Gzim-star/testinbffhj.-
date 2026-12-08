@@ -1508,13 +1508,18 @@ function clearVoidTimers() {
 }
 
 function startRound5Void() {
-  if (getIllusionRound() !== 5 || voidTriggeredForRound5) return;
+  const isVoidRound =
+  playthrough === 1
+    ? getIllusionRound() === 5
+    : secondRunPairs[round - 1]?.includes('void');
+
+if (!isVoidRound || voidTriggeredForRound5) return;
 
   voidTriggeredForRound5 = true;
 
   // Rund 10 Sekunden nach Beginn von Runde 5
   voidStartTimer = setTimeout(() => {
-    if (getIllusionRound() !== 5 || !gameRunning) return;
+   if (!isVoidRound || !gameRunning) return; 
 
     // Nur die Sichtbarkeit verändern.
     // Die Spiellogik und Animation laufen weiter.
@@ -1530,11 +1535,11 @@ timer.textContent = '00:00:10';
 
 fakeVoidDelay = setTimeout(() => {
 
-  if (
-    getIllusionRound() !== 5 ||
-    !gameRunning ||
-    !gameElement.classList.contains('void-hidden')
-  ) return;
+if (
+  !isVoidRound ||
+  !gameRunning ||
+  !gameElement.classList.contains('void-hidden')
+) return;
 
   let seconds = 10;
 
@@ -2388,9 +2393,12 @@ function triggerColorShiftIllusion(){
 
  function triggerFakeFramePulse() {
 
-  const illusion = getIllusionRound();
+const isVoidRound =
+  playthrough === 1
+    ? getIllusionRound() === 5
+    : secondRunPairs[round - 1]?.includes('void');
 
-  if(illusion !== 5) return;
+if (!isVoidRound) return;
   if(fakePulseTriggered) return;
   if(fakeFrames.length === 0) return;
 
@@ -2406,9 +2414,12 @@ function triggerColorShiftIllusion(){
   
 function triggerOriginalFramePulse() {
 
-  const illusion = getIllusionRound();
+const isVoidRound =
+  playthrough === 1
+    ? getIllusionRound() === 5
+    : secondRunPairs[round - 1]?.includes('void');
 
-  if(illusion !== 5) return;
+if (!isVoidRound) return;
 
   setTimeout(() => {
     pulseActive = true;
@@ -2559,10 +2570,14 @@ function updateFrameFloorContact(direction = 1) {
 
   player.frameFloor = null;
 
-  const upward =
-    direction === -1 &&
-    getIllusionRound() === 5 &&
-    illusion5FloorOnly;
+const upward =
+  direction === -1 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 5
+      : secondRunPairs[round - 1]?.includes('void')
+  ) &&
+  illusion5FloorOnly;
 
   // Originalrahmen
   if (
@@ -3033,6 +3048,7 @@ const secondRunMechanisms = [
   'reverse-hint',
   'color-trap',
   'rainbow',
+  'void',
   'echo',
   'fake-return',
   'control-lie',
@@ -3430,7 +3446,12 @@ if(round > maxRounds){
   updateRoundDisplay();
 
 // Runde 5: THE VOID nach ca. 10 Sekunden planen
-if (getIllusionRound() === 5) {
+const useVoid =
+  playthrough === 1
+    ? getIllusionRound() === 5
+    : secondRunPairs[round - 1]?.includes('void');
+
+if (useVoid) {
   startRound5Void();
 }
 
@@ -4546,10 +4567,14 @@ if(!framesInvisible){
 
   ctx.beginPath();
 
-  if (
-    getIllusionRound() === 5 &&
-    illusion5FloorOnly
-  ) {
+if (
+  (
+    playthrough === 1
+      ? getIllusionRound() === 5
+      : secondRunPairs[round - 1]?.includes('void')
+  ) &&
+  illusion5FloorOnly
+) {
     // Nur der Boden bleibt sichtbar
     ctx.moveTo(frameX + 0.05, frameY + frameH - 0.47);
     ctx.lineTo(frameX + 0.95, frameY + frameH - 0.47);
@@ -4685,7 +4710,11 @@ ctx.lineWidth = borderWidth;
 const fakeFrameH = f.h || frameH;
 // Boden des Fake-Rahmens
 if (
-  getIllusionRound() === 5 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 5
+      : secondRunPairs[round - 1]?.includes('void')
+  ) &&
   illusion5FloorOnly
 ) {
   ctx.beginPath();
@@ -5215,7 +5244,11 @@ if (
 
 // ILLUSION 5 – MANUELLER DROP NACH OBEN
 if (
-  getIllusionRound() === 5 &&
+  (
+    playthrough === 1
+      ? getIllusionRound() === 5
+      : secondRunPairs[round - 1]?.includes('void')
+  ) &&
   illusion5FloorOnly
 ) {
 
