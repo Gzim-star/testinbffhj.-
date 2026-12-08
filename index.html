@@ -1906,20 +1906,31 @@ if (
   illusion7OpticalFrameIndex = -1;
   illusion7TrapTriggered = false;
   
-if (getIllusionRound() === 7 && fakeFrames.length > 0) {
+const useIllusion7 = playthrough === 1
+  ? getIllusionRound() === 7
+  : secondRunPairs[round - 1]?.includes('illusion7-trap');
+
+if (useIllusion7 && fakeFrames.length > 0) {
   illusion7OpticalFrameIndex =
     Math.floor(Math.random() * fakeFrames.length);
-} 
-
+}
 // ILLUSION 8: Einen Fake-Rahmen für das optische Wort auswählen
 illusion8OpticalFrameIndex = -1;
 
-if (getIllusionRound() === 8 && fakeFrames.length > 0) {
+const useIllusion8 = playthrough === 1
+  ? getIllusionRound() === 8
+  : secondRunPairs[round - 1]?.includes('illusion8-optical');
+
+if (useIllusion8 && fakeFrames.length > 0) {
   illusion8OpticalFrameIndex =
     Math.floor(Math.random() * fakeFrames.length);
 }
 
-if (getIllusionRound() === 10) {
+if (
+  playthrough === 1
+    ? getIllusionRound() === 10
+    : secondRunPairs[round - 1]?.includes('mw-salto')
+) {
   const expectedRound = round;
   const expectedTarget = targetWord;
 
@@ -1928,7 +1939,11 @@ if (getIllusionRound() === 10) {
       !gameRunning ||
       round !== expectedRound ||
       targetWord !== expectedTarget ||
-      getIllusionRound() !== 10
+      (
+  playthrough === 1
+    ? getIllusionRound() !== 10
+    : !secondRunPairs[round - 1]?.includes('mw-salto')
+)
     ) return;
 
     const heights = [4, 6, 8, 10];
