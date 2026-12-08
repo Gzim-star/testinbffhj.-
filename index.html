@@ -3048,20 +3048,36 @@ const secondRunMechanisms = [
 
 let secondRunPairs = [];
 
+
 function createSecondRunPairs() {
 
   const allPairs = [];
 
+  // Unvereinbare Kombinationen ausschließen
+  const incompatiblePairs = [
+    ['frame-avoid', 'illusion8-optical'],
+    ['illusion7-trap', 'illusion8-optical']
+  ];
+
   for (let i = 0; i < secondRunMechanisms.length; i++) {
     for (let j = i + 1; j < secondRunMechanisms.length; j++) {
-      allPairs.push([
+
+      const pair = [
         secondRunMechanisms[i],
         secondRunMechanisms[j]
-      ]);
+      ];
+
+      const incompatible = incompatiblePairs.some(([a, b]) =>
+        pair.includes(a) && pair.includes(b)
+      );
+
+      if (!incompatible) {
+        allPairs.push(pair);
+      }
     }
   }
 
-  // Alle Kombinationen zufällig mischen
+  // Alle erlaubten Kombinationen zufällig mischen
   for (let i = allPairs.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
     [allPairs[i], allPairs[j]] = [allPairs[j], allPairs[i]];
