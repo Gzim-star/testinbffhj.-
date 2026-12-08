@@ -1926,11 +1926,8 @@ if (useIllusion8 && fakeFrames.length > 0) {
     Math.floor(Math.random() * fakeFrames.length);
 }
 
-if (
-  playthrough === 1
-    ? getIllusionRound() === 10
-    : secondRunPairs[round - 1]?.includes('mw-salto')
-) {
+
+if (playthrough === 1 && getIllusionRound() === 10) {
   const expectedRound = round;
   const expectedTarget = targetWord;
 
@@ -1939,11 +1936,8 @@ if (
       !gameRunning ||
       round !== expectedRound ||
       targetWord !== expectedTarget ||
-      (
-  playthrough === 1
-    ? getIllusionRound() !== 10
-    : !secondRunPairs[round - 1]?.includes('mw-salto')
-)
+      playthrough !== 1 ||
+      getIllusionRound() !== 10
     ) return;
 
     const heights = [4, 6, 8, 10];
@@ -1955,6 +1949,7 @@ if (
     });
   }, 6000);
 }
+
   
   activateColorLie();
   // ILLUSION 2 – Hint-Buchstaben rückwärts vorbereiten
@@ -2893,6 +2888,10 @@ player.pos.y++;
 // ILLUSION 1 – DROP: B D F H J L N P R T V X Z
 // ILLUSION 1 – DROP: B D F H J L N P R T V X Z
 if (
+  (
+    playthrough === 1 ||
+    secondRunPairs[round - 1]?.includes('acrobat')
+  ) &&
   'BDFHJLNPRTVXZ'.includes(player.letter) &&
   trySAcrobatStep()
 ) return;
@@ -3454,7 +3453,7 @@ resetRound5Void();
 if(round > maxRounds){
   playthrough++;
 
-  if (playthrough >= 2) {
+  if (playthrough === 2) {
     createSecondRunPairs();
   }
 
@@ -5341,6 +5340,10 @@ player.pos.y++;
   player.pos.y--;
  // DROPFAST – A C E G I K M O Q S U W Y
 if (
+  (
+    playthrough === 1 ||
+    secondRunPairs[round - 1]?.includes('acrobat')
+  ) &&
   'ACEGIKMOQSUWY'.includes(player.letter) &&
   trySAcrobatStep()
 ) {
