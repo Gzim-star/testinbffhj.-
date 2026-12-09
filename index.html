@@ -4107,6 +4107,62 @@ function drawRoundEightHintLetters() {
 
   ctx.restore();
 }
+// ===== WORD FALL JOKER =====
+let jokerActive = false;
+let jokerX = -1;
+let jokerY = 0;
+let jokerStartTime = 0;
+let jokerDuration = 3000;
+let jokerClothSwing = 0;
+let jokerNextTime = performance.now() + 10000;
+// ===== JOKER ZEICHNEN =====
+function drawJoker() {
+
+  if (!jokerActive) return;
+
+  const elapsed = performance.now() - jokerStartTime;
+  const progress = Math.min(elapsed / jokerDuration, 1);
+
+  const x = jokerX + progress * 13;
+  const y = jokerY;
+
+  ctx.save();
+
+  ctx.font = '0.8px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  // Kopf
+  ctx.fillStyle = '#ffd700';
+  ctx.fillText('♟', x + 0.5, y + 0.5);
+
+  // Kleines blaues Wisch-Tuch
+  const swing = Math.sin(progress * Math.PI * 8) * 0.2;
+
+  ctx.fillStyle = '#00dfff';
+  ctx.fillRect(
+    x + 0.55,
+    y + 0.45 + swing,
+    0.25,
+    0.12
+  );
+
+  ctx.restore();
+
+  if (progress >= 1) {
+    jokerActive = false;
+  }
+}
+// ===== JOKER STARTEN =====
+function startJokerAnimation() {
+
+  if (!gameRunning || jokerActive) return;
+
+  jokerActive = true;
+  jokerX = -1;
+  jokerY = Math.floor(Math.random() * arena.length);
+  jokerStartTime = performance.now();
+}
 /* ===== DRAW ===== */
 function clearHighlights(){ highlights.forEach(r=>r.fill(null)); }
 
@@ -4539,6 +4595,20 @@ if (
 
   drawLandingEffects();
   drawKickAnimation();
+
+  if (
+    gameRunning &&
+    !jokerActive &&
+    performance.now() >= jokerNextTime
+  ) {
+    startJokerAnimation();
+
+    jokerNextTime =
+      performance.now() + 15000 +
+      Math.random() * 10000;
+  }
+
+  drawJoker();
  }
 }
 
