@@ -188,6 +188,18 @@ canvas {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* ===== WORD FALL ROUND BUTTON COLORS ===== */
+.controls button:nth-child(n+2) {
+  border-color: var(--round-button-color, #ffffff);
+  color: var(--round-button-color, #ffffff);
+
+  text-shadow: 0 0 5px var(--round-button-color, #ffffff);
+
+  box-shadow:
+    0 0 5px var(--round-button-color, #ffffff),
+    inset 0 0 3px var(--round-button-color, #ffffff);
+}
+
 
 .controls button:active {
   background: black;
@@ -1753,9 +1765,32 @@ function shuffleFrameColors() {
   shuffledFrameColors = [...fakeFrameColors].sort(() => Math.random() - 0.5);
   colorIndex = 0;
 }
+
+
+function updateRoundButtonColor() {
+  const controls = document.querySelector('.controls');
+  if (!controls) return;
+
+  const illusion = getIllusionRound();
+
+  if ([2, 4, 7, 8, 9].includes(illusion)) {
+    controls.style.removeProperty('--round-button-color');
+    return;
+  }
+
+  const hue = Math.floor(Math.random() * 360);
+
+  controls.style.setProperty(
+    '--round-button-color',
+    `hsl(${hue}, 90%, 62%)`
+  );
+}
+
   
 function newTargetWord() {
 
+  updateRoundButtonColor();
+  
   kickSensorUsed = false;
   kickSensorTriggered = false;
   
