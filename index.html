@@ -4138,14 +4138,14 @@ function drawJoker() {
     const p = elapsed / enterDuration;
     const smooth = p * p * (3 - 2 * p);
 
-    x = 13.1 + smooth * 1.5;
+    x = 13.1 + smooth * 2.2;
 
   }
 
   // PHASE 2: Joker bleibt stehen und schaut
   else if (elapsed < enterDuration + lookDuration) {
 
-    x = 11.6;
+    x = 10.9;
 
   }
 
@@ -4161,7 +4161,7 @@ function drawJoker() {
 
     const smooth = p * p * (3 - 2 * p);
 
-    x = 11.6 + smooth * 12.7;
+    x = 10.9 + smooth * 12;
   }
 
   const y = jokerY;
