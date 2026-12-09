@@ -4117,6 +4117,8 @@ let jokerClothSwing = 0;
 let jokerNextTime = performance.now() + 10000;
 // ===== JOKER ZEICHNEN =====
 // ===== WORD FALL JOKER ZEICHNEN =====
+
+// ===== WORD FALL JOKER ZEICHNEN =====
 function drawJoker() {
 
   if (!jokerActive) return;
@@ -4127,77 +4129,84 @@ function drawJoker() {
   const x = jokerX + progress * 13;
   const y = jokerY;
 
-  const swing = Math.sin(elapsed / 90) * 0.08;
-  const clothSwing = Math.sin(elapsed / 65) * 0.12;
+  // Laufanimation
+  const step = Math.sin(elapsed / 90);
+  const bounce = Math.abs(step) * 0.035;
+  const bodyY = y + bounce;
+
+  // Wischbewegung
+  const wipe = Math.sin(elapsed / 65) * 0.18;
 
   ctx.save();
 
   // Narrenkappe
   ctx.fillStyle = '#ff3030';
   ctx.beginPath();
-  ctx.moveTo(x + 0.22, y + 0.19);
-  ctx.lineTo(x + 0.32, y + 0.02);
-  ctx.lineTo(x + 0.48, y + 0.17);
-  ctx.lineTo(x + 0.68, y + 0.02);
-  ctx.lineTo(x + 0.78, y + 0.19);
+  ctx.moveTo(x + 0.22, bodyY + 0.19);
+  ctx.lineTo(x + 0.32, bodyY + 0.02);
+  ctx.lineTo(x + 0.48, bodyY + 0.17);
+  ctx.lineTo(x + 0.68, bodyY + 0.02);
+  ctx.lineTo(x + 0.78, bodyY + 0.19);
   ctx.fill();
 
-  // Goldene Glöckchen
+  // Glöckchen
   ctx.fillStyle = '#ffd700';
   ctx.beginPath();
-  ctx.arc(x + 0.32, y + 0.03, 0.045, 0, Math.PI * 2);
-  ctx.arc(x + 0.68, y + 0.03, 0.045, 0, Math.PI * 2);
+  ctx.arc(x + 0.32, bodyY + 0.03, 0.045, 0, Math.PI * 2);
+  ctx.arc(x + 0.68, bodyY + 0.03, 0.045, 0, Math.PI * 2);
   ctx.fill();
 
   // Kopf
   ctx.fillStyle = '#ffd09b';
   ctx.beginPath();
-  ctx.arc(x + 0.5, y + 0.27, 0.15, 0, Math.PI * 2);
+  ctx.arc(x + 0.5, bodyY + 0.27, 0.15, 0, Math.PI * 2);
   ctx.fill();
 
   // Augen
-  ctx.fillStyle = '#000000';
-  ctx.fillRect(x + 0.45, y + 0.25, 0.025, 0.035);
-  ctx.fillRect(x + 0.54, y + 0.25, 0.025, 0.035);
+  ctx.fillStyle = '#000';
+  ctx.fillRect(x + 0.45, bodyY + 0.25, 0.025, 0.035);
+  ctx.fillRect(x + 0.54, bodyY + 0.25, 0.025, 0.035);
 
   // Körper
   ctx.fillStyle = '#8a35d6';
-  ctx.fillRect(x + 0.37, y + 0.42, 0.26, 0.28);
+  ctx.fillRect(x + 0.37, bodyY + 0.42, 0.26, 0.28);
 
-  // Arme
+  // Linker Arm
   ctx.strokeStyle = '#ffd09b';
   ctx.lineWidth = 0.07;
   ctx.lineCap = 'round';
 
   ctx.beginPath();
-  ctx.moveTo(x + 0.39, y + 0.47);
-  ctx.lineTo(x + 0.22, y + 0.58 + swing);
+  ctx.moveTo(x + 0.39, bodyY + 0.47);
+  ctx.lineTo(x + 0.22, bodyY + 0.58 - wipe * 0.3);
   ctx.stroke();
 
   // Wischarm
   ctx.beginPath();
-  ctx.moveTo(x + 0.61, y + 0.47);
-  ctx.lineTo(x + 0.78, y + 0.55 + clothSwing);
+  ctx.moveTo(x + 0.61, bodyY + 0.47);
+  ctx.lineTo(x + 0.78 + wipe, bodyY + 0.55);
   ctx.stroke();
 
   // Blaues Wischtuch
   ctx.fillStyle = '#00dfff';
-  ctx.fillRect(
-    x + 0.70,
-    y + 0.48 + clothSwing,
-    0.25,
-    0.12
-  );
+  ctx.save();
+  ctx.translate(x + 0.82 + wipe, bodyY + 0.55);
+  ctx.rotate(wipe);
+  ctx.fillRect(-0.12, -0.06, 0.25, 0.12);
+  ctx.restore();
 
-  // Beine
+  // Laufende Beine
   ctx.strokeStyle = '#ffd700';
   ctx.lineWidth = 0.08;
 
   ctx.beginPath();
-  ctx.moveTo(x + 0.43, y + 0.70);
-  ctx.lineTo(x + 0.35, y + 0.88 - swing);
-  ctx.moveTo(x + 0.57, y + 0.70);
-  ctx.lineTo(x + 0.66, y + 0.88 + swing);
+
+  ctx.moveTo(x + 0.43, bodyY + 0.70);
+  ctx.lineTo(x + 0.35 + step * 0.10, y + 0.88);
+
+  ctx.moveTo(x + 0.57, bodyY + 0.70);
+  ctx.lineTo(x + 0.66 - step * 0.10, y + 0.88);
+
   ctx.stroke();
 
   ctx.restore();
@@ -4206,6 +4215,7 @@ function drawJoker() {
     jokerActive = false;
   }
 }
+
 // ===== JOKER STARTEN =====
 function startJokerAnimation() {
 
