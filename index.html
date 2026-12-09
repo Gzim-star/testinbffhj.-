@@ -4116,6 +4116,7 @@ let jokerDuration = 3000;
 let jokerClothSwing = 0;
 let jokerNextTime = performance.now() + 10000;
 // ===== JOKER ZEICHNEN =====
+// ===== WORD FALL JOKER ZEICHNEN =====
 function drawJoker() {
 
   if (!jokerActive) return;
@@ -4126,26 +4127,78 @@ function drawJoker() {
   const x = jokerX + progress * 13;
   const y = jokerY;
 
+  const swing = Math.sin(elapsed / 90) * 0.08;
+  const clothSwing = Math.sin(elapsed / 65) * 0.12;
+
   ctx.save();
 
-  ctx.font = '0.8px monospace';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
+  // Narrenkappe
+  ctx.fillStyle = '#ff3030';
+  ctx.beginPath();
+  ctx.moveTo(x + 0.22, y + 0.19);
+  ctx.lineTo(x + 0.32, y + 0.02);
+  ctx.lineTo(x + 0.48, y + 0.17);
+  ctx.lineTo(x + 0.68, y + 0.02);
+  ctx.lineTo(x + 0.78, y + 0.19);
+  ctx.fill();
+
+  // Goldene Glöckchen
+  ctx.fillStyle = '#ffd700';
+  ctx.beginPath();
+  ctx.arc(x + 0.32, y + 0.03, 0.045, 0, Math.PI * 2);
+  ctx.arc(x + 0.68, y + 0.03, 0.045, 0, Math.PI * 2);
+  ctx.fill();
 
   // Kopf
-  ctx.fillStyle = '#ffd700';
-  ctx.fillText('♟', x + 0.5, y + 0.5);
+  ctx.fillStyle = '#ffd09b';
+  ctx.beginPath();
+  ctx.arc(x + 0.5, y + 0.27, 0.15, 0, Math.PI * 2);
+  ctx.fill();
 
-  // Kleines blaues Wisch-Tuch
-  const swing = Math.sin(progress * Math.PI * 8) * 0.2;
+  // Augen
+  ctx.fillStyle = '#000000';
+  ctx.fillRect(x + 0.45, y + 0.25, 0.025, 0.035);
+  ctx.fillRect(x + 0.54, y + 0.25, 0.025, 0.035);
 
+  // Körper
+  ctx.fillStyle = '#8a35d6';
+  ctx.fillRect(x + 0.37, y + 0.42, 0.26, 0.28);
+
+  // Arme
+  ctx.strokeStyle = '#ffd09b';
+  ctx.lineWidth = 0.07;
+  ctx.lineCap = 'round';
+
+  ctx.beginPath();
+  ctx.moveTo(x + 0.39, y + 0.47);
+  ctx.lineTo(x + 0.22, y + 0.58 + swing);
+  ctx.stroke();
+
+  // Wischarm
+  ctx.beginPath();
+  ctx.moveTo(x + 0.61, y + 0.47);
+  ctx.lineTo(x + 0.78, y + 0.55 + clothSwing);
+  ctx.stroke();
+
+  // Blaues Wischtuch
   ctx.fillStyle = '#00dfff';
   ctx.fillRect(
-    x + 0.55,
-    y + 0.45 + swing,
+    x + 0.70,
+    y + 0.48 + clothSwing,
     0.25,
     0.12
   );
+
+  // Beine
+  ctx.strokeStyle = '#ffd700';
+  ctx.lineWidth = 0.08;
+
+  ctx.beginPath();
+  ctx.moveTo(x + 0.43, y + 0.70);
+  ctx.lineTo(x + 0.35, y + 0.88 - swing);
+  ctx.moveTo(x + 0.57, y + 0.70);
+  ctx.lineTo(x + 0.66, y + 0.88 + swing);
+  ctx.stroke();
 
   ctx.restore();
 
