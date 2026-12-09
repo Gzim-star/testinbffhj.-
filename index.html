@@ -4112,7 +4112,7 @@ let jokerActive = false;
 let jokerX = -1;
 let jokerY = 0;
 let jokerStartTime = 0;
-let jokerDuration = 10 * 10000;
+let jokerDuration = 7000;
 let jokerClothSwing = 0;
 let jokerNextTime = performance.now() + 10000;
 // ===== JOKER ZEICHNEN =====
@@ -4125,7 +4125,7 @@ function drawJoker() {
 
   const elapsed = performance.now() - jokerStartTime;
 
-  const enterDuration = 1300;
+  const enterDuration = 2 * 1000;
   const lookDuration = 1400;
   const walkDuration = jokerDuration - enterDuration - lookDuration;
 
