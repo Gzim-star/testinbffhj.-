@@ -188,12 +188,6 @@ canvas {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* ===== WORD FALL ROUND BUTTON COLORS ===== */
-.controls button:not(#startPauseButton) {
-  color: var(--round-button-color, #ffffff);
-  text-shadow: none;
-}
-
 .controls button:active {
   background: black;
   color: black;
@@ -1760,39 +1754,8 @@ function shuffleFrameColors() {
 }
 
 
-let lastRoundButtonHue = -1;
-
-function updateRoundButtonColor() {
-  const controls = document.querySelector('.controls');
-  if (!controls) return;
-
-  const illusion = getIllusionRound();
-
-  if ([2, 4, 7, 8, 9].includes(illusion)) {
-    controls.style.removeProperty('--round-button-color');
-    return;
-  }
-
-  let hue;
-
-  do {
-    hue = Math.floor(Math.random() * 360);
-  } while (hue === lastRoundButtonHue);
-
-  lastRoundButtonHue = hue;
-
-  controls.style.setProperty(
-    '--round-button-color',
-    `hsl(${hue}, 100%, 65%)`
-  );
-}
-
-
-  
 function newTargetWord() {
 
-  updateRoundButtonColor();
-  
   kickSensorUsed = false;
   kickSensorTriggered = false;
   
@@ -4785,7 +4748,6 @@ kickAnimation.kicker = null;
   colorIndex = 0;
 
   newTargetWord();
-  updateRoundButtonColor();
   generateFakeFrames();
   resetPlayer();
   
