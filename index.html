@@ -4125,7 +4125,7 @@ function drawJoker() {
 
   const elapsed = performance.now() - jokerStartTime;
 
-  const enterDuration = 2000;
+  const enterDuration = 1300;
   const lookDuration = 1400;
   const walkDuration = jokerDuration - enterDuration - lookDuration;
 
@@ -4136,6 +4136,7 @@ function drawJoker() {
   if (elapsed < enterDuration) {
 
     const p = elapsed / enterDuration;
+    walking = true;
     const smooth = p * p * (3 - 2 * p);
 
     x = 13.1 + smooth * 2.2;
