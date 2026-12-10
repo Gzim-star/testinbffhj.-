@@ -4141,7 +4141,7 @@ function drawJoker() {
     const smooth = p * p * (3 - 2 * p);
 
     x = jokerFromLeft
-  ? -1.1 + p * 2.2
+  ? -3.1 + p * 2.2
   : 13.1 - p * 2.2;
 
   }
@@ -4149,7 +4149,7 @@ function drawJoker() {
   // PHASE 2: Joker bleibt stehen und schaut
   else if (elapsed < enterDuration + lookDuration) {
 
-  x = jokerFromLeft ? 1.1 : 10.9;  
+  x = jokerFromLeft ? -0.9 : 10.9;  
 
   }
 
@@ -4191,7 +4191,7 @@ function drawJoker() {
 
   if (jokerFromLeft) {
   ctx.translate(x * 2 + 1, 0);
-  ctx.scale(-1, 1);
+  ctx.scale(-3, 1);
 }
   // Mechanische Beine
   ctx.strokeStyle = '#aab7c4';
