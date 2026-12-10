@@ -4115,6 +4115,7 @@ let jokerStartTime = 0;
 let jokerDuration = 7000;
 let jokerClothSwing = 0;
 let jokerNextTime = performance.now() + 10000;
+let jokerFromLeft = false;
 // ===== JOKER ZEICHNEN =====
 // ===== WORD FALL JOKER ZEICHNEN =====
 
@@ -4139,14 +4140,16 @@ function drawJoker() {
     walking = true;
     const smooth = p * p * (3 - 2 * p);
 
-    x = 13.1 -p * 2.2;
+    x = jokerFromLeft
+  ? -1.1 + p * 2.2
+  : 13.1 - p * 2.2;
 
   }
 
   // PHASE 2: Joker bleibt stehen und schaut
   else if (elapsed < enterDuration + lookDuration) {
 
-    x = 10.9;
+  x = jokerFromLeft ? 1.1 : 10.9;  
 
   }
 
@@ -4162,7 +4165,9 @@ function drawJoker() {
 
     const smooth = p * p * (3 - 2 * p);
 
-    x = 10.9 + smooth * 12;
+    x = jokerFromLeft
+  ? 1.1 - smooth * 12
+  : 10.9 + smooth * 12;
   }
 
   const y = jokerY;
@@ -4275,6 +4280,7 @@ function startJokerAnimation() {
   if (!gameRunning || jokerActive) return;
 
   jokerActive = true;
+  jokerFromLeft = Math.random() < 0.5;
   jokerX = -1;
   jokerY = Math.floor(Math.random() * arena.length);
   jokerStartTime = performance.now();
