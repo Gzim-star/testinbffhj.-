@@ -4668,7 +4668,6 @@ const jokerElapsed = performance.now() - jokerStartTime;
 const jokerVisibleLetter =
   jokerActive &&
   jokerElapsed >= 1300 &&
-  jokerElapsed < 2700 &&
   jokerOpticalOriginal === player.letter
     ? jokerOpticalFake
     : player.letter;
