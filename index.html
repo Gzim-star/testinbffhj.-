@@ -4636,7 +4636,13 @@ if (player.color) {
 } else {
   ctx.fillStyle = COLORS[(player.pos.x + player.pos.y) % COLORS.length];
 }
-  
+ // 🤖 JOKER – OPTISCHE TÄUSCHUNG
+const jokerVisibleLetter =
+  jokerActive && /^[A-Z]$/.test(player.letter)
+    ? 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.replace(
+        player.letter, ''
+      )[Math.floor(Math.random() * 25)]
+    : player.letter; 
 // ===== M/W SALTO =====
 
  // ===== M/W SALTO WÄHREND DES FALLENS =====
@@ -4658,7 +4664,7 @@ if (!kickAnimation.active && mwSaltoActive) {
 
   ctx.scale(1, flipY);
 
-  ctx.fillText(player.letter, 0, 0);
+  ctx.fillText(jokerVisibleLetter, 0, 0); 
 
   ctx.restore();
 
@@ -4705,14 +4711,14 @@ if (
 
   ctx.translate(x + 0.5, y + 0.5);
   ctx.scale(scaleX, 1);
-  ctx.fillText(player.letter, 0, 0);
+  ctx.fillText(jokerVisibleLetter, 0, 0);
 
   ctx.restore();
 
 } else {
 
   ctx.fillText(
-    player.letter,
+    jokerVisibleLetter,
     player.pos.x + 0.5,
     player.pos.y + 0.5
   );
