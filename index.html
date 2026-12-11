@@ -3703,7 +3703,7 @@ function startFallingLettersPreview() {
         x: x,
         y: -Math.random()*rows, // Start oberhalb
         letter: String.fromCharCode(65 + Math.floor(Math.random()*26)),
-        color: 'white',
+        color: color: ['#ff0000', '#ff7f00', '#ffff00', '#00ff00', '#0080ff', '#8b00ff'][Math.floor(Math.random()*6)],,
         speed: 0.05 + Math.random()*0.15,
         scale: 1 + Math.random()*0.5
       });
