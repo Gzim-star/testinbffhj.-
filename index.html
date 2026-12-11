@@ -4641,7 +4641,12 @@ if (player.color) {
 }
  // 🤖 JOKER – OPTISCHE TÄUSCHUNG
 // 🤖 JOKER – FESTE OPTISCHE TÄUSCHUNG
-if (jokerActive && /^[A-Z]$/.test(player.letter)) {
+if (
+  jokerActive &&
+  performance.now() - jokerStartTime >= 1300 &&
+  performance.now() - jokerStartTime < 2700 &&
+  /^[A-Z]$/.test(player.letter)
+) {
 
   if (jokerOpticalOriginal !== player.letter) {
     jokerOpticalOriginal = player.letter;
@@ -4658,8 +4663,12 @@ if (jokerActive && /^[A-Z]$/.test(player.letter)) {
   jokerOpticalFake = null;
 }
 
+const jokerElapsed = performance.now() - jokerStartTime;
+
 const jokerVisibleLetter =
   jokerActive &&
+  jokerElapsed >= 1300 &&
+  jokerElapsed < 2700 &&
   jokerOpticalOriginal === player.letter
     ? jokerOpticalFake
     : player.letter;
