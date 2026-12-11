@@ -4116,18 +4116,7 @@ let jokerDuration = 7000;
 let jokerClothSwing = 0;
 let jokerNextTime = performance.now() + 10000;
 let jokerFromLeft = false;
-let jokerColor = '#20d9e8';
-let jokerEyeColor = '#20f5ff';
 
-const jokerColorPalette = [
-  { main: '#20d9e8', eye: '#20f5ff' }, // Türkis
-  { main: '#287bff', eye: '#65b5ff' }, // Blau
-  { main: '#a855f7', eye: '#d8a5ff' }, // Violett
-  { main: '#ff4081', eye: '#ff91b5' }, // Pink
-  { main: '#ff9800', eye: '#ffd180' }, // Orange
-  { main: '#35c759', eye: '#8affaa' }, // Grün
-  { main: '#ffd700', eye: '#fff1a0' }  // Gold
-];
 // ===== JOKER ZEICHNEN =====
 // ===== WORD FALL JOKER ZEICHNEN =====
 
@@ -4218,7 +4207,7 @@ if (jokerFromLeft) {
   ctx.stroke();
 
   // Kleine leuchtende Schuhe
-  ctx.fillStyle = jokerColor;
+  ctx.fillStyle = '#20d9e8';
   ctx.fillRect(x + 0.27 + step * 0.12, y + 0.86, 0.18, 0.07);
   ctx.fillRect(x + 0.59 - step * 0.12, y + 0.86, 0.18, 0.07);
 
@@ -4227,7 +4216,7 @@ if (jokerFromLeft) {
   ctx.fillRect(x + 0.32, y + 0.43 + bounce, 0.36, 0.30);
 
   // Türkise Brustplatte
-  ctx.fillStyle = jokerColor;
+  ctx.fillStyle = '#20d9e8';
   ctx.fillRect(x + 0.40, y + 0.50 + bounce, 0.20, 0.13);
 
   // W-Symbol
@@ -4253,12 +4242,12 @@ if (jokerFromLeft) {
   ctx.fillRect(x + 0.32, y + 0.10 + bounce, 0.36, 0.32);
 
   // Kopfrahmen
-  ctx.strokeStyle = jokerColor;
+  ctx.strokeStyle = '#20d9e8';
   ctx.lineWidth = 0.025;
   ctx.strokeRect(x + 0.32, y + 0.10 + bounce, 0.36, 0.32);
 
   // Leuchtende Augen
-  ctx.fillStyle = jokerEyeColor;
+  ctx.fillStyle = '#20f5ff';
   ctx.fillRect(x + 0.39 + look, y + 0.22 + bounce, 0.055, 0.045);
   ctx.fillRect(x + 0.55 + look, y + 0.22 + bounce, 0.055, 0.045);
 
@@ -4267,14 +4256,14 @@ if (jokerFromLeft) {
   ctx.fillRect(x + 0.44, y + 0.33 + bounce, 0.12, 0.018);
 
   // Kleine Antenne
-  ctx.strokeStyle = jokerColor;
+  ctx.strokeStyle = '#20d9e8';
   ctx.lineWidth = 0.025;
   ctx.beginPath();
   ctx.moveTo(x + 0.50, y + 0.10 + bounce);
   ctx.lineTo(x + 0.50, y + 0.035 + bounce);
   ctx.stroke();
 
-  ctx.fillStyle = jokerColor;
+  ctx.fillStyle = '#20d9e8';
   ctx.beginPath();
   ctx.arc(x + 0.50, y + 0.025 + bounce, 0.035, 0, Math.PI * 2);
   ctx.fill();
@@ -4296,14 +4285,6 @@ function startJokerAnimation() {
   if (!gameRunning || jokerActive) return;
 
   jokerActive = true;
-  
-  const selectedColor =
-  jokerColorPalette[
-    Math.floor(Math.random() * jokerColorPalette.length)
-  ];
-
-  jokerColor = selectedColor.main;
-  jokerEyeColor = selectedColor.eye;
   jokerFromLeft = Math.random() < 0.5;
   jokerX = -1;
   jokerY = Math.floor(Math.random() * arena.length);
