@@ -4021,12 +4021,46 @@ let signatureOffset = 0;
           letter.targetY,
           letter.y + letter.speed * delta
         );
+
+        if (letter.y >= letter.targetY) {
+          letter.landTime = timestamp;
+        }
       }
 
       letter.element.style.top = letter.y + 'px';
       letter.element.style.opacity = '1';
 
-      if (letter.y < letter.targetY) allLanded = false;
+      if (letter.landTime === undefined) {
+        allLanded = false;
+      } else {
+        const bounceTime = (timestamp - letter.landTime) / 1000;
+
+        let scaleX = 1;
+        let scaleY = 1;
+
+        if (bounceTime < 0.10) {
+          const p = bounceTime / 0.10;
+          scaleX = 1 + 0.22 * p;
+          scaleY = 1 - 0.28 * p;
+        } else if (bounceTime < 0.22) {
+          const p = (bounceTime - 0.10) / 0.12;
+          scaleX = 1.22 - 0.30 * p;
+          scaleY = 0.72 + 0.40 * p;
+        } else if (bounceTime < 0.42) {
+          const p = (bounceTime - 0.22) / 0.20;
+          scaleX = 0.92 + 0.08 * p;
+          scaleY = 1.12 - 0.12 * p;
+        } else {
+          scaleX = 1;
+          scaleY = 1;
+        }
+
+        letter.element.style.transformOrigin = 'center bottom';
+        letter.element.style.transform =
+          `scale(${scaleX}, ${scaleY})`;
+
+        if (bounceTime < 0.42) allLanded = false;
+      }
     });
 
     if (!allLanded) {
