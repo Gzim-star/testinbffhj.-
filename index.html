@@ -3623,8 +3623,6 @@ function resetPlayer(){
   mwSaltoSwapped = false;
   
   player.letter = randomLetter();
-  jokerOpticalOriginal = null;
-  jokerOpticalFake = null;
   player.color = null;
   player.frameFloor = null;
 
@@ -4118,8 +4116,6 @@ let jokerDuration = 7000;
 let jokerClothSwing = 0;
 let jokerNextTime = performance.now() + 10000;
 let jokerFromLeft = false;
-let jokerOpticalOriginal = null;
-let jokerOpticalFake = null;
 // ===== JOKER ZEICHNEN =====
 // ===== WORD FALL JOKER ZEICHNEN =====
 
@@ -4639,37 +4635,7 @@ if (player.color) {
 } else {
   ctx.fillStyle = COLORS[(player.pos.x + player.pos.y) % COLORS.length];
 }
- // 🤖 JOKER – OPTISCHE TÄUSCHUNG
-// 🤖 JOKER – FESTE OPTISCHE TÄUSCHUNG
-if (
-  jokerActive &&
-  performance.now() - jokerStartTime >= 1300 &&
-  /^[A-Z]$/.test(player.letter)
-) {
-
-  if (jokerOpticalOriginal !== player.letter) {
-    jokerOpticalOriginal = player.letter;
-
-    const alternatives =
-      'ABCDEFGHIJKLMNOPQRSTUVWXYZ'.replace(player.letter, '');
-
-    jokerOpticalFake =
-      alternatives[Math.floor(Math.random() * alternatives.length)];
-  }
-
-} else {
-  jokerOpticalOriginal = null;
-  jokerOpticalFake = null;
-}
-
-const jokerElapsed = performance.now() - jokerStartTime;
-
-const jokerVisibleLetter =
-  jokerActive &&
-  jokerElapsed >= 1300 &&
-  jokerOpticalOriginal === player.letter
-    ? jokerOpticalFake
-    : player.letter;
+  
 // ===== M/W SALTO =====
 
  // ===== M/W SALTO WÄHREND DES FALLENS =====
@@ -4691,7 +4657,7 @@ if (!kickAnimation.active && mwSaltoActive) {
 
   ctx.scale(1, flipY);
 
-  ctx.fillText(jokerVisibleLetter, 0, 0); 
+  ctx.fillText(player.letter, 0, 0);
 
   ctx.restore();
 
@@ -4738,14 +4704,14 @@ if (
 
   ctx.translate(x + 0.5, y + 0.5);
   ctx.scale(scaleX, 1);
-  ctx.fillText(jokerVisibleLetter, 0, 0);
+  ctx.fillText(player.letter, 0, 0);
 
   ctx.restore();
 
 } else {
 
   ctx.fillText(
-    jokerVisibleLetter,
+    player.letter,
     player.pos.x + 0.5,
     player.pos.y + 0.5
   );
