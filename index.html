@@ -5262,7 +5262,11 @@ function jokerSendMessage() {
   
 </script>
 <div id="jokerChat">
-  <button id="jokerChatClose" onclick="document.getElementById('jokerChat').style.display='none'">×</button>
+ <button id="jokerChatClose" onclick="
+document.getElementById('jokerChat').style.display='none';
+document.getElementById('jokerChatMessages').innerHTML='<p>Hallo! Was kann ich dir helfen?</p>';
+document.getElementById('jokerChatInput').value='';
+">×</button> 
 
   <p><strong>jR.</strong></p>
 
