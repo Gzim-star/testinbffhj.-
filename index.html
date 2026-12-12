@@ -4873,9 +4873,7 @@ canvas.addEventListener('pointerdown', function(e) {
   }
 });
 
-document.getElementById('jokerChatClose').addEventListener('click', function() {
-  document.getElementById('jokerChat').style.display = 'none';
-});
+
 /* ===== BUTTONS ====
 /* ===== BUTTONS ===== */
 
@@ -5229,7 +5227,7 @@ requestAnimationFrame(fitWordFallLandscape);
 
 </script>
 <div id="jokerChat">
-  <button id="jokerChatClose">×</button>
+  <button id="jokerChatClose" onclick="document.getElementById('jokerChat').style.display='none'">×</button>
   <p><strong>jR.</strong></p>
   <p>Hallo! Was kann ich dir helfen?</p>
 </div>
