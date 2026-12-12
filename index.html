@@ -5225,11 +5225,58 @@ window.addEventListener('orientationchange', () => {
 
 requestAnimationFrame(fitWordFallLandscape);
 
+
+function jokerSendMessage() {
+  const input = document.getElementById('jokerChatInput');
+  const messages = document.getElementById('jokerChatMessages');
+
+  const question = input.value.trim().toLowerCase();
+  if (!question) return;
+
+  const playerMessage = document.createElement('p');
+  playerMessage.textContent = 'Du: ' + input.value.trim();
+  messages.appendChild(playerMessage);
+
+  let answer;
+
+  const helpWords = [
+    'hilfe', 'tipp', 'hinweis', 'lösen',
+    'loesen', 'illusion', 'rahmen', 'buchstaben',
+    'word fall', 'spiel'
+  ];
+
+  if (helpWords.some(word => question.includes(word))) {
+    answer = 'Ich helfe dir! Schau genau hin. Nicht alles ist so, wie es aussieht. 😉';
+  } else {
+    answer = 'Dafür bin ich nicht gebaut.';
+  }
+
+  const reply = document.createElement('p');
+  reply.textContent = 'jR.: ' + answer;
+  messages.appendChild(reply);
+
+  input.value = '';
+  messages.scrollTop = messages.scrollHeight;
+}
+
+  
 </script>
 <div id="jokerChat">
   <button id="jokerChatClose" onclick="document.getElementById('jokerChat').style.display='none'">×</button>
+
   <p><strong>jR.</strong></p>
-  <p>Hallo! Was kann ich dir helfen?</p>
+
+  <div id="jokerChatMessages">
+    <p>Hallo! Was kann ich dir helfen?</p>
+  </div>
+
+  <input
+    id="jokerChatInput"
+    type="text"
+    placeholder="Schreib jR. eine Nachricht..."
+  >
+
+  <button onclick="jokerSendMessage()">Senden</button>
 </div>
 </body>
 </html>
