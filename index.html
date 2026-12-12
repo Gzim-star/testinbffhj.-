@@ -5234,21 +5234,22 @@ function jokerSendMessage() {
   if (!question) return;
 
   const playerMessage = document.createElement('p');
-  playerMessage.textContent = 'Du: ' + input.value.trim();
+  playerMessage.textContent = 'You: ' + input.value.trim();
   messages.appendChild(playerMessage);
 
   let answer;
 
-  const helpWords = [
-    'hilfe', 'tipp', 'hinweis', 'lösen',
-    'loesen', 'illusion', 'rahmen', 'buchstaben',
-    'word fall', 'spiel'
-  ];
+const helpWords = [
+  'help', 'tip', 'hint', 'solve',
+  'solution', 'illusion', 'frame',
+  'letter', 'letters', 'word fall',
+  'game', 'how do i', 'how can i'
+];
 
   if (helpWords.some(word => question.includes(word))) {
-    answer = 'Ich helfe dir! Schau genau hin. Nicht alles ist so, wie es aussieht. 😉';
+    answer = "I'm here to help! Look closely. Things aren't always what they seem. 😉";
   } else {
-    answer = 'Dafür bin ich nicht gebaut.';
+    answer = "I'm not built for that.";
   }
 
   const reply = document.createElement('p');
@@ -5264,23 +5265,23 @@ function jokerSendMessage() {
 <div id="jokerChat">
  <button id="jokerChatClose" onclick="
 document.getElementById('jokerChat').style.display='none';
-document.getElementById('jokerChatMessages').innerHTML='<p>Hallo! Was kann ich dir helfen?</p>';
+document.getElementById('jokerChatMessages').innerHTML='<p>'<p>Hello! How can I help you?</p>'</p>';
 document.getElementById('jokerChatInput').value='';
 ">×</button> 
 
   <p><strong>jR.</strong></p>
 
   <div id="jokerChatMessages">
-    <p>Hallo! Was kann ich dir helfen?</p>
+    <p>'<p>Hello! How can I help you?</p>'</p>
   </div>
 
   <input
     id="jokerChatInput"
     type="text"
-    placeholder="Schreib jR. eine Nachricht..."
+    placeholder="Message jR..."
   >
 
-  <button onclick="jokerSendMessage()">Senden</button>
+  <button onclick="jokerSendMessage()">Send</button>
 </div>
 </body>
 </html>
