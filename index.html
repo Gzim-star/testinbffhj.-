@@ -416,6 +416,10 @@ body.game-paused::after {
   border: 2px solid #55eaff;
   border-radius: 16px;
   color: white;
+  height: 420px;
+  max-height: calc(100dvh - 40px);
+  box-sizing: border-box;
+  overflow: hidden;
   font-family: Arial, sans-serif;
   box-shadow: 0 0 18px #55eaff55;
 }
@@ -443,6 +447,9 @@ body.game-paused::after {
 
 #jokerChatMessages {
   color: #55eaff;
+  max-height: 250px;
+  overflow-y: auto;
+  overflow-x: hidden;
 }
 
 #jokerChatMessages p {
