@@ -5135,34 +5135,99 @@ update();
 
 /* ===== WORDFALL – AUTOMATISCHE LANDSCAPE-SKALIERUNG ===== */
 
+
+/* ===== WORDFALL – UNIVERSALE GESAMTSKALIERUNG ===== */
+
 function fitWordFallLandscape() {
 
   const game = document.querySelector('.game');
   if (!game) return;
 
-  if (window.innerWidth <= window.innerHeight) {
-    game.style.removeProperty('--game-scale');
-    document.body.style.removeProperty('--wordfall-scale');
+  const viewport = window.visualViewport;
+
+  const screenWidth = viewport
+    ? viewport.width
+    : window.innerWidth;
+
+  const screenHeight = viewport
+    ? viewport.height
+    : window.innerHeight;
+
+  const availableWidth = screenWidth - 20;
+  const availableHeight = screenHeight - 20;
+
+  // ===== QUERFORMAT =====
+  if (screenWidth > screenHeight) {
+
+    game.style.removeProperty('transform');
+    game.style.removeProperty('transform-origin');
+
+    const gameWidth = game.offsetWidth;
+    const gameHeight = game.offsetHeight;
+
+    if (!gameWidth || !gameHeight) return;
+
+    const scale = Math.min(
+      availableWidth / gameWidth,
+      availableHeight / gameHeight,
+      1
+    );
+
+    game.style.setProperty('--game-scale', scale);
+    document.body.style.setProperty('--wordfall-scale', scale);
+
     return;
   }
 
-  const availableWidth = window.innerWidth - 20;
-  const availableHeight = window.innerHeight - 20;
+  // ===== HOCHFORMAT =====
 
-  const gameWidth = game.offsetWidth;
-  const gameHeight = game.offsetHeight;
+  // Vorherige Skalierung für eine unverfälschte Messung entfernen
+  game.style.removeProperty('transform');
+  game.style.removeProperty('transform-origin');
 
-  if (!gameWidth || !gameHeight) return;
+  const children = Array.from(game.children);
+
+  let left = Infinity;
+  let top = Infinity;
+  let right = -Infinity;
+  let bottom = -Infinity;
+
+  children.forEach(element => {
+
+    const rect = element.getBoundingClientRect();
+
+    if (!rect.width || !rect.height) return;
+
+    left = Math.min(left, rect.left);
+    top = Math.min(top, rect.top);
+    right = Math.max(right, rect.right);
+    bottom = Math.max(bottom, rect.bottom);
+
+  });
+
+  const contentWidth = right - left;
+  const contentHeight = bottom - top;
+
+  if (
+    !Number.isFinite(contentWidth) ||
+    !Number.isFinite(contentHeight) ||
+    contentWidth <= 0 ||
+    contentHeight <= 0
+  ) return;
 
   const scale = Math.min(
-    availableWidth / gameWidth,
-    availableHeight / gameHeight,
+    availableWidth / contentWidth,
+    availableHeight / contentHeight,
     1
   );
+
+  game.style.transformOrigin = 'center center';
+  game.style.transform = `scale(${scale})`;
 
   game.style.setProperty('--game-scale', scale);
   document.body.style.setProperty('--wordfall-scale', scale);
 }
+
 
 window.addEventListener('resize', fitWordFallLandscape);
 
