@@ -5275,7 +5275,7 @@ function jokerSendMessage() {
   if (!question) return;
 
   const playerMessage = document.createElement('p');
-  playerMessage.textContent = 'You: ' + input.value.trim();
+  playerMessage.textContent = '' + input.value.trim();
   messages.appendChild(playerMessage);
 
   let answer;
@@ -5294,7 +5294,7 @@ const helpWords = [
   }
 
   const reply = document.createElement('p');
-  reply.textContent = 'jR.: ' + answer;
+  reply.textContent = '•' + answer;
   messages.appendChild(reply);
 
   input.value = '';
@@ -5322,11 +5322,11 @@ function jokerCloseChat() {
   <input
     id="jokerChatInput"
     type="text"
-    placeholder="Message jR..."
+    placeholder=""
     onclick="event.stopPropagation()"
   >
 
-  <button onclick="event.stopPropagation(); jokerSendMessage()">Send</button>
+  <button onclick="event.stopPropagation(); jokerSendMessage()"></button>
 
 </div>
 </body>
