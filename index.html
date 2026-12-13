@@ -5149,19 +5149,22 @@ function fitWordFallLandscape() {
   const screenWidth = viewport ? viewport.width : window.innerWidth;
   const screenHeight = viewport ? viewport.height : window.innerHeight;
 
-  // Einheitliche Originalgröße des Spielfeldes
+  const offsetLeft = viewport ? viewport.offsetLeft : 0;
+  const offsetTop = viewport ? viewport.offsetTop : 0;
+
+  // Originalgröße des gesamten Spielfeldes
   canvas.style.width = '360px';
   canvas.style.height = '600px';
 
-  // Gesamtes Spiel als natürliche Einheit aufbauen
+  // Gesamte Spielgruppe auf natürliche Größe setzen
   game.style.position = 'fixed';
   game.style.inset = 'auto';
-  game.style.left = '50%';
-  game.style.top = '50%';
+  game.style.left = (offsetLeft + screenWidth / 2) + 'px';
+  game.style.top = (offsetTop + screenHeight / 2) + 'px';
   game.style.width = 'max-content';
   game.style.height = 'max-content';
 
-  // Vor der Messung keine Skalierung anwenden
+  // Alte Skalierung vor der Messung entfernen
   game.style.transform = 'none';
 
   const gameWidth = game.offsetWidth;
@@ -5169,16 +5172,18 @@ function fitWordFallLandscape() {
 
   if (!gameWidth || !gameHeight) return;
 
+  // Verfügbaren Bildschirmbereich berechnen
   const availableWidth = screenWidth - 20;
   const availableHeight = screenHeight - 20;
 
-  // Ein gemeinsamer Faktor für alle Spielelemente
+  // Ein Faktor für ALLE Spielelemente
   const scale = Math.min(
     availableWidth / gameWidth,
     availableHeight / gameHeight,
     1
   );
 
+  // Gesamtes Spiel gemeinsam skalieren und zentrieren
   game.style.transformOrigin = 'center center';
   game.style.transform =
     `translate(-50%, -50%) scale(${scale})`;
@@ -5186,6 +5191,8 @@ function fitWordFallLandscape() {
   game.style.setProperty('--game-scale', scale);
   document.body.style.setProperty('--wordfall-scale', scale);
 }
+
+
 
 window.addEventListener('resize', fitWordFallLandscape);
 
