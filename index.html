@@ -465,7 +465,14 @@ body.game-paused::after {
   font-size: 15px;
   cursor: pointer;
 }
-
+@media screen and (orientation: landscape) {
+  #jokerChat {
+    width: min(70vw, 380px);
+    max-width: 70vw;
+    max-height: 85vh;
+    padding: 12px;
+  }
+}
 </style>
 </head>
 
