@@ -401,71 +401,6 @@ body.game-paused::after {
   }
 
 }
-/* ===== JOKER CHAT ===== */
-#jokerChat {
-  display: none;
-  position: fixed;
-  z-index: 9999;
-  left: 50%;
-  top: 50%;
-  transform: translate(-50%, -50%) scale(var(--wordfall-scale, 1));
-  width: 320px;
-  max-width: 85vw;
-  padding: 18px;
-  background: rgba(0, 0, 0, 0.65);
-  border: 2px solid #55eaff;
-  border-radius: 16px;
-  color: white;
-  font-family: Arial, sans-serif;
-  box-shadow: 0 0 18px #55eaff55;
-}
-
-#jokerChatClose {
-  float: right;
-  background: none;
-  border: none;
-  color: #55eaff;
-  font-size: 22px;
-}
-
-#jokerChatInput {
-  width: 100%;
-  box-sizing: border-box;
-  padding: 11px;
-  margin-top: 10px;
-  background: rgba(0, 0, 0, 0.65);
-  border: 1px solid #55eaff;
-  border-radius: 10px;
-  color: #55eaff;
-  font-size: 15px;
-  outline: none;
-}
-
-#jokerChatMessages {
-  color: #55eaff;
-  max-height: 330px;
-  overflow-y: auto;
-  overflow-x: hidden;
-}
-
-#jokerChatMessages p {
-  color: #55eaff;
-}  
-
-#jokerChatInput::placeholder {
-  color: #aabac0;
-}
-
-#jokerChat button:not(#jokerChatClose) {
-  margin-top: 10px;
-  padding: 10px 30px;
-  background: rgba(0, 0, 0, 0.65);
-  border: 1px solid #55eaff;
-  border-radius: 10px;
-  color: #55eaff;
-  font-size: 15px;
-  cursor: pointer;
-}
 
 </style>
 </head>
@@ -1821,8 +1756,6 @@ function shuffleFrameColors() {
 
 function newTargetWord() {
 
-  jokerCloseChat();
-  
   kickSensorUsed = false;
   kickSensorTriggered = false;
   
@@ -4226,7 +4159,6 @@ let jokerDuration = 7000;
 let jokerClothSwing = 0;
 let jokerNextTime = performance.now() + 10000;
 let jokerFromLeft = false;
-let jokerHitBox = null;
 // ===== JOKER ZEICHNEN =====
 // ===== WORD FALL JOKER ZEICHNEN =====
 
@@ -4282,12 +4214,7 @@ function drawJoker() {
   }
 
   const y = jokerY;
-jokerHitBox = {
-  x: x,
-  y: y,
-  width: 1,
-  height: 1
-};
+
   const step = walking
     ? Math.sin(elapsed / 90)
     : 0;
@@ -4751,7 +4678,7 @@ if (player.color) {
 } else {
   ctx.fillStyle = COLORS[(player.pos.x + player.pos.y) % COLORS.length];
 }
- 
+  
 // ===== M/W SALTO =====
 
  // ===== M/W SALTO WÄHREND DES FALLENS =====
@@ -4894,25 +4821,6 @@ document.addEventListener('keydown',e=>{
   if(e.key==='ArrowDown') drop();
 });
 
-canvas.addEventListener('pointerdown', function(e) {
-  if (!jokerActive || !jokerHitBox) return;
-
-  const rect = canvas.getBoundingClientRect();
-
-  const x = (e.clientX - rect.left) * canvas.width / rect.width / 30;
-  const y = (e.clientY - rect.top) * canvas.height / rect.height / 30;
-
-  if (
-    x >= jokerHitBox.x &&
-    x <= jokerHitBox.x + jokerHitBox.width &&
-    y >= jokerHitBox.y &&
-    y <= jokerHitBox.y + jokerHitBox.height
-  ) {
-    document.getElementById('jokerChat').style.display = 'block';
-  }
-});
-
-
 /* ===== BUTTONS ====
 /* ===== BUTTONS ===== */
 
@@ -5022,8 +4930,6 @@ function startGame() {
 
 function restartGame() {
 
-jokerCloseChat();
-  
 kickSensorUsed = false;
 kickSensorTriggered = false;
 
@@ -5266,69 +5172,7 @@ window.addEventListener('orientationchange', () => {
 
 requestAnimationFrame(fitWordFallLandscape);
 
-
-function jokerSendMessage() {
-  const input = document.getElementById('jokerChatInput');
-  const messages = document.getElementById('jokerChatMessages');
-
-  const question = input.value.trim().toLowerCase();
-  if (!question) return;
-
-  const playerMessage = document.createElement('p');
-  playerMessage.textContent = '' + input.value.trim();
-  messages.appendChild(playerMessage);
-
-  let answer;
-
-const helpWords = [
-  'help', 'tip', 'hint', 'solve',
-  'solution', 'illusion', 'frame',
-  'letter', 'letters', 'word fall',
-  'game', 'how do i', 'how can i'
-];
-
-  if (helpWords.some(word => question.includes(word))) {
-    answer = "Look closely. Things aren't always what they seem. 😉";
-  } else {
-    answer = "I'm not built for that.";
-  }
-
-  const reply = document.createElement('p');
-  reply.textContent = '•' + answer;
-  messages.appendChild(reply);
-
-  input.value = '';
-  messages.scrollTop = messages.scrollHeight;
-}
-
-function jokerCloseChat() {
-  document.getElementById('jokerChat').style.display = 'none';
-  document.getElementById('jokerChatMessages').innerHTML =
-    '<p>Hello<br>How can I help you?</p>';
-  document.getElementById('jokerChatInput').value = '';
-}  
-
 </script>
-
-<div id="jokerChat" onclick="jokerCloseChat()">
- 
-
-  <p><strong>jR.</strong></p>
-
-  <div id="jokerChatMessages">
-    <p>Hello<br>How can I help you?</p>
-  </div>
-
-  <input
-    id="jokerChatInput"
-    type="text"
-    placeholder=""
-    onclick="event.stopPropagation()"
-  >
-
-  <button onclick="event.stopPropagation(); jokerSendMessage()"></button>
-
-</div>
 </body>
 </html>
 
