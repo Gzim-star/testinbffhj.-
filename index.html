@@ -5135,81 +5135,56 @@ update();
 
 /* ===== WORDFALL – AUTOMATISCHE LANDSCAPE-SKALIERUNG ===== */
 
-/* ===== WORDFALL – UNIVERSALE GESAMTSKALIERUNG ===== */
+/* ===== WORDFALL – EINHEITLICHE GESAMTSKALIERUNG ===== */
 
 function fitWordFallLandscape() {
 
   const game = document.querySelector('.game');
-  if (!game) return;
+  const canvas = document.getElementById('wordFallCanvas');
+
+  if (!game || !canvas) return;
 
   const viewport = window.visualViewport;
 
-  const screenWidth = viewport
-    ? viewport.width
-    : window.innerWidth;
+  const screenWidth = viewport ? viewport.width : window.innerWidth;
+  const screenHeight = viewport ? viewport.height : window.innerHeight;
 
-  const screenHeight = viewport
-    ? viewport.height
-    : window.innerHeight;
+  // Einheitliche Originalgröße des Spielfeldes
+  canvas.style.width = '360px';
+  canvas.style.height = '600px';
 
-  const offsetLeft = viewport ? viewport.offsetLeft : 0;
-  const offsetTop = viewport ? viewport.offsetTop : 0;
+  // Gesamtes Spiel als natürliche Einheit aufbauen
+  game.style.position = 'fixed';
+  game.style.inset = 'auto';
+  game.style.left = '50%';
+  game.style.top = '50%';
+  game.style.width = 'max-content';
+  game.style.height = 'max-content';
+
+  // Vor der Messung keine Skalierung anwenden
+  game.style.transform = 'none';
+
+  const gameWidth = game.offsetWidth;
+  const gameHeight = game.offsetHeight;
+
+  if (!gameWidth || !gameHeight) return;
 
   const availableWidth = screenWidth - 20;
   const availableHeight = screenHeight - 20;
 
-  const landscape = screenWidth > screenHeight;
-
-  // ===== HOCHFORMAT =====
-  if (!landscape) {
-
-    game.style.position = 'fixed';
-    game.style.inset = 'auto';
-    game.style.left = (offsetLeft + screenWidth / 2) + 'px';
-    game.style.top = (offsetTop + screenHeight / 2) + 'px';
-    game.style.width = 'max-content';
-    game.style.height = 'max-content';
-
-  } else {
-
-    // Vorhandenes Landscape-CSS wieder übernehmen
-    game.style.removeProperty('position');
-    game.style.removeProperty('inset');
-    game.style.removeProperty('left');
-    game.style.removeProperty('top');
-    game.style.removeProperty('width');
-    game.style.removeProperty('height');
-
-  }
-
-  game.style.transform = 'none';
-
-  const gameWidth = game.scrollWidth;
-  const gameHeight = game.scrollHeight;
-
-  if (!gameWidth || !gameHeight) return;
-
+  // Ein gemeinsamer Faktor für alle Spielelemente
   const scale = Math.min(
     availableWidth / gameWidth,
     availableHeight / gameHeight,
     1
   );
 
+  game.style.transformOrigin = 'center center';
+  game.style.transform =
+    `translate(-50%, -50%) scale(${scale})`;
+
   game.style.setProperty('--game-scale', scale);
   document.body.style.setProperty('--wordfall-scale', scale);
-
-  if (!landscape) {
-
-    game.style.transformOrigin = 'center center';
-    game.style.transform =
-      `translate(-50%, -50%) scale(${scale})`;
-
-  } else {
-
-    game.style.removeProperty('transform');
-    game.style.removeProperty('transform-origin');
-
-  }
 }
 
 window.addEventListener('resize', fitWordFallLandscape);
@@ -5219,6 +5194,7 @@ window.addEventListener('orientationchange', () => {
 });
 
 requestAnimationFrame(fitWordFallLandscape);
+
 
 </script>
 </body>
