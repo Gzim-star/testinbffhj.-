@@ -5135,25 +5135,22 @@ update();
 
 /* ===== WORDFALL – AUTOMATISCHE LANDSCAPE-SKALIERUNG ===== */
 
-/* ===== WORDFALL – UNIVERSALE BILDSCHIRMANPASSUNG ===== */
-
 function fitWordFallLandscape() {
 
   const game = document.querySelector('.game');
   if (!game) return;
 
-  const viewport = window.visualViewport;
+  if (window.innerWidth <= window.innerHeight) {
+    game.style.removeProperty('--game-scale');
+    document.body.style.removeProperty('--wordfall-scale');
+    return;
+  }
 
-  const availableWidth = (
-    viewport ? viewport.width : window.innerWidth
-  ) - 20;
+  const availableWidth = window.innerWidth - 20;
+  const availableHeight = window.innerHeight - 20;
 
-  const availableHeight = (
-    viewport ? viewport.height : window.innerHeight
-  ) - 20;
-
-  const gameWidth = game.scrollWidth;
-  const gameHeight = game.scrollHeight;
+  const gameWidth = game.offsetWidth;
+  const gameHeight = game.offsetHeight;
 
   if (!gameWidth || !gameHeight) return;
 
@@ -5165,20 +5162,6 @@ function fitWordFallLandscape() {
 
   game.style.setProperty('--game-scale', scale);
   document.body.style.setProperty('--wordfall-scale', scale);
-
-  if (window.innerWidth > window.innerHeight) {
-
-    // Querformat: vorhandene CSS-Positionierung weiterverwenden
-    game.style.removeProperty('transform');
-    game.style.removeProperty('transform-origin');
-
-  } else {
-
-    // Hochformat: gesamtes Spiel proportional anpassen
-    game.style.transformOrigin = 'center center';
-    game.style.transform = `scale(${scale})`;
-
-  }
 }
 
 window.addEventListener('resize', fitWordFallLandscape);
@@ -5189,11 +5172,10 @@ window.addEventListener('orientationchange', () => {
 
 requestAnimationFrame(fitWordFallLandscape);
 
-
-
 </script>
 </body>
 </html>
+
 
 
 
