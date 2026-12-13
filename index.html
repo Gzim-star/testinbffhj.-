@@ -5172,8 +5172,23 @@ window.addEventListener('orientationchange', () => {
 
 requestAnimationFrame(fitWordFallLandscape);
 
+function measureWordFallCanvas() {
+  const canvas = document.getElementById('wordFallCanvas');
+  const game = document.querySelector('.game');
 
+  if (!canvas || !game) return;
 
+  const c = canvas.getBoundingClientRect();
+  const g = game.getBoundingClientRect();
+
+  alert(
+    'Canvas oben: ' + c.top.toFixed(2) + ' px\n' +
+    'Canvas Höhe: ' + c.height.toFixed(2) + ' px\n' +
+    'Game oben: ' + g.top.toFixed(2) + ' px\n' +
+    'Game Höhe: ' + g.height.toFixed(2) + ' px'
+  );
+}
+measureWordFallCanvas();
 </script>
 </body>
 </html>
