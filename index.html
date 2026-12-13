@@ -412,7 +412,7 @@ body.game-paused::after {
   width: 320px;
   max-width: 85vw;
   padding: 18px;
-  background: #151d22;
+  background: transparent;
   border: 2px solid #55eaff;
   border-radius: 16px;
   color: white;
@@ -5294,14 +5294,17 @@ const helpWords = [
   messages.scrollTop = messages.scrollHeight;
 }
 
-  
+function jokerCloseChat() {
+  document.getElementById('jokerChat').style.display = 'none';
+  document.getElementById('jokerChatMessages').innerHTML =
+    '<p>Hello! How can I help you?</p>';
+  document.getElementById('jokerChatInput').value = '';
+}  
+
 </script>
-<div id="jokerChat">
- <button id="jokerChatClose" onclick="
-document.getElementById('jokerChat').style.display='none';
-document.getElementById('jokerChatMessages').innerHTML='<p>Hello! How can I help you?</p>';
-document.getElementById('jokerChatInput').value='';
-">×</button> 
+
+<div id="jokerChat" onclick="jokerCloseChat()">
+ 
 
   <p><strong>jR.</strong></p>
 
@@ -5313,12 +5316,15 @@ document.getElementById('jokerChatInput').value='';
     id="jokerChatInput"
     type="text"
     placeholder="Message jR..."
+    onclick="event.stopPropagation()"
   >
 
-  <button onclick="jokerSendMessage()">Send</button>
+  <button onclick="event.stopPropagation(); jokerSendMessage()">Send</button>
+
 </div>
 </body>
 </html>
+
 
 
 
