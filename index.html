@@ -32,9 +32,6 @@ html, body {
   justify-content: center;
   align-items: center;
 
-  transform: scale(var(--game-scale, 1));
-  transform-origin: center center;
-
   width: 100%;
   height: 100%;
   box-sizing: border-box;
@@ -121,7 +118,6 @@ canvas {
 .title span:nth-child(8) { animation-delay: 1.2s; }
 .title span:nth-child(9) { animation-delay: 1.3s; }
 
-  
 .subtitle {
   margin-top: 25px;
   font-family: 'Press Start 2P', monospace;
@@ -5139,18 +5135,22 @@ update();
 
 /* ===== WORDFALL – AUTOMATISCHE LANDSCAPE-SKALIERUNG ===== */
 
-/* ===== WORDFALL – AUTOMATISCHE BILDSCHIRMANPASSUNG ===== */
-
 function fitWordFallLandscape() {
 
   const game = document.querySelector('.game');
   if (!game) return;
 
-  const availableWidth = window.innerWidth;
-  const availableHeight = window.innerHeight;
+  if (window.innerWidth <= window.innerHeight) {
+    game.style.removeProperty('--game-scale');
+    document.body.style.removeProperty('--wordfall-scale');
+    return;
+  }
 
-  const gameWidth = game.scrollWidth;
-  const gameHeight = game.scrollHeight;
+  const availableWidth = window.innerWidth - 20;
+  const availableHeight = window.innerHeight - 20;
+
+  const gameWidth = game.offsetWidth;
+  const gameHeight = game.offsetHeight;
 
   if (!gameWidth || !gameHeight) return;
 
@@ -5172,23 +5172,6 @@ window.addEventListener('orientationchange', () => {
 
 requestAnimationFrame(fitWordFallLandscape);
 
-function measureWordFallCanvas() {
-  const canvas = document.getElementById('wordFallCanvas');
-  const game = document.querySelector('.game');
-
-  if (!canvas || !game) return;
-
-  const c = canvas.getBoundingClientRect();
-  const g = game.getBoundingClientRect();
-
-  alert(
-    'Canvas oben: ' + c.top.toFixed(2) + ' px\n' +
-    'Canvas Höhe: ' + c.height.toFixed(2) + ' px\n' +
-    'Game oben: ' + g.top.toFixed(2) + ' px\n' +
-    'Game Höhe: ' + g.height.toFixed(2) + ' px'
-  );
-}
-measureWordFallCanvas();
 </script>
 </body>
 </html>
