@@ -5185,13 +5185,8 @@ function fitWordFallLandscape() {
 
   // Gesamtes Spiel gemeinsam skalieren und zentrieren
   game.style.transformOrigin = 'center center';
-const isSamsungBrowser =
-  /SamsungBrowser/i.test(navigator.userAgent);
-
-const verticalOffset = isSamsungBrowser ? 34 : 0;
-
-game.style.transform =
-  `translate(-50%, calc(-50% + ${verticalOffset}px)) scale(${scale})`;
+  game.style.transform =
+    `translate(-50%, -50%) scale(${scale})`;
 
   game.style.setProperty('--game-scale', scale);
   document.body.style.setProperty('--wordfall-scale', scale);
