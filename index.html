@@ -4851,7 +4851,8 @@ if (
 
 if (
   player.pos.y > 0 &&
-  !jokerParachuteUsed
+  !jokerParachuteUsed &&
+  jokerParachuteLandedCount === 3
 ) {
   jokerParachuteUsed = true;
   jokerParachuteActive = true;
