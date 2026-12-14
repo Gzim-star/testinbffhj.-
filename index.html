@@ -41,18 +41,11 @@ html, body {
   gap: 4px;
 }
 
-
 .hint {
-  color: #ffffff;
+  color: #fff;
   font-size: 24px;
   margin-bottom: 10px;
   font-family: monospace;
-
-  text-shadow:
-    0 0 2px rgba(255,255,255,0.5),
-    0 0 5px rgba(255,255,255,0.25);
-
-  filter: drop-shadow(0 0 2px rgba(255,255,255,0.35));
 }
 
 /* ===== WRONG POINTS ===== */
@@ -108,9 +101,6 @@ canvas {
   gap: 6px;
   white-space: nowrap;
   max-width: 100%;
-  text-shadow:
-  0 0 2px rgba(255,255,255,0.5),
-  0 0 5px rgba(255,255,255,0.35);
 }
 
 .title span {
@@ -139,9 +129,6 @@ canvas {
   letter-spacing: 2px;
   text-align: center;
   max-width: 95vw;
-  text-shadow:
-  0 0 2px rgba(255,255,255,0.5),
-  0 0 5px rgba(255,255,255,0.25);
 }
   
 /* Intro 1 – gleiche Skalierung wie die Canvas */
@@ -3743,15 +3730,12 @@ function startFallingLettersPreview() {
       ctx.translate(l.x+0.5, l.y+0.5);
       ctx.scale(scale, scale);
       ctx.fillStyle = l.color;
-      ctx.shadowColor = l.color;
-      ctx.shadowBlur = 2;
       ctx.font='1px monospace';
       ctx.textAlign='center';
       ctx.textBaseline='middle';
       ctx.fillText(l.letter,0,0);
       ctx.restore();
-      ctx.shadowBlur = 0;
-      ctx.shadowColor = 'transparent';
+
       // Fallen
       l.y += l.speed;
 
@@ -3926,8 +3910,7 @@ const lineWidth = isSignature
         fontSize: fontSize + 'px',
         lineHeight: lineHeight + 'px',
         whiteSpace: 'pre',
-        opacity: '0',
-        textShadow: '0 0 2px rgba(255,255,255,0.5), 0 0 5px rgba(255,255,255,0.35)'
+        opacity: '0'
       });
 
       textLayer.appendChild(span);
@@ -3960,8 +3943,7 @@ let signatureOffset = 0;
       fontSize: signatureSize + 'px',
       lineHeight: lineHeight + 'px',
       whiteSpace: 'pre',
-      opacity: '0',
-      textShadow: '0 0 2px rgba(255,255,255,0.5), 0 0 5px rgba(255,255,255,0.35)'
+      opacity: '0'
     });
 
     textLayer.appendChild(span);
@@ -3994,8 +3976,7 @@ let signatureOffset = 0;
       fontSize: fontSize + 'px',
       lineHeight: lineHeight + 'px',
       whiteSpace: 'pre',
-      opacity: '0',
-      textShadow: '0 0 2px rgba(255,255,255,0.5), 0 0 5px rgba(255,255,255,0.35)'
+      opacity: '0'
     });
 
     textLayer.appendChild(span);
@@ -4405,12 +4386,7 @@ if(!framesInvisible){
   ctx.globalAlpha = alpha;
   ctx.strokeStyle = currentColor;
   ctx.lineWidth = borderWidth;
-  // ===== WHITE NEON GLOW =====
-  ctx.shadowColor = currentColor;
-  ctx.shadowBlur = 2;
-  ctx.shadowOffsetX = 0;
-  ctx.shadowOffsetY = 0;
-  
+
   ctx.beginPath();
 
   if (
@@ -4433,10 +4409,6 @@ if(!framesInvisible){
   }
 
   ctx.stroke();
-  
-  ctx.shadowBlur = 0;
-  ctx.shadowColor = 'transparent';
-  
   ctx.globalAlpha = 1;
 
 
@@ -4531,11 +4503,7 @@ ctx.strokeStyle =
     ? illusion4LetterColor
     : (illusion4PulseColor || f.color || '#ffffff');
 ctx.lineWidth = borderWidth;
-// ===== FAKE FRAME NEON GLOW =====
-ctx.shadowColor = ctx.strokeStyle;
-ctx.shadowBlur = 2;
-ctx.shadowOffsetX = 0;
-ctx.shadowOffsetY = 0;
+
 
 const fakeFrameH = f.h || frameH;
 // Boden des Fake-Rahmens
@@ -4560,15 +4528,9 @@ if (
   ctx.stroke();
 }
 
-ctx.shadowBlur = 0;
-ctx.shadowColor = 'transparent';
 ctx.globalAlpha = 1;
   });
-// ===== WORDFALL LETTER NEON =====
-ctx.shadowColor = '#ffffff';
-ctx.shadowBlur = 2;
-ctx.shadowOffsetX = 0;
-ctx.shadowOffsetY = 0;
+
  // Runde 1: Optische Buchstaben im Originalrahmen und Fakerahmen 
 drawRoundSevenHintLetters(); 
 drawRoundEightHintLetters();
@@ -4798,9 +4760,7 @@ if (
   );
  }
 }
-// ===== NEON RESET =====
-ctx.shadowBlur = 0;
-ctx.shadowColor = 'transparent';
+
 
   drawLandingEffects();
   drawKickAnimation();
