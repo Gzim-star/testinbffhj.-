@@ -4159,6 +4159,95 @@ let jokerDuration = 7000;
 let jokerClothSwing = 0;
 let jokerNextTime = performance.now() + 10000;
 let jokerFromLeft = false;
+// ===== FALLING JOKER MIT FALLSCHIRM =====
+function drawFallingJoker(x, y) {
+
+  ctx.save();
+
+  // Fallschirm
+  ctx.fillStyle = '#20d9e8';
+  ctx.beginPath();
+  ctx.arc(
+    x + 0.5,
+    y + 0.22,
+    0.42,
+    Math.PI,
+    0
+  );
+  ctx.closePath();
+  ctx.fill();
+
+  // Fallschirm-Kanten
+  ctx.strokeStyle = '#aab7c4';
+  ctx.lineWidth = 0.025;
+  ctx.stroke();
+
+  // Fallschirm-Leinen
+  ctx.beginPath();
+  ctx.moveTo(x + 0.12, y + 0.22);
+  ctx.lineTo(x + 0.38, y + 0.48);
+  ctx.moveTo(x + 0.88, y + 0.22);
+  ctx.lineTo(x + 0.62, y + 0.48);
+  ctx.moveTo(x + 0.5, y + 0.22);
+  ctx.lineTo(x + 0.5, y + 0.48);
+  ctx.stroke();
+
+  // Mechanischer Körper
+  ctx.fillStyle = '#303b49';
+  ctx.fillRect(x + 0.32, y + 0.55, 0.36, 0.25);
+
+  // Türkise Brustplatte
+  ctx.fillStyle = '#20d9e8';
+  ctx.fillRect(x + 0.40, y + 0.60, 0.20, 0.12);
+
+  // W-Symbol
+  ctx.fillStyle = '#101820';
+  ctx.font = 'bold 0.13px monospace';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText('W', x + 0.50, y + 0.66);
+
+  // Arme
+  ctx.strokeStyle = '#aab7c4';
+  ctx.lineWidth = 0.075;
+  ctx.beginPath();
+  ctx.moveTo(x + 0.32, y + 0.59);
+  ctx.lineTo(x + 0.17, y + 0.70);
+  ctx.moveTo(x + 0.68, y + 0.59);
+  ctx.lineTo(x + 0.83, y + 0.70);
+  ctx.stroke();
+
+  // Kopf
+  ctx.fillStyle = '#303b49';
+  ctx.fillRect(x + 0.32, y + 0.30, 0.36, 0.25);
+
+  // Kopfrahmen
+  ctx.strokeStyle = '#20d9e8';
+  ctx.lineWidth = 0.025;
+  ctx.strokeRect(x + 0.32, y + 0.30, 0.36, 0.25);
+
+  // Augen
+  ctx.fillStyle = '#20f5ff';
+  ctx.fillRect(x + 0.39, y + 0.39, 0.055, 0.045);
+  ctx.fillRect(x + 0.55, y + 0.39, 0.055, 0.045);
+
+  // Beine
+  ctx.strokeStyle = '#aab7c4';
+  ctx.lineWidth = 0.075;
+  ctx.beginPath();
+  ctx.moveTo(x + 0.43, y + 0.80);
+  ctx.lineTo(x + 0.35, y + 0.94);
+  ctx.moveTo(x + 0.57, y + 0.80);
+  ctx.lineTo(x + 0.65, y + 0.94);
+  ctx.stroke();
+
+  // Schuhe
+  ctx.fillStyle = '#20d9e8';
+  ctx.fillRect(x + 0.27, y + 0.93, 0.18, 0.06);
+  ctx.fillRect(x + 0.59, y + 0.93, 0.18, 0.06);
+
+  ctx.restore();
+}
 // ===== JOKER ZEICHNEN =====
 // ===== WORD FALL JOKER ZEICHNEN =====
 
@@ -4753,11 +4842,18 @@ if (
 
 } else {
 
+if (player.pos.y > 0) {
+  drawFallingJoker(
+    player.pos.x,
+    player.pos.y
+  );
+} else {
   ctx.fillText(
     player.letter,
     player.pos.x + 0.5,
     player.pos.y + 0.5
-  );
+   );
+  }
  }
 }
 
