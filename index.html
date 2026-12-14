@@ -70,14 +70,9 @@ canvas {
   border: none !important;
   display: block;
 
-  width: min(
-    360px,
-    calc(100vw - 20px),
-    calc(60vh - 108px)
-  );
-
-  height: auto;
-  flex-shrink: 1;
+  width: 360px;
+  height: 600px;
+  flex-shrink: 0;
 }
 
 #introScreen {
@@ -386,11 +381,7 @@ body.game-paused::after {
     transform-origin: center center;
   }
 
-  canvas {
-    width: 360px;
-    height: 600px;
-    flex-shrink: 0;
-  }
+
 }
 
 @media screen and (orientation: landscape) {
@@ -5135,22 +5126,25 @@ update();
 
 /* ===== WORDFALL – AUTOMATISCHE LANDSCAPE-SKALIERUNG ===== */
 
+/* ===== WORDFALL – EINHEITLICHE GERÄTEANPASSUNG ===== */
+
 function fitWordFallLandscape() {
 
   const game = document.querySelector('.game');
-  if (!game) return;
+  const canvas = document.getElementById('wordFallCanvas');
 
-  if (document.documentElement.clientWidth <= document.documentElement.clientHeight) {
-    game.style.removeProperty('--game-scale');
-    document.body.style.removeProperty('--wordfall-scale');
-    return;
-  }
+  if (!game || !canvas) return;
 
-const availableWidth = document.documentElement.clientWidth - 20;
-const availableHeight = document.documentElement.clientHeight - 20;
+  const viewportWidth = document.documentElement.clientWidth;
+  const viewportHeight = document.documentElement.clientHeight;
 
-const gameWidth = game.offsetWidth;
-const gameHeight = game.offsetHeight;
+  const availableWidth = viewportWidth - 20;
+  const availableHeight = viewportHeight - 20;
+
+  if (availableWidth <= 0 || availableHeight <= 0) return;
+
+  const gameWidth = game.offsetWidth;
+  const gameHeight = game.offsetHeight;
 
   if (!gameWidth || !gameHeight) return;
 
@@ -5164,9 +5158,15 @@ const gameHeight = game.offsetHeight;
   document.body.style.setProperty('--wordfall-scale', scale);
 }
 
-window.addEventListener('resize', fitWordFallLandscape);
+window.addEventListener('resize', () => {
+  requestAnimationFrame(fitWordFallLandscape);
+});
 
 window.addEventListener('orientationchange', () => {
+  requestAnimationFrame(fitWordFallLandscape);
+});
+
+window.addEventListener('pageshow', () => {
   requestAnimationFrame(fitWordFallLandscape);
 });
 
