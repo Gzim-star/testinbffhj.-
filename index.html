@@ -70,9 +70,14 @@ canvas {
   border: none !important;
   display: block;
 
-  width: 360px;
-  height: 600px;
-  flex-shrink: 0;
+  width: min(
+    360px,
+    calc(100vw - 20px),
+    calc(60vh - 108px)
+  );
+
+  height: auto;
+  flex-shrink: 1;
 }
 
 #introScreen {
@@ -381,7 +386,11 @@ body.game-paused::after {
     transform-origin: center center;
   }
 
-
+  canvas {
+    width: 360px;
+    height: 600px;
+    flex-shrink: 0;
+  }
 }
 
 @media screen and (orientation: landscape) {
@@ -5126,22 +5135,19 @@ update();
 
 /* ===== WORDFALL – AUTOMATISCHE LANDSCAPE-SKALIERUNG ===== */
 
-/* ===== WORDFALL – EINHEITLICHE GERÄTEANPASSUNG ===== */
-
 function fitWordFallLandscape() {
 
   const game = document.querySelector('.game');
-  const canvas = document.getElementById('wordFallCanvas');
+  if (!game) return;
 
-  if (!game || !canvas) return;
+  if (window.innerWidth <= window.innerHeight) {
+    game.style.removeProperty('--game-scale');
+    document.body.style.removeProperty('--wordfall-scale');
+    return;
+  }
 
-  const viewportWidth = document.documentElement.clientWidth;
-  const viewportHeight = document.documentElement.clientHeight;
-
-  const availableWidth = viewportWidth - 20;
-  const availableHeight = viewportHeight - 20;
-
-  if (availableWidth <= 0 || availableHeight <= 0) return;
+  const availableWidth = window.innerWidth - 20;
+  const availableHeight = window.innerHeight - 20;
 
   const gameWidth = game.offsetWidth;
   const gameHeight = game.offsetHeight;
@@ -5158,15 +5164,9 @@ function fitWordFallLandscape() {
   document.body.style.setProperty('--wordfall-scale', scale);
 }
 
-window.addEventListener('resize', () => {
-  requestAnimationFrame(fitWordFallLandscape);
-});
+window.addEventListener('resize', fitWordFallLandscape);
 
 window.addEventListener('orientationchange', () => {
-  requestAnimationFrame(fitWordFallLandscape);
-});
-
-window.addEventListener('pageshow', () => {
   requestAnimationFrame(fitWordFallLandscape);
 });
 
