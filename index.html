@@ -5140,17 +5140,17 @@ function fitWordFallLandscape() {
   const game = document.querySelector('.game');
   if (!game) return;
 
-  if (window.innerWidth <= window.innerHeight) {
+  if (document.documentElement.clientWidth <= document.documentElement.clientHeight) {
     game.style.removeProperty('--game-scale');
     document.body.style.removeProperty('--wordfall-scale');
     return;
   }
 
-  const availableWidth = window.innerWidth - 20;
-  const availableHeight = window.innerHeight - 20;
+const availableWidth = document.documentElement.clientWidth - 20;
+const availableHeight = document.documentElement.clientHeight - 20;
 
-  const gameWidth = game.offsetWidth;
-  const gameHeight = game.offsetHeight;
+const gameWidth = game.offsetWidth;
+const gameHeight = game.offsetHeight;
 
   if (!gameWidth || !gameHeight) return;
 
