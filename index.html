@@ -1756,6 +1756,9 @@ function shuffleFrameColors() {
 
 function newTargetWord() {
 
+  jokerParachuteUsed = false;
+  jokerParachuteActive = false;
+  
   kickSensorUsed = false;
   kickSensorTriggered = false;
   
@@ -2510,7 +2513,9 @@ function rubberImpact(x, y) {
 }
   
 function merge(arena, player) { 
-   kickLetterRotations[player.pos.y][player.pos.x] = 0;
+  jokerParachuteActive = false;
+  
+  kickLetterRotations[player.pos.y][player.pos.x] = 0;
   
   arena[player.pos.y][player.pos.x] = player.letter;
    createLandingEffect(player.pos.x, player.pos.y);
@@ -4159,38 +4164,40 @@ let jokerDuration = 7000;
 let jokerClothSwing = 0;
 let jokerNextTime = performance.now() + 10000;
 let jokerFromLeft = false;
+let jokerParachuteUsed = false;
+let jokerParachuteActive = false;
 // ===== FALLING JOKER MIT FALLSCHIRM =====
 function drawFallingJoker(x, y) {
 
   ctx.save();
 
-  // Fallschirm
-  ctx.fillStyle = '#20d9e8';
-  ctx.beginPath();
-  ctx.arc(
-    x + 0.5,
-    y + 0.22,
-    0.42,
-    Math.PI,
-    0
-  );
-  ctx.closePath();
-  ctx.fill();
+// Fallschirm – deutlich höher
+ctx.fillStyle = '#20d9e8';
+ctx.beginPath();
+ctx.arc(
+  x + 0.5,
+  y - 0.20,
+  0.42,
+  Math.PI,
+  0
+);
+ctx.closePath();
+ctx.fill();
 
-  // Fallschirm-Kanten
-  ctx.strokeStyle = '#aab7c4';
-  ctx.lineWidth = 0.025;
-  ctx.stroke();
+// Fallschirm-Kanten
+ctx.strokeStyle = '#aab7c4';
+ctx.lineWidth = 0.025;
+ctx.stroke();
 
-  // Fallschirm-Leinen
-  ctx.beginPath();
-  ctx.moveTo(x + 0.12, y + 0.22);
-  ctx.lineTo(x + 0.38, y + 0.48);
-  ctx.moveTo(x + 0.88, y + 0.22);
-  ctx.lineTo(x + 0.62, y + 0.48);
-  ctx.moveTo(x + 0.5, y + 0.22);
-  ctx.lineTo(x + 0.5, y + 0.48);
-  ctx.stroke();
+// Lange Fallschirm-Leinen
+ctx.beginPath();
+ctx.moveTo(x + 0.08, y - 0.20);
+ctx.lineTo(x + 0.38, y + 0.30);
+ctx.moveTo(x + 0.92, y - 0.20);
+ctx.lineTo(x + 0.62, y + 0.30);
+ctx.moveTo(x + 0.5, y - 0.20);
+ctx.lineTo(x + 0.5, y + 0.30);
+ctx.stroke();
 
   // Mechanischer Körper
   ctx.fillStyle = '#303b49';
@@ -4842,7 +4849,15 @@ if (
 
 } else {
 
-if (player.pos.y > 0) {
+if (
+  player.pos.y > 0 &&
+  !jokerParachuteUsed
+) {
+  jokerParachuteUsed = true;
+  jokerParachuteActive = true;
+}
+
+if (jokerParachuteActive) {
   drawFallingJoker(
     player.pos.x,
     player.pos.y
