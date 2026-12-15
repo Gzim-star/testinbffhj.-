@@ -1758,6 +1758,7 @@ function newTargetWord() {
 
   jokerParachuteUsed = false;
   jokerParachuteActive = false;
+  jokerParachuteLandedCount = 0;
   
   kickSensorUsed = false;
   kickSensorTriggered = false;
@@ -2514,6 +2515,7 @@ function rubberImpact(x, y) {
   
 function merge(arena, player) { 
   jokerParachuteActive = false;
+  jokerParachuteLandedCount++;
   
   kickLetterRotations[player.pos.y][player.pos.x] = 0;
   
@@ -4166,6 +4168,7 @@ let jokerNextTime = performance.now() + 10000;
 let jokerFromLeft = false;
 let jokerParachuteUsed = false;
 let jokerParachuteActive = false;
+let jokerParachuteLandedCount = 0;
 // ===== FALLING JOKER MIT FALLSCHIRM =====
 function drawFallingJoker(x, y) {
 
