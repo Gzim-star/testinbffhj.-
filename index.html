@@ -706,6 +706,8 @@ function playWrongSound() {
 
 /* ===== WORDFALL BACKGROUND MUSIC ===== */
 
+/* ===== WORDFALL BACKGROUND MUSIC V2 ===== */
+
 let wordFallMusicMaster = null;
 let wordFallMusicStarted = false;
 let wordFallMusicOscillators = [];
@@ -713,31 +715,31 @@ let wordFallMusicOscillators = [];
 function startWordFallMusic() {
   if (!audioCtx) return;
 
-  // Musik nur einmal erzeugen
   if (!wordFallMusicStarted) {
     wordFallMusicMaster = audioCtx.createGain();
-    wordFallMusicMaster.gain.setValueAtTime(0, audioCtx.currentTime);
+    wordFallMusicMaster.gain.value = 0;
     wordFallMusicMaster.connect(audioCtx.destination);
 
     const notes = [
-      { frequency: 55, volume: 0.35 },
-      { frequency: 82.41, volume: 0.20 },
-      { frequency: 110, volume: 0.10 }
+      { frequency: 174.61, volume: 0.018 },
+      { frequency: 261.63, volume: 0.012 },
+      { frequency: 349.23, volume: 0.008 }
     ];
 
     notes.forEach(note => {
-      const oscillator = audioCtx.createOscillator();
+      const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
 
-      oscillator.type = 'sine';
-      oscillator.frequency.value = note.frequency;
+      osc.type = "sine";
+      osc.frequency.value = note.frequency;
+
       gain.gain.value = note.volume;
 
-      oscillator.connect(gain);
+      osc.connect(gain);
       gain.connect(wordFallMusicMaster);
-      oscillator.start();
+      osc.start();
 
-      wordFallMusicOscillators.push(oscillator);
+      wordFallMusicOscillators.push(osc);
     });
 
     wordFallMusicStarted = true;
@@ -745,9 +747,9 @@ function startWordFallMusic() {
 
   wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
   wordFallMusicMaster.gain.setTargetAtTime(
-    0.045,
+    0.7,
     audioCtx.currentTime,
-    1.2
+    2.5
   );
 }
 
@@ -758,9 +760,10 @@ function pauseWordFallMusic() {
   wordFallMusicMaster.gain.setTargetAtTime(
     0,
     audioCtx.currentTime,
-    0.15
+    0.3
   );
 }
+
 
 /* ===== DICTIONARY ===== */
 const WORDS = [
