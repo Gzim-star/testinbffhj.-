@@ -712,98 +712,70 @@ function playWrongSound() {
 /* ===== WORDFALL BACKGROUND MUSIC V7 ===== */
 /* ===== WORDFALL BACKGROUND MUSIC V8 ===== */
 /* ===== WORDFALL BACKGROUND MUSIC V9 ===== */
-
 /* ===== WORDFALL BACKGROUND MUSIC V10 ===== */
+
+/* ===== WORDFALL BACKGROUND MUSIC V11 MIX ===== */
 
 let wordFallMusicMaster = null;
 let wordFallMusicTimer = null;
 let wordFallMusicStep = 0;
 let wordFallMusicPlaying = false;
-let wordFallMusicReady = false;
 
-let wordFallPadOsc1 = null;
-let wordFallPadOsc2 = null;
-let wordFallBassOsc = null;
-let wordFallMelodyOsc = null;
+let wordFallMixOsc = [];
+let wordFallMixGains = [];
+let wordFallMixFilter = null;
 
-let wordFallPadGain = null;
-let wordFallBassGain = null;
-let wordFallMelodyGain = null;
-
-const wordFallChordSequence = [
-  [110, 164.81, 55],
-  [98, 146.83, 49],
-  [130.81, 196, 65.41],
-  [110, 164.81, 55]
+const wordFallMixChords = [
+  [110, 164.81, 220],
+  [98, 146.83, 196],
+  [87.31, 130.81, 174.61],
+  [110, 164.81, 220]
 ];
 
-const wordFallMelody = [
-  220, 261.63, 293.66, 261.63,
-  246.94, 220, 196, 220,
-  261.63, 293.66, 329.63, 293.66,
-  261.63, 220, 246.94, 220
+const wordFallMixBass = [
+  55, 0, 0, 0,
+  49, 0, 0, 0,
+  43.65, 0, 0, 0,
+  55, 0, 0, 0
 ];
 
-function createWordFallMusic() {
-  if (wordFallMusicReady) return;
+const wordFallMixMelody = [
+  0, 0, 164.81, 0,
+  0, 196, 0, 0,
+  0, 0, 146.83, 0,
+  0, 174.61, 0, 0
+];
 
-  const now = audioCtx.currentTime;
+function createWordFallMix() {
+  if (wordFallMusicMaster) return;
 
   wordFallMusicMaster = audioCtx.createGain();
   wordFallMusicMaster.gain.value = 0;
   wordFallMusicMaster.connect(audioCtx.destination);
 
-  wordFallPadGain = audioCtx.createGain();
-  wordFallPadGain.gain.value = 0.018;
+  wordFallMixFilter = audioCtx.createBiquadFilter();
+  wordFallMixFilter.type = "lowpass";
+  wordFallMixFilter.frequency.value = 420;
+  wordFallMixFilter.connect(wordFallMusicMaster);
 
-  wordFallBassGain = audioCtx.createGain();
-  wordFallBassGain.gain.value = 0;
+  const frequencies = [55, 82.41, 110, 164.81, 220];
 
-  wordFallMelodyGain = audioCtx.createGain();
-  wordFallMelodyGain.gain.value = 0.009;
+  frequencies.forEach((frequency, index) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
 
-  const padFilter = audioCtx.createBiquadFilter();
-  padFilter.type = "lowpass";
-  padFilter.frequency.value = 650;
+    osc.type = index < 2 ? "sine" : "triangle";
+    osc.frequency.value = frequency;
 
-  const melodyFilter = audioCtx.createBiquadFilter();
-  melodyFilter.type = "lowpass";
-  melodyFilter.frequency.value = 700;
+    gain.gain.value = index < 2 ? 0.12 : 0.035;
 
-  wordFallPadOsc1 = audioCtx.createOscillator();
-  wordFallPadOsc2 = audioCtx.createOscillator();
-  wordFallBassOsc = audioCtx.createOscillator();
-  wordFallMelodyOsc = audioCtx.createOscillator();
+    osc.connect(gain);
+    gain.connect(wordFallMixFilter);
+    osc.start();
 
-  wordFallPadOsc1.type = "triangle";
-  wordFallPadOsc2.type = "sawtooth";
-  wordFallBassOsc.type = "sine";
-  wordFallMelodyOsc.type = "triangle";
-
-  wordFallPadOsc1.frequency.value = 110;
-  wordFallPadOsc2.frequency.value = 164.81;
-  wordFallBassOsc.frequency.value = 55;
-  wordFallMelodyOsc.frequency.value = 220;
-
-  wordFallPadOsc1.connect(padFilter);
-  wordFallPadOsc2.connect(padFilter);
-
-  padFilter.connect(wordFallPadGain);
-  wordFallPadGain.connect(wordFallMusicMaster);
-
-  wordFallBassOsc.connect(wordFallBassGain);
-  wordFallBassGain.connect(wordFallMusicMaster);
-
-  wordFallMelodyOsc.connect(melodyFilter);
-  melodyFilter.connect(wordFallMelodyGain);
-  wordFallMelodyGain.connect(wordFallMusicMaster);
-
-  wordFallPadOsc1.start(now);
-  wordFallPadOsc2.start(now);
-  wordFallBassOsc.start(now);
-  wordFallMelodyOsc.start(now);
-
-  wordFallMusicReady = true;
+    wordFallMixOsc.push(osc);
+    wordFallMixGains.push(gain);
+  });
 }
 
 function playWordFallGameBeat() {
@@ -813,40 +785,43 @@ function playWordFallGameBeat() {
   const step = wordFallMusicStep;
 
   if (step % 4 === 0) {
-    const chord = wordFallChordSequence[Math.floor(step / 4)];
+    const chord = wordFallMixChords[step / 4];
 
-    wordFallPadOsc1.frequency.setTargetAtTime(
-      chord[0], now, 0.45
+    wordFallMixOsc[2].frequency.setTargetAtTime(
+      chord[0], now, 1.2
     );
 
-    wordFallPadOsc2.frequency.setTargetAtTime(
-      chord[1], now, 0.45
+    wordFallMixOsc[3].frequency.setTargetAtTime(
+      chord[1], now, 1.2
     );
 
-    wordFallBassOsc.frequency.setTargetAtTime(
-      chord[2], now, 0.2
+    wordFallMixOsc[4].frequency.setTargetAtTime(
+      chord[2], now, 1.2
     );
   }
 
-  wordFallMelodyOsc.frequency.setTargetAtTime(
-    wordFallMelody[step], now, 0.22
-  );
+  const bass = wordFallMixBass[step];
 
-  wordFallBassGain.gain.cancelScheduledValues(now);
-  wordFallBassGain.gain.setValueAtTime(0.0001, now);
-  wordFallBassGain.gain.linearRampToValueAtTime(
-    0.025, now + 0.18
-  );
-  wordFallBassGain.gain.setTargetAtTime(
-    0.0001, now + 0.35, 0.25
-  );
+  if (bass > 0) {
+    wordFallMixOsc[0].frequency.setTargetAtTime(
+      bass, now, 0.5
+    );
+  }
+
+  const melody = wordFallMixMelody[step];
+
+  if (melody > 0) {
+    wordFallMixOsc[4].frequency.setTargetAtTime(
+      melody, now, 0.25
+    );
+  }
 
   wordFallMusicStep = (step + 1) % 16;
 
   wordFallMusicTimer = setTimeout(() => {
     wordFallMusicTimer = null;
     playWordFallGameBeat();
-  }, 600);
+  }, 900);
 }
 
 function startWordFallMusic() {
@@ -857,16 +832,16 @@ function startWordFallMusic() {
   audioCtx.resume().then(() => {
     if (!wordFallMusicPlaying) return;
 
-    createWordFallMusic();
+    createWordFallMix();
 
     wordFallMusicMaster.gain.cancelScheduledValues(
       audioCtx.currentTime
     );
 
     wordFallMusicMaster.gain.setTargetAtTime(
-      0.45,
+      0.32,
       audioCtx.currentTime,
-      0.8
+      1.5
     );
 
     playWordFallGameBeat();
@@ -894,9 +869,11 @@ function pauseWordFallMusic() {
   wordFallMusicMaster.gain.setTargetAtTime(
     0,
     audioCtx.currentTime,
-    0.15
+    0.3
   );
 }
+
+
 
 
 
