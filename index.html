@@ -4820,49 +4820,7 @@ if (
  }
 }
 
-  // ===== FALLSCHIRM FÜR DEN SPIELER =====
-  if (
-    player.parachuteActive &&
-    !kickAnimation.active
-  ) {
-    const x = player.pos.x + 0.5;
-    const y = player.pos.y;
-
-    ctx.save();
-
-    // Fallschirmkappe
-    ctx.beginPath();
-    ctx.moveTo(x - 0.48, y - 0.35);
-    ctx.quadraticCurveTo(
-      x,
-      y - 1.05,
-      x + 0.48,
-      y - 0.35
-    );
-    ctx.closePath();
-
-    ctx.fillStyle = '#55eaff';
-    ctx.fill();
-
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 0.035;
-    ctx.stroke();
-
-    // Fallschirmleinen
-    ctx.beginPath();
-    ctx.moveTo(x - 0.48, y - 0.35);
-    ctx.lineTo(x, y + 0.05);
-    ctx.lineTo(x + 0.48, y - 0.35);
-
-    ctx.strokeStyle = '#ffffff';
-    ctx.lineWidth = 0.025;
-    ctx.stroke();
-
-    ctx.restore();
-  }
-
-
-  drawLandingEffects();
+drawLandingEffects();
   drawKickAnimation();
 
   if (
@@ -4899,7 +4857,7 @@ function update(time=0){
 
     if (
   dropCounter >
-  (player.parachuteActive ? dropInterval * 3 : dropInterval)
+  (player.parachuteActive ? dropInterval * 5 : dropInterval)
 ) {
       drop();
       dropCounter=0;
