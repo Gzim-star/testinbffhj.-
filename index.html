@@ -759,6 +759,7 @@ function playWordFallChord() {
   wordFallMusicTimer = setTimeout(playWordFallChord, 3400);
 }
 
+
 function startWordFallMusic() {
   if (!audioCtx) return;
 
@@ -769,17 +770,23 @@ function startWordFallMusic() {
     wordFallMusicStarted = true;
   }
 
-  if (wordFallMusicTimer !== null) return;
+  audioCtx.resume().then(() => {
+    if (gamePaused || !gameRunning) return;
+    if (wordFallMusicTimer !== null) return;
 
-  wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
-  wordFallMusicMaster.gain.setTargetAtTime(
-    0.8,
-    audioCtx.currentTime,
-    1.5
-  );
+    wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+    wordFallMusicMaster.gain.setTargetAtTime(
+      0.8,
+      audioCtx.currentTime,
+      1.5
+    );
 
-  playWordFallChord();
+    playWordFallChord();
+  }).catch(error => {
+    console.log("Word Fall Musik:", error);
+  });
 }
+
 
 function pauseWordFallMusic() {
   if (!audioCtx || !wordFallMusicMaster) return;
