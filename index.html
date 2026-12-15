@@ -866,7 +866,8 @@ let kickAnimation = {
 
 let kickSensorTriggered = false;
 let kickSensorUsed = false;
-
+let parachuteSensorTriggered = false;
+  
 const kickLetterRotations =
   Array.from({ length: 20 }, () => Array(12).fill(0));
 
@@ -1138,6 +1139,48 @@ function checkKickSensor() {
   return kickAnimation.active;
 }
 
+
+function checkParachuteSensor() {
+  if (
+    parachuteSensorTriggered ||
+    frameH !== targetWord?.length ||
+    ![10, 8, 6, 4].includes(frameH) ||
+    !targetWord
+  ) return false;
+
+  const frameLetters = [];
+
+  // Buchstaben von unten nach oben sammeln.
+  for (
+    let y = frameY + frameH - 1;
+    y >= frameY;
+    y--
+  ) {
+    const letter = arena[y][frameX];
+
+    if (letter !== null) {
+      frameLetters.push(letter);
+    }
+  }
+
+  const requiredLetters = targetWord.length - 1;
+
+  if (frameLetters.length < requiredLetters) return false;
+
+  // Hint-Wort ebenfalls von hinten nach vorne prüfen.
+  for (let i = 0; i < requiredLetters; i++) {
+    const expectedLetter =
+      targetWord[targetWord.length - 1 - i];
+
+    if (frameLetters[i] !== expectedLetter) {
+      return false;
+    }
+  }
+
+  parachuteSensorTriggered = true;
+
+  return true;
+}
 
 
 
@@ -1758,6 +1801,8 @@ function newTargetWord() {
 
   kickSensorUsed = false;
   kickSensorTriggered = false;
+  
+  parachuteSensorTriggered = false;
   
   opticalHintLandedCount = 0;
   opticalHintShown = false;
@@ -2513,7 +2558,10 @@ function merge(arena, player) {
    kickLetterRotations[player.pos.y][player.pos.x] = 0;
   
   arena[player.pos.y][player.pos.x] = player.letter;
-   createLandingEffect(player.pos.x, player.pos.y);
+   
+  checkParachuteSensor();
+  
+  createLandingEffect(player.pos.x, player.pos.y);
   // GUMMI-EFFEKT BEIM AUFPRALL
    rubberImpact(player.pos.x, player.pos.y);
  
@@ -2552,7 +2600,7 @@ if(getIllusionRound() === 4){
         illusion4ColoredFrameIndex = illusion4FakePulseIndex;
        illusion4FakePulseTime = 0;
       illusion4FakePulseActive = true;
-     }
+      }
     }
   }
 }
@@ -3623,6 +3671,7 @@ function resetPlayer(){
   mwSaltoSwapped = false;
   
   player.letter = randomLetter();
+  player.parachuteActive = false;
   player.color = null;
   player.frameFloor = null;
 
@@ -3675,6 +3724,16 @@ if (
     }
   }
 }
+    // FALLSCHIRM – passenden Spieler-Buchstaben erkennen
+  if (
+    getIllusionRound() === 1 &&
+    parachuteSensorTriggered &&
+    targetWord &&
+    player.letter === targetWord[0]
+  ) {
+    player.parachuteActive = true;
+  }
+  
   player.pos.y = 0;
   player.pos.x = Math.floor(arena[0].length/2);
 
@@ -4761,6 +4820,47 @@ if (
  }
 }
 
+  // ===== FALLSCHIRM FÜR DEN SPIELER =====
+  if (
+    player.parachuteActive &&
+    !kickAnimation.active
+  ) {
+    const x = player.pos.x + 0.5;
+    const y = player.pos.y;
+
+    ctx.save();
+
+    // Fallschirmkappe
+    ctx.beginPath();
+    ctx.moveTo(x - 0.48, y - 0.35);
+    ctx.quadraticCurveTo(
+      x,
+      y - 1.05,
+      x + 0.48,
+      y - 0.35
+    );
+    ctx.closePath();
+
+    ctx.fillStyle = '#55eaff';
+    ctx.fill();
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 0.035;
+    ctx.stroke();
+
+    // Fallschirmleinen
+    ctx.beginPath();
+    ctx.moveTo(x - 0.48, y - 0.35);
+    ctx.lineTo(x, y + 0.05);
+    ctx.lineTo(x + 0.48, y - 0.35);
+
+    ctx.strokeStyle = '#ffffff';
+    ctx.lineWidth = 0.025;
+    ctx.stroke();
+
+    ctx.restore();
+  }
+
 
   drawLandingEffects();
   drawKickAnimation();
@@ -4797,7 +4897,10 @@ function update(time=0){
   if (gameRunning && !mwSaltoActive) {
     dropCounter+=delta;
 
-    if(dropCounter>dropInterval){
+    if (
+  dropCounter >
+  (player.parachuteActive ? dropInterval * 3 : dropInterval)
+) {
       drop();
       dropCounter=0;
     }
@@ -5004,6 +5107,7 @@ function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
+  if (player.parachuteActive) return;
   if (getIllusionRound() === 9) {
 
     createIllusion9DropGroup();
