@@ -867,6 +867,7 @@ let kickAnimation = {
 let kickSensorTriggered = false;
 let kickSensorUsed = false;
 let parachuteSensorTriggered = false;
+let parachuteSensorUsed = false;
   
 const kickLetterRotations =
   Array.from({ length: 20 }, () => Array(12).fill(0));
@@ -1143,6 +1144,7 @@ function checkKickSensor() {
 function checkParachuteSensor() {
   if (
     parachuteSensorTriggered ||
+    parachuteSensorUsed ||
     frameH !== targetWord?.length ||
     ![10, 8, 6, 4].includes(frameH) ||
     !targetWord
@@ -1178,7 +1180,7 @@ function checkParachuteSensor() {
   }
 
   parachuteSensorTriggered = true;
-
+  parachuteSensorUsed = true;
   return true;
 }
 
