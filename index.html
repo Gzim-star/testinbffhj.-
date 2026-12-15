@@ -3729,14 +3729,13 @@ if (
 }
     // FALLSCHIRM – passenden Spieler-Buchstaben erkennen
   if (
-    getIllusionRound() === 1 &&
+    getIllusionRound() === 9 &&
     parachuteSensorTriggered &&
     parachuteSensorUsed &&
     targetWord &&
     player.letter === targetWord[0]
   ) {
     player.parachuteActive = true;
-    parachuteSensorTriggered = false;
   }
   
   player.pos.y = 0;
