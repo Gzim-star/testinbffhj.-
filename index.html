@@ -703,14 +703,61 @@ function playWrongSound() {
   osc.start(now);
   osc.stop(now + 0.13);
 }  
-
 /* ===== WORDFALL BACKGROUND MUSIC ===== */
-
 /* ===== WORDFALL BACKGROUND MUSIC V2 ===== */
+
+/* ===== WORDFALL BACKGROUND MUSIC V3 ===== */
 
 let wordFallMusicMaster = null;
 let wordFallMusicStarted = false;
-let wordFallMusicOscillators = [];
+let wordFallMusicTimer = null;
+let wordFallMusicStep = 0;
+
+const wordFallMusicChords = [
+  [174.61, 220.00, 261.63],
+  [146.83, 196.00, 246.94],
+  [164.81, 207.65, 261.63],
+  [130.81, 196.00, 233.08]
+];
+
+function playWordFallChord() {
+  if (!audioCtx || !wordFallMusicMaster) return;
+  if (audioCtx.state !== "running") return;
+
+  const now = audioCtx.currentTime;
+  const chord = wordFallMusicChords[wordFallMusicStep];
+
+  chord.forEach((frequency, index) => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+    const filter = audioCtx.createBiquadFilter();
+
+    osc.type = "sine";
+    osc.frequency.value = frequency;
+
+    filter.type = "lowpass";
+    filter.frequency.value = 1100;
+
+    const volume = index === 0 ? 0.012 : 0.009;
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.exponentialRampToValueAtTime(volume, now + 0.8);
+    gain.gain.setValueAtTime(volume, now + 2.0);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + 3.1);
+
+    osc.connect(filter);
+    filter.connect(gain);
+    gain.connect(wordFallMusicMaster);
+
+    osc.start(now);
+    osc.stop(now + 3.2);
+  });
+
+  wordFallMusicStep =
+    (wordFallMusicStep + 1) % wordFallMusicChords.length;
+
+  wordFallMusicTimer = setTimeout(playWordFallChord, 3400);
+}
 
 function startWordFallMusic() {
   if (!audioCtx) return;
@@ -719,50 +766,37 @@ function startWordFallMusic() {
     wordFallMusicMaster = audioCtx.createGain();
     wordFallMusicMaster.gain.value = 0;
     wordFallMusicMaster.connect(audioCtx.destination);
-
-    const notes = [
-      { frequency: 174.61, volume: 0.018 },
-      { frequency: 261.63, volume: 0.012 },
-      { frequency: 349.23, volume: 0.008 }
-    ];
-
-    notes.forEach(note => {
-      const osc = audioCtx.createOscillator();
-      const gain = audioCtx.createGain();
-
-      osc.type = "sine";
-      osc.frequency.value = note.frequency;
-
-      gain.gain.value = note.volume;
-
-      osc.connect(gain);
-      gain.connect(wordFallMusicMaster);
-      osc.start();
-
-      wordFallMusicOscillators.push(osc);
-    });
-
     wordFallMusicStarted = true;
   }
 
+  if (wordFallMusicTimer !== null) return;
+
   wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
   wordFallMusicMaster.gain.setTargetAtTime(
-    0.7,
+    0.8,
     audioCtx.currentTime,
-    2.5
+    1.5
   );
+
+  playWordFallChord();
 }
 
 function pauseWordFallMusic() {
   if (!audioCtx || !wordFallMusicMaster) return;
 
+  if (wordFallMusicTimer !== null) {
+    clearTimeout(wordFallMusicTimer);
+    wordFallMusicTimer = null;
+  }
+
   wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
   wordFallMusicMaster.gain.setTargetAtTime(
     0,
     audioCtx.currentTime,
-    0.3
+    0.2
   );
 }
+
 
 
 /* ===== DICTIONARY ===== */
