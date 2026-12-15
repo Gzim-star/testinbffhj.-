@@ -703,6 +703,65 @@ function playWrongSound() {
   osc.start(now);
   osc.stop(now + 0.13);
 }  
+
+/* ===== WORDFALL BACKGROUND MUSIC ===== */
+
+let wordFallMusicMaster = null;
+let wordFallMusicStarted = false;
+let wordFallMusicOscillators = [];
+
+function startWordFallMusic() {
+  if (!audioCtx) return;
+
+  // Musik nur einmal erzeugen
+  if (!wordFallMusicStarted) {
+    wordFallMusicMaster = audioCtx.createGain();
+    wordFallMusicMaster.gain.setValueAtTime(0, audioCtx.currentTime);
+    wordFallMusicMaster.connect(audioCtx.destination);
+
+    const notes = [
+      { frequency: 55, volume: 0.35 },
+      { frequency: 82.41, volume: 0.20 },
+      { frequency: 110, volume: 0.10 }
+    ];
+
+    notes.forEach(note => {
+      const oscillator = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+
+      oscillator.type = 'sine';
+      oscillator.frequency.value = note.frequency;
+      gain.gain.value = note.volume;
+
+      oscillator.connect(gain);
+      gain.connect(wordFallMusicMaster);
+      oscillator.start();
+
+      wordFallMusicOscillators.push(oscillator);
+    });
+
+    wordFallMusicStarted = true;
+  }
+
+  wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+  wordFallMusicMaster.gain.setTargetAtTime(
+    0.045,
+    audioCtx.currentTime,
+    1.2
+  );
+}
+
+function pauseWordFallMusic() {
+  if (!audioCtx || !wordFallMusicMaster) return;
+
+  wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+  wordFallMusicMaster.gain.setTargetAtTime(
+    0,
+    audioCtx.currentTime,
+    0.15
+  );
+}
+
 /* ===== DICTIONARY ===== */
 const WORDS = [
 // 10-Buchstaben-Wörter
@@ -4845,6 +4904,8 @@ function pauseGame() {
 
   pauseManagedTimers();
 
+  pauseWordFallMusic();
+  
   updateStartPauseButton();
 }
 
@@ -4867,6 +4928,8 @@ function resumeGame() {
 
   resumeManagedTimers();
 
+  startWordFallMusic();
+  
   updateStartPauseButton();
 }
 
@@ -4918,6 +4981,8 @@ function startGame() {
   gamePaused = false;
   gameRunning = true;
   gameHasStarted = true;
+
+  startWordFallMusic();
   
   resetPlayer();
   newTargetWord();
@@ -4948,6 +5013,8 @@ kickAnimation.kicker = null;
     resumeManagedTimers();
   }
   initAudio();
+
+  startWordFallMusic();
   
   wrongCount = 0;
   updateWrongPoints();
