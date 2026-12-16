@@ -704,7 +704,7 @@ function playWrongSound() {
   osc.stop(now + 0.13);
 }  
 
-/* ===== WORDFALL DIGITAL ARCADE MUSIC V20 ===== */
+/* ===== WORDFALL DIGITAL ARCADE MUSIC V21 ===== */
 
 let wordFallMusicMaster = null;
 let wordFallMusicTimer = null;
@@ -736,6 +736,7 @@ function startWordFallMusic() {
     const now = audioCtx.currentTime;
     const frequency = melody[wordFallMusicStep];
 
+    // V20-Melodie
     if (frequency > 0) {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -757,6 +758,26 @@ function startWordFallMusic() {
 
       osc.start(now);
       osc.stop(now + 0.2);
+    }
+
+    // Neuer tiefer Arcade-Bass
+    if (wordFallMusicStep % 4 === 0) {
+      const bass = audioCtx.createOscillator();
+      const bassGain = audioCtx.createGain();
+
+      bass.type = "sine";
+      bass.frequency.setValueAtTime(95, now);
+      bass.frequency.exponentialRampToValueAtTime(42, now + 0.22);
+
+      bassGain.gain.setValueAtTime(0.0001, now);
+      bassGain.gain.exponentialRampToValueAtTime(0.16, now + 0.015);
+      bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+
+      bass.connect(bassGain);
+      bassGain.connect(audioCtx.destination);
+
+      bass.start(now);
+      bass.stop(now + 0.3);
     }
 
     wordFallMusicStep = (wordFallMusicStep + 1) % melody.length;
