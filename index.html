@@ -717,7 +717,14 @@ const wordFallPianoNotes = [
   659.25, 587.33, 493.88, 392.00
 ];
 
-function playWordFallPianoNote(frequency) {
+const wordFallPianoBass = [
+  130.81, 98.00,
+  110.00, 87.31,
+  130.81, 110.00,
+  98.00, 130.81
+];
+
+function playWordFallPianoNote(frequency, volume = 0.055) {
   if (!audioCtx || audioCtx.state !== "running") return;
 
   const now = audioCtx.currentTime;
@@ -733,7 +740,7 @@ function playWordFallPianoNote(frequency) {
   filter.frequency.setValueAtTime(2600, now);
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.055, now + 0.008);
+  gain.gain.exponentialRampToValueAtTime(volume, now + 0.008);
   gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
 
   osc.connect(filter);
