@@ -5006,33 +5006,41 @@ kickAnimation.kicker = null;
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
+
 const wordFallDropPianoNotes = {
-  A: 440.00,
-  B: 493.88,
-  C: 523.25,
-  D: 587.33,
-  E: 659.25,
-  F: 698.46,
-  G: 783.99,
-  H: 130.81,
-  I: 138.59,
-  J: 146.83,
-  K: 155.56,
-  L: 164.81,
-  M: 174.61,
-  N: 185.00,
-  O: 196.00,
-  P: 207.65,
-  Q: 220.00,
-  R: 233.08,
-  S: 246.94,
-  T: 261.63,
-  U: 277.18,
-  V: 293.66,
-  W: 311.13,
-  X: 329.63,
-  Y: 349.23,
-  Z: 369.99
+  // OKTAVE 1
+  A: 261.63, // C4
+  B: 293.66, // D4
+  C: 329.63, // E4
+  D: 349.23, // F4
+  E: 392.00, // G4
+  F: 440.00, // A4
+  G: 493.88, // H4
+
+  // OKTAVE 2
+  H: 523.25, // C5
+  I: 587.33, // D5
+  J: 659.25, // E5
+  K: 698.46, // F5
+  L: 783.99, // G5
+  M: 880.00, // A5
+  N: 987.77, // H5
+
+  // OKTAVE 3
+  O: 1046.50, // C6
+  P: 1174.66, // D6
+  Q: 1318.51, // E6
+  R: 1396.91, // F6
+  S: 1567.98, // G6
+  T: 1760.00, // A6
+  U: 1975.53, // H6
+
+  // OKTAVE 4
+  V: 2093.00, // C7
+  W: 2349.32, // D7
+  X: 2637.02, // E7
+  Y: 2793.83, // F7
+  Z: 3135.96  // G7
 };
 
 function playWordFallDropPiano() {
@@ -5056,7 +5064,7 @@ function playWordFallDropPiano() {
   const gain = audio.createGain();
 
 const frequency =
-  wordFallDropPianoNotes[player.letter] || 440;
+  wordFallDropPianoNotes[player.letter] || 261.63;
 
   oscillator.type = 'triangle';
   oscillator.frequency.setValueAtTime(
