@@ -5025,14 +5025,23 @@ const wordFallDropPianoNotes = {
 };
 
 /* H–Z: DAS KOMPLETTE 88-TASTEN-PIANO */
-
 const wordFallPianoUniverseNotes = [];
 
+const originalFrequencies =
+  Object.values(wordFallDropPianoNotes);
+
 for (let midi = 21; midi <= 108; midi++) {
-  wordFallPianoUniverseNotes.push(
-    440 * Math.pow(2, (midi - 69) / 12)
-  );
+
+  const frequency =
+    440 * Math.pow(2, (midi - 69) / 12);
+
+  if (!originalFrequencies.some(
+    original => Math.abs(original - frequency) < 0.01
+  )) {
+    wordFallPianoUniverseNotes.push(frequency);
+  }
 }
+
 
 
 function playWordFallDropPiano() {
