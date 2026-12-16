@@ -711,37 +711,39 @@ let wordFallMusicTimer = null;
 let wordFallMusicPlaying = false;
 let wordFallMusicStep = 0;
 
-/* VOICE 1 – FUTURE LEAD */
+
+/* VOICE 1 – MAIN MELODY A-G */
 const wordFallPianoNotes = [
-  440.00, 523.25, 659.25, 587.33,
-  523.25, 440.00, 392.00, 440.00,
-  523.25, 659.25, 783.99, 659.25,
-  587.33, 523.25, 440.00, 392.00
+  440.00, 493.88, 523.25, 587.33,
+  659.25, 698.46, 783.99, 698.46,
+  659.25, 587.33, 523.25, 493.88,
+  440.00, 523.25, 587.33, 440.00
 ];
 
-/* VOICE 2 – DEEP BASS */
+/* VOICE 2 – BASS */
 const wordFallPianoBass = [
-  110.00, 0, 110.00, 0,
-  98.00, 0, 130.81, 0,
-  110.00, 0, 146.83, 0,
-  98.00, 0, 130.81, 0
+  110.00, 130.81,
+  146.83, 110.00,
+  130.81, 98.00,
+  110.00, 130.81
 ];
 
-/* VOICE 3 – ELECTRONIC HARMONY */
+/* VOICE 3 – ACCENT */
 const wordFallPianoAccent = [
-  659.25, 0, 587.33, 0,
-  698.46, 0, 659.25, 0,
+  659.25, 0, 698.46, 0,
   783.99, 0, 698.46, 0,
-  659.25, 0, 587.33, 0
+  659.25, 0, 587.33, 0,
+  523.25, 0, 587.33, 0
 ];
 
-/* VOICE 4 – FUTURE PULSE */
+/* VOICE 4 – FOURTH */
 const wordFallPianoFourth = [
-  0, 880.00, 0, 0,
-  0, 784.00, 0, 0,
-  0, 987.77, 0, 0,
-  0, 880.00, 0, 0
+  0, 783.99, 0, 880.00,
+  0, 783.99, 0, 698.46,
+  0, 659.25, 0, 698.46,
+  0, 587.33, 0, 523.25
 ];
+
 
 function playWordFallPianoNote(
   frequency,
