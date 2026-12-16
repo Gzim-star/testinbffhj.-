@@ -2722,10 +2722,24 @@ function trySAcrobatStep() {
 
   return true;
 }
-// ===== WORDFALL LETTER FALL SOUND =====
+
+// ===== WORDFALL LETTER FALL SOUND – V20 =====
 
 function playLetterFallSound() {
   if (!audioCtx || audioCtx.state !== "running") return;
+
+  const v20Notes = [
+    880, 0, 1046, 0,
+    988, 1174, 0, 1318,
+    1046, 0, 1174, 0,
+    1396, 1174, 988, 0
+  ];
+
+  const frequency = v20Notes[wordFallMusicStep];
+  wordFallMusicStep = (wordFallMusicStep + 1) % v20Notes.length;
+
+  // V20-Pause: kein Ton bei 0
+  if (frequency === 0) return;
 
   const now = audioCtx.currentTime;
 
@@ -2733,27 +2747,22 @@ function playLetterFallSound() {
   const gain = audioCtx.createGain();
   const filter = audioCtx.createBiquadFilter();
 
-  osc.type = "sine";
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(frequency, now);
 
-  const v20Notes = [880, 1046, 988, 1174, 1318, 1046, 1174, 1396];
-const letterTone = v20Notes[wordFallMusicStep % v20Notes.length];
-
-osc.frequency.setValueAtTime(letterTone, now);
-  osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
-
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(2200, now);
+  filter.type = "highpass";
+  filter.frequency.setValueAtTime(700, now);
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.035, now + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.14);
+  gain.gain.exponentialRampToValueAtTime(0.018, now + 0.012);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
 
   osc.connect(filter);
   filter.connect(gain);
   gain.connect(audioCtx.destination);
 
   osc.start(now);
-  osc.stop(now + 0.15);
+  osc.stop(now + 0.2);
 }
 
 function drop() {
