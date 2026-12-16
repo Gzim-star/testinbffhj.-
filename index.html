@@ -2722,11 +2722,41 @@ function trySAcrobatStep() {
 
   return true;
 }
+
+// ===== WORDFALL LETTER FALL SOUND =====
+function playLetterFallSound() {
+  if (!audioCtx || audioCtx.state !== "running") return;
+
+  const now = audioCtx.currentTime;
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(620, now);
+  osc.frequency.exponentialRampToValueAtTime(420, now + 0.055);
+
+  filter.type = "highpass";
+  filter.frequency.setValueAtTime(900, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.018, now + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.075);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start(now);
+  osc.stop(now + 0.08);
+}
+
+  
 function drop() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
-  
+  playLetterFallSound();
 // M/W-SALTO-SENSOR – 2 FELDER VOR LANDUNG
 if (checkMWSaltoSensor()) return;
 
@@ -5084,6 +5114,7 @@ function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
+  playLetterFallSound();
   if (getIllusionRound() === 9) {
 
     createIllusion9DropGroup();
