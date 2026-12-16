@@ -2856,64 +2856,11 @@ function trySAcrobatStep() {
   return true;
 }
 
-/* ===== WORDFALL LETTER FLIGHT SOUND V21 ===== */
-
-function playLetterFallSound() {
-  if (!audioCtx || audioCtx.state !== "running") return;
-
-  const v20Notes = [
-    880, 0, 1046, 0,
-    988, 1174, 0, 1318,
-    1046, 0, 1174, 0,
-    1396, 1174, 988, 0
-  ];
-
-  const frequency = v20Notes[wordFallMusicStep];
-  wordFallMusicStep = (wordFallMusicStep + 1) % v20Notes.length;
-
-  if (frequency === 0) return;
-
-  const now = audioCtx.currentTime;
-
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  const filter = audioCtx.createBiquadFilter();
-
-  osc.type = "triangle";
-
-  // Kleiner Flugimpuls
-  osc.frequency.setValueAtTime(frequency * 0.72, now);
-  osc.frequency.exponentialRampToValueAtTime(
-    frequency,
-    now + 0.07
-  );
-  osc.frequency.exponentialRampToValueAtTime(
-    frequency * 0.88,
-    now + 0.22
-  );
-
-  filter.type = "highpass";
-  filter.frequency.setValueAtTime(500, now);
-  filter.frequency.linearRampToValueAtTime(1600, now + 0.07);
-  filter.frequency.linearRampToValueAtTime(700, now + 0.22);
-
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.022, now + 0.025);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
-
-  osc.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
-
-  osc.start(now);
-  osc.stop(now + 0.25);
-}
-
 function drop() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
-  playLetterFallSound();
+  
 // M/W-SALTO-SENSOR – 2 FELDER VOR LANDUNG
 if (checkMWSaltoSensor()) return;
 
@@ -5271,7 +5218,6 @@ function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
-  playLetterFallSound();
   if (getIllusionRound() === 9) {
 
     createIllusion9DropGroup();
