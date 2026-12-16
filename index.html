@@ -5006,6 +5006,9 @@ kickAnimation.kicker = null;
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
+
+/* A–G: DEINE ORIGINALTÖNE */
+
 const wordFallDropPianoNotes = {
   A: 440.00,
   B: 493.88,
@@ -5013,27 +5016,19 @@ const wordFallDropPianoNotes = {
   D: 587.33,
   E: 659.25,
   F: 698.46,
-  G: 783.99,
-  H: 130.81,
-  I: 138.59,
-  J: 146.83,
-  K: 155.56,
-  L: 164.81,
-  M: 174.61,
-  N: 185.00,
-  O: 196.00,
-  P: 207.65,
-  Q: 220.00,
-  R: 233.08,
-  S: 246.94,
-  T: 261.63,
-  U: 277.18,
-  V: 293.66,
-  W: 311.13,
-  X: 329.63,
-  Y: 349.23,
-  Z: 369.99
+  G: 783.99
 };
+
+/* H–Z: DAS KOMPLETTE 88-TASTEN-PIANO */
+
+const wordFallPianoUniverseNotes = [];
+
+for (let midi = 21; midi <= 108; midi++) {
+  wordFallPianoUniverseNotes.push(
+    440 * Math.pow(2, (midi - 69) / 12)
+  );
+}
+
 
 function playWordFallDropPiano() {
 
@@ -5055,8 +5050,18 @@ function playWordFallDropPiano() {
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
+
+const letter = player.letter;
+
 const frequency =
-  wordFallDropPianoNotes[player.letter] || 440;
+  wordFallDropPianoNotes[letter] !== undefined
+    ? wordFallDropPianoNotes[letter]
+    : wordFallPianoUniverseNotes[
+        Math.floor(
+          Math.random() * wordFallPianoUniverseNotes.length
+        )
+      ];
+
 
   oscillator.type = 'triangle';
   oscillator.frequency.setValueAtTime(
