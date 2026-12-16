@@ -703,6 +703,85 @@ function playWrongSound() {
   osc.start(now);
   osc.stop(now + 0.13);
 }  
+
+/* ===== WORDFALL PIANO MUSIC V1 ===== */
+
+let wordFallMusicTimer = null;
+let wordFallMusicPlaying = false;
+let wordFallMusicStep = 0;
+
+const wordFallPianoNotes = [
+  523.25, 659.25, 783.99, 659.25,
+  587.33, 698.46, 880.00, 698.46,
+  523.25, 659.25, 783.99, 1046.50,
+  880.00, 783.99, 659.25, 587.33
+];
+
+function playWordFallPianoNote(frequency) {
+  if (!audioCtx || audioCtx.state !== "running") return;
+
+  const now = audioCtx.currentTime;
+
+  const osc = audioCtx.createOscillator();
+  const gain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+
+  osc.type = "triangle";
+  osc.frequency.setValueAtTime(frequency, now);
+
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(2600, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(0.055, now + 0.008);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  osc.start(now);
+  osc.stop(now + 0.8);
+}
+
+function startWordFallMusic() {
+  if (wordFallMusicPlaying) return;
+
+  initAudio();
+
+  if (!audioCtx) return;
+
+  audioCtx.resume().then(() => {
+    if (wordFallMusicPlaying) return;
+
+    wordFallMusicPlaying = true;
+
+    function nextNote() {
+      if (!wordFallMusicPlaying) return;
+
+      const frequency = wordFallPianoNotes[wordFallMusicStep];
+
+      playWordFallPianoNote(frequency);
+
+      wordFallMusicStep =
+        (wordFallMusicStep + 1) % wordFallPianoNotes.length;
+
+      wordFallMusicTimer = setTimeout(nextNote, 420);
+    }
+
+    nextNote();
+  }).catch(error => console.log("Word Fall Musik:", error));
+}
+
+function pauseWordFallMusic() {
+  wordFallMusicPlaying = false;
+
+  if (wordFallMusicTimer) {
+    clearTimeout(wordFallMusicTimer);
+    wordFallMusicTimer = null;
+  }
+}
+
 /* ===== DICTIONARY ===== */
 const WORDS = [
 // 10-Buchstaben-Wörter
@@ -4845,6 +4924,8 @@ function pauseGame() {
 
   pauseManagedTimers();
 
+  pauseWordFallMusic();
+  
   updateStartPauseButton();
 }
 
@@ -4867,6 +4948,8 @@ function resumeGame() {
 
   resumeManagedTimers();
 
+  startWordFallMusic();
+  
   updateStartPauseButton();
 }
 
@@ -4874,6 +4957,9 @@ function startGame() {
 
   initAudio();
 
+  if (!gameHasStarted) {
+    startWordFallMusic();
+  }
   // Laufendes Spiel pausieren
   if (gameRunning) {
     pauseGame();
@@ -4948,6 +5034,9 @@ kickAnimation.kicker = null;
     resumeManagedTimers();
   }
   initAudio();
+  
+  pauseWordFallMusic();
+  startWordFallMusic();
   
   wrongCount = 0;
   updateWrongPoints();
