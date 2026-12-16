@@ -710,36 +710,39 @@ let wordFallMusicPlaying = false;
 let wordFallMusicStep = 0;
 
 
+/* VOICE 1 – MAIN */
 const wordFallPianoNotes = [
-  440.00, 523.25, 587.33, 659.25,
-  587.33, 493.88, 523.25, 440.00,
-  392.00, 440.00, 523.25, 587.33,
-  523.25, 493.88, 440.00, 392.00
+  523.25, 440.00, 587.33, 493.88,
+  659.25, 523.25, 440.00, 587.33,
+  493.88, 392.00, 523.25, 440.00,
+  587.33, 493.88, 659.25, 440.00
 ];
 
-/* VOICE 2 – SOFT BASS */
+/* VOICE 2 – BASS */
 const wordFallPianoBass = [
+  130.81, 0,
   98.00, 0,
-  87.31, 0,
   110.00, 0,
-  98.00, 0
+  146.83, 0
 ];
 
-/* VOICE 3 – GENTLE HARMONY */
+/* VOICE 3 – ACCENT */
 const wordFallPianoAccent = [
-  523.25, 0, 440.00, 0,
-  493.88, 0, 392.00, 0,
-  523.25, 0, 493.88, 0,
-  440.00, 0, 392.00, 0
+  698.46, 0, 587.33, 0,
+  659.25, 0, 523.25, 0,
+  698.46, 0, 493.88, 0,
+  587.33, 0, 659.25, 0
 ];
 
-/* VOICE 4 – SOFT ECHO */
+/* VOICE 4 – ECHO */
 const wordFallPianoFourth = [
-  0, 587.33, 0, 523.25,
-  0, 523.25, 0, 440.00,
-  0, 587.33, 0, 523.25,
-  0, 493.88, 0, 440.00
+  0, 659.25, 0, 783.99,
+  0, 587.33, 0, 698.46,
+  0, 523.25, 0, 659.25,
+  0, 698.46, 0, 587.33
 ];
+
+
 
 function playWordFallPianoNote(frequency, volume = 0.055, delay = 0) {
   if (!audioCtx || audioCtx.state !== "running") return;
