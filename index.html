@@ -704,69 +704,63 @@ function playWrongSound() {
   osc.stop(now + 0.13);
 }  
 
-/* ===== WORDFALL FUTURISTIC MUSIC V18 ===== */
+/* ===== WORDFALL FUTURISTIC MUSIC V19 ===== */
 
 let wordFallMusicMaster = null;
 let wordFallMusicTimer = null;
 let wordFallMusicPlaying = false;
 let wordFallMusicStep = 0;
 
-function playWordFallDeepTone(frequency, volume, duration) {
+function playWordFallArcadeTone(frequency, volume, duration) {
   const now = audioCtx.currentTime;
 
   const osc = audioCtx.createOscillator();
   const filter = audioCtx.createBiquadFilter();
   const gain = audioCtx.createGain();
 
-  osc.type = "sawtooth";
+  osc.type = "square";
   osc.frequency.setValueAtTime(frequency, now);
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(240, now);
-  filter.Q.value = 0.5;
+  filter.frequency.value = 1400;
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(volume, now + 0.04);
-  gain.gain.setTargetAtTime(0.0001, now + duration * 0.5, 0.12);
+  gain.gain.linearRampToValueAtTime(volume, now + 0.008);
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + duration
+  );
 
   osc.connect(filter);
   filter.connect(gain);
   gain.connect(wordFallMusicMaster);
 
   osc.start(now);
-  osc.stop(now + duration);
+  osc.stop(now + duration + 0.02);
 }
 
 function playWordFallMusicLoop() {
   if (!audioCtx || !wordFallMusicPlaying) return;
 
-  const bassPattern = [
-    55, 55, 65.4, 55,
-    73.4, 65.4, 55, 49
+  const pattern = [
+    220, 0, 330, 0,
+    262, 0, 392, 0,
+    294, 0, 440, 0,
+    330, 0, 392, 0
   ];
 
-  const step = wordFallMusicStep;
+  const note = pattern[wordFallMusicStep];
 
-  // Tiefer futuristischer Grundpuls
-  if (step % 2 === 0) {
-    playWordFallDeepTone(
-      bassPattern[step % bassPattern.length],
-      0.055,
-      0.38
-    );
+  if (note > 0) {
+    playWordFallArcadeTone(note, 0.012, 0.11);
   }
 
-  // Tiefer rhythmischer Akzent
-  if (step % 4 === 0) {
-    playWordFallDeepTone(82.4, 0.035, 0.16);
-  }
-
-  wordFallMusicStep = (step + 1) % 8;
+  wordFallMusicStep = (wordFallMusicStep + 1) % pattern.length;
 
   wordFallMusicTimer = setTimeout(() => {
     wordFallMusicTimer = null;
     playWordFallMusicLoop();
-  }, 300);
+  }, 180);
 }
 
 function startWordFallMusic() {
