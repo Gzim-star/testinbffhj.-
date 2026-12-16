@@ -2650,7 +2650,6 @@ function trySAcrobatStep() {
 
   return true;
 }
-
 function drop() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
@@ -4846,8 +4845,6 @@ function pauseGame() {
 
   pauseManagedTimers();
 
-  pauseWordFallMusic();
-  
   updateStartPauseButton();
 }
 
@@ -4870,8 +4867,6 @@ function resumeGame() {
 
   resumeManagedTimers();
 
-  startWordFallMusic();
-  
   updateStartPauseButton();
 }
 
@@ -4923,7 +4918,7 @@ function startGame() {
   gamePaused = false;
   gameRunning = true;
   gameHasStarted = true;
-
+  
   resetPlayer();
   newTargetWord();
   
@@ -4953,7 +4948,7 @@ kickAnimation.kicker = null;
     resumeManagedTimers();
   }
   initAudio();
-
+  
   wrongCount = 0;
   updateWrongPoints();
   
