@@ -704,88 +704,69 @@ function playWrongSound() {
   osc.stop(now + 0.13);
 }  
 
-/* ===== WORDFALL FUTURISTIC GAME MUSIC V17 ===== */
+/* ===== WORDFALL FUTURISTIC MUSIC V18 ===== */
 
 let wordFallMusicMaster = null;
 let wordFallMusicTimer = null;
 let wordFallMusicPlaying = false;
 let wordFallMusicStep = 0;
 
-const wordFallMelody = [
-  310, null, 370, 415,
-  null, 370, 330, null,
-  390, null, 460, 415,
-  null, 390, 370, null
-];
-
-const wordFallBass = [
-  82, 98, 110, 98
-];
-
-function playWordFallNote(frequency, volume, duration, type) {
+function playWordFallDeepTone(frequency, volume, duration) {
   const now = audioCtx.currentTime;
 
   const osc = audioCtx.createOscillator();
   const filter = audioCtx.createBiquadFilter();
   const gain = audioCtx.createGain();
 
-  osc.type = type;
-
+  osc.type = "sawtooth";
   osc.frequency.setValueAtTime(frequency, now);
-  osc.frequency.exponentialRampToValueAtTime(
-    frequency * 0.94,
-    now + duration
-  );
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(1000, now);
-  filter.Q.value = 0.7;
+  filter.frequency.setValueAtTime(240, now);
+  filter.Q.value = 0.5;
 
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.linearRampToValueAtTime(volume, now + 0.04);
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + duration
-  );
+  gain.gain.setTargetAtTime(0.0001, now + duration * 0.5, 0.12);
 
   osc.connect(filter);
   filter.connect(gain);
   gain.connect(wordFallMusicMaster);
 
   osc.start(now);
-  osc.stop(now + duration + 0.03);
+  osc.stop(now + duration);
 }
 
 function playWordFallMusicLoop() {
   if (!audioCtx || !wordFallMusicPlaying) return;
 
+  const bassPattern = [
+    55, 55, 65.4, 55,
+    73.4, 65.4, 55, 49
+  ];
+
   const step = wordFallMusicStep;
 
-  const note = wordFallMelody[step];
-
-  if (note !== null) {
-    playWordFallNote(note, 0.025, 0.28, "triangle");
+  // Tiefer futuristischer Grundpuls
+  if (step % 2 === 0) {
+    playWordFallDeepTone(
+      bassPattern[step % bassPattern.length],
+      0.055,
+      0.38
+    );
   }
 
+  // Tiefer rhythmischer Akzent
   if (step % 4 === 0) {
-    const bassNote = wordFallBass[
-      Math.floor(step / 4) % wordFallBass.length
-    ];
-
-    playWordFallNote(bassNote, 0.018, 0.32, "triangle");
+    playWordFallDeepTone(82.4, 0.035, 0.16);
   }
 
-  // Dezente digitale Bewegung im Correct/Wrong-Klangcharakter
-  if (step % 4 === 2) {
-    playWordFallNote(420, 0.004, 0.10, "triangle");
-  }
-
-  wordFallMusicStep = (step + 1) % 16;
+  wordFallMusicStep = (step + 1) % 8;
 
   wordFallMusicTimer = setTimeout(() => {
     wordFallMusicTimer = null;
     playWordFallMusicLoop();
-  }, 240);
+  }, 300);
 }
 
 function startWordFallMusic() {
