@@ -704,8 +704,7 @@ function playWrongSound() {
   osc.stop(now + 0.13);
 }  
 
-
-/* ===== WORDFALL FUTURISTIC GAME MUSIC V16 ===== */
+/* ===== WORDFALL FUTURISTIC GAME MUSIC V17 ===== */
 
 let wordFallMusicMaster = null;
 let wordFallMusicTimer = null;
@@ -713,14 +712,14 @@ let wordFallMusicPlaying = false;
 let wordFallMusicStep = 0;
 
 const wordFallMelody = [
-  523, null, 659, 784,
-  null, 659, 587, null,
-  698, null, 880, 784,
-  null, 698, 659, null
+  310, null, 370, 415,
+  null, 370, 330, null,
+  390, null, 460, 415,
+  null, 390, 370, null
 ];
 
 const wordFallBass = [
-  131, 147, 165, 147
+  82, 98, 110, 98
 ];
 
 function playWordFallNote(frequency, volume, duration, type) {
@@ -731,13 +730,19 @@ function playWordFallNote(frequency, volume, duration, type) {
   const gain = audioCtx.createGain();
 
   osc.type = type;
+
   osc.frequency.setValueAtTime(frequency, now);
+  osc.frequency.exponentialRampToValueAtTime(
+    frequency * 0.94,
+    now + duration
+  );
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(2200, now);
+  filter.frequency.setValueAtTime(1000, now);
+  filter.Q.value = 0.7;
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(volume, now + 0.018);
+  gain.gain.linearRampToValueAtTime(volume, now + 0.04);
   gain.gain.exponentialRampToValueAtTime(
     0.0001,
     now + duration
@@ -756,20 +761,23 @@ function playWordFallMusicLoop() {
 
   const step = wordFallMusicStep;
 
-  // Hauptmelodie
   const note = wordFallMelody[step];
 
   if (note !== null) {
-    playWordFallNote(note, 0.022, 0.20, "triangle");
+    playWordFallNote(note, 0.025, 0.28, "triangle");
   }
 
-  // Kurzer elektronischer Grundpuls
   if (step % 4 === 0) {
     const bassNote = wordFallBass[
       Math.floor(step / 4) % wordFallBass.length
     ];
 
-    playWordFallNote(bassNote, 0.012, 0.16, "sine");
+    playWordFallNote(bassNote, 0.018, 0.32, "triangle");
+  }
+
+  // Dezente digitale Bewegung im Correct/Wrong-Klangcharakter
+  if (step % 4 === 2) {
+    playWordFallNote(420, 0.004, 0.10, "triangle");
   }
 
   wordFallMusicStep = (step + 1) % 16;
