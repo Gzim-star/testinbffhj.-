@@ -704,116 +704,75 @@ function playWrongSound() {
   osc.stop(now + 0.13);
 }  
 
-/* ===== WORDFALL FUTURISTIC MUSIC V19 ===== */
+/* ===== WORDFALL DIGITAL ARCADE MUSIC V20 ===== */
 
 let wordFallMusicMaster = null;
 let wordFallMusicTimer = null;
 let wordFallMusicPlaying = false;
 let wordFallMusicStep = 0;
 
-function playWordFallArcadeTone(frequency, volume, duration) {
-  const now = audioCtx.currentTime;
-
-  const osc = audioCtx.createOscillator();
-  const filter = audioCtx.createBiquadFilter();
-  const gain = audioCtx.createGain();
-
-  osc.type = "square";
-  osc.frequency.setValueAtTime(frequency, now);
-
-  filter.type = "lowpass";
-  filter.frequency.value = 1400;
-
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(volume, now + 0.008);
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + duration
-  );
-
-  osc.connect(filter);
-  filter.connect(gain);
-  gain.connect(wordFallMusicMaster);
-
-  osc.start(now);
-  osc.stop(now + duration + 0.02);
-}
-
-function playWordFallMusicLoop() {
-  if (!audioCtx || !wordFallMusicPlaying) return;
-
-  const pattern = [
-    220, 0, 330, 0,
-    262, 0, 392, 0,
-    294, 0, 440, 0,
-    330, 0, 392, 0
-  ];
-
-  const note = pattern[wordFallMusicStep];
-
-  if (note > 0) {
-    playWordFallArcadeTone(note, 0.012, 0.11);
-  }
-
-  wordFallMusicStep = (wordFallMusicStep + 1) % pattern.length;
-
-  wordFallMusicTimer = setTimeout(() => {
-    wordFallMusicTimer = null;
-    playWordFallMusicLoop();
-  }, 700);
-}
-
 function startWordFallMusic() {
   if (!audioCtx || wordFallMusicPlaying) return;
 
+  if (audioCtx.state !== "running") {
+    audioCtx.resume().then(() => {
+      if (audioCtx.state === "running") startWordFallMusic();
+    }).catch(error => console.log("Audio:", error));
+    return;
+  }
+
   wordFallMusicPlaying = true;
 
-  audioCtx.resume().then(() => {
-    if (!wordFallMusicPlaying) return;
+  const melody = [
+    880, 0, 1046, 0,
+    988, 1174, 0, 1318,
+    1046, 0, 1174, 0,
+    1396, 1174, 988, 0
+  ];
 
-    if (!wordFallMusicMaster) {
-      wordFallMusicMaster = audioCtx.createGain();
-      wordFallMusicMaster.gain.value = 0;
-      wordFallMusicMaster.connect(audioCtx.destination);
+  function playStep() {
+    if (!wordFallMusicPlaying || !audioCtx) return;
+
+    const now = audioCtx.currentTime;
+    const frequency = melody[wordFallMusicStep];
+
+    if (frequency > 0) {
+      const osc = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const filter = audioCtx.createBiquadFilter();
+
+      osc.type = "triangle";
+      osc.frequency.setValueAtTime(frequency, now);
+
+      filter.type = "highpass";
+      filter.frequency.setValueAtTime(700, now);
+
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.018, now + 0.012);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+
+      osc.connect(filter);
+      filter.connect(gain);
+      gain.connect(audioCtx.destination);
+
+      osc.start(now);
+      osc.stop(now + 0.2);
     }
 
-    wordFallMusicMaster.gain.cancelScheduledValues(
-      audioCtx.currentTime
-    );
+    wordFallMusicStep = (wordFallMusicStep + 1) % melody.length;
+    wordFallMusicTimer = setTimeout(playStep, 700);
+  }
 
-    wordFallMusicMaster.gain.setTargetAtTime(
-      0.65,
-      audioCtx.currentTime,
-      0.5
-    );
-
-    playWordFallMusicLoop();
-
-  }).catch(error => {
-    console.log("Musik:", error);
-    wordFallMusicPlaying = false;
-  });
+  playStep();
 }
 
 function pauseWordFallMusic() {
   wordFallMusicPlaying = false;
 
-  if (wordFallMusicTimer !== null) {
+  if (wordFallMusicTimer) {
     clearTimeout(wordFallMusicTimer);
     wordFallMusicTimer = null;
   }
-
-  if (!audioCtx || !wordFallMusicMaster) return;
-
-  wordFallMusicMaster.gain.cancelScheduledValues(
-    audioCtx.currentTime
-  );
-
-  wordFallMusicMaster.gain.setTargetAtTime(
-    0,
-    audioCtx.currentTime,
-    0.2
-  );
 }
 
 /* ===== DICTIONARY ===== */
