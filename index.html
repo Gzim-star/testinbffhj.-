@@ -2856,7 +2856,7 @@ function trySAcrobatStep() {
   return true;
 }
 
-// ===== WORDFALL LETTER FALL SOUND – V20 =====
+/* ===== WORDFALL LETTER FLIGHT SOUND V21 ===== */
 
 function playLetterFallSound() {
   if (!audioCtx || audioCtx.state !== "running") return;
@@ -2871,7 +2871,6 @@ function playLetterFallSound() {
   const frequency = v20Notes[wordFallMusicStep];
   wordFallMusicStep = (wordFallMusicStep + 1) % v20Notes.length;
 
-  // V20-Pause: kein Ton bei 0
   if (frequency === 0) return;
 
   const now = audioCtx.currentTime;
@@ -2881,21 +2880,33 @@ function playLetterFallSound() {
   const filter = audioCtx.createBiquadFilter();
 
   osc.type = "triangle";
-  osc.frequency.setValueAtTime(frequency, now);
+
+  // Kleiner Flugimpuls
+  osc.frequency.setValueAtTime(frequency * 0.72, now);
+  osc.frequency.exponentialRampToValueAtTime(
+    frequency,
+    now + 0.07
+  );
+  osc.frequency.exponentialRampToValueAtTime(
+    frequency * 0.88,
+    now + 0.22
+  );
 
   filter.type = "highpass";
-  filter.frequency.setValueAtTime(700, now);
+  filter.frequency.setValueAtTime(500, now);
+  filter.frequency.linearRampToValueAtTime(1600, now + 0.07);
+  filter.frequency.linearRampToValueAtTime(700, now + 0.22);
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(0.018, now + 0.012);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+  gain.gain.exponentialRampToValueAtTime(0.022, now + 0.025);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
 
   osc.connect(filter);
   filter.connect(gain);
   gain.connect(audioCtx.destination);
 
   osc.start(now);
-  osc.stop(now + 0.2);
+  osc.stop(now + 0.25);
 }
 
 function drop() {
