@@ -704,57 +704,80 @@ function playWrongSound() {
   osc.stop(now + 0.13);
 }  
 
-/* ===== WORDFALL BACKGROUND MUSIC V15 ===== */
+
+/* ===== WORDFALL FUTURISTIC GAME MUSIC V16 ===== */
 
 let wordFallMusicMaster = null;
 let wordFallMusicTimer = null;
 let wordFallMusicPlaying = false;
 let wordFallMusicStep = 0;
 
-function playWordFallMusicLayer() {
-  if (!audioCtx || !wordFallMusicPlaying) return;
+const wordFallMelody = [
+  523, null, 659, 784,
+  null, 659, 587, null,
+  698, null, 880, 784,
+  null, 698, 659, null
+];
 
+const wordFallBass = [
+  131, 147, 165, 147
+];
+
+function playWordFallNote(frequency, volume, duration, type) {
   const now = audioCtx.currentTime;
 
   const osc = audioCtx.createOscillator();
   const filter = audioCtx.createBiquadFilter();
   const gain = audioCtx.createGain();
 
-  osc.type = "triangle";
-
-  const notes = [310, 370, 330, 415, 350, 390];
-  const base = notes[wordFallMusicStep % notes.length];
-
-  osc.frequency.setValueAtTime(base, now);
-  osc.frequency.linearRampToValueAtTime(
-    base * 1.035,
-    now + 1.4
-  );
+  osc.type = type;
+  osc.frequency.setValueAtTime(frequency, now);
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(1100, now);
-  filter.frequency.linearRampToValueAtTime(
-    650,
-    now + 1.5
-  );
+  filter.frequency.setValueAtTime(2200, now);
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.004, now + 0.5);
-  gain.gain.setTargetAtTime(0.0001, now + 1.2, 0.5);
+  gain.gain.linearRampToValueAtTime(volume, now + 0.018);
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + duration
+  );
 
   osc.connect(filter);
   filter.connect(gain);
   gain.connect(wordFallMusicMaster);
 
   osc.start(now);
-  osc.stop(now + 3);
+  osc.stop(now + duration + 0.03);
+}
 
-  wordFallMusicStep = (wordFallMusicStep + 1) % notes.length;
+function playWordFallMusicLoop() {
+  if (!audioCtx || !wordFallMusicPlaying) return;
+
+  const step = wordFallMusicStep;
+
+  // Hauptmelodie
+  const note = wordFallMelody[step];
+
+  if (note !== null) {
+    playWordFallNote(note, 0.022, 0.20, "triangle");
+  }
+
+  // Kurzer elektronischer Grundpuls
+  if (step % 4 === 0) {
+    const bassNote = wordFallBass[
+      Math.floor(step / 4) % wordFallBass.length
+    ];
+
+    playWordFallNote(bassNote, 0.012, 0.16, "sine");
+  }
+
+  wordFallMusicStep = (step + 1) % 16;
 
   wordFallMusicTimer = setTimeout(() => {
     wordFallMusicTimer = null;
-    playWordFallMusicLayer();
-  }, 1500);
+    playWordFallMusicLoop();
+  }, 240);
 }
 
 function startWordFallMusic() {
@@ -771,14 +794,18 @@ function startWordFallMusic() {
       wordFallMusicMaster.connect(audioCtx.destination);
     }
 
-    wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
-    wordFallMusicMaster.gain.setTargetAtTime(
-      0.7,
-      audioCtx.currentTime,
-      0.8
+    wordFallMusicMaster.gain.cancelScheduledValues(
+      audioCtx.currentTime
     );
 
-    playWordFallMusicLayer();
+    wordFallMusicMaster.gain.setTargetAtTime(
+      0.65,
+      audioCtx.currentTime,
+      0.5
+    );
+
+    playWordFallMusicLoop();
+
   }).catch(error => {
     console.log("Musik:", error);
     wordFallMusicPlaying = false;
@@ -795,7 +822,10 @@ function pauseWordFallMusic() {
 
   if (!audioCtx || !wordFallMusicMaster) return;
 
-  wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
+  wordFallMusicMaster.gain.cancelScheduledValues(
+    audioCtx.currentTime
+  );
+
   wordFallMusicMaster.gain.setTargetAtTime(
     0,
     audioCtx.currentTime,
