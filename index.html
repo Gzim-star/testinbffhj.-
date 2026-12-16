@@ -704,7 +704,7 @@ function playWrongSound() {
   osc.stop(now + 0.13);
 }  
 
-/* ===== WORDFALL DIGITAL ARCADE MUSIC V21 ===== */
+/* ===== WORDFALL FUTURISTIC BASS MUSIC V22 ===== */
 
 let wordFallMusicMaster = null;
 let wordFallMusicTimer = null;
@@ -723,11 +723,12 @@ function startWordFallMusic() {
 
   wordFallMusicPlaying = true;
 
+  // Neue Hintergrundmelodie – NICHT V20
   const melody = [
-    880, 0, 1046, 0,
-    988, 1174, 0, 1318,
-    1046, 0, 1174, 0,
-    1396, 1174, 988, 0
+    220, 0, 330, 0,
+    262, 0, 392, 0,
+    196, 0, 294, 0,
+    247, 330, 0, 440
   ];
 
   function playStep() {
@@ -736,48 +737,43 @@ function startWordFallMusic() {
     const now = audioCtx.currentTime;
     const frequency = melody[wordFallMusicStep];
 
-    // V20-Melodie
+    // Neue elektronische Melodie
     if (frequency > 0) {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
-      const filter = audioCtx.createBiquadFilter();
 
-      osc.type = "triangle";
+      osc.type = "sawtooth";
       osc.frequency.setValueAtTime(frequency, now);
 
-      filter.type = "highpass";
-      filter.frequency.setValueAtTime(700, now);
-
       gain.gain.setValueAtTime(0.0001, now);
-      gain.gain.exponentialRampToValueAtTime(0.018, now + 0.012);
-      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.19);
+      gain.gain.exponentialRampToValueAtTime(0.025, now + 0.015);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.24);
 
-      osc.connect(filter);
-      filter.connect(gain);
+      osc.connect(gain);
       gain.connect(audioCtx.destination);
 
       osc.start(now);
-      osc.stop(now + 0.2);
+      osc.stop(now + 0.25);
     }
 
-    // Neuer tiefer Arcade-Bass
+    // Tiefer Bass – BUM
     if (wordFallMusicStep % 4 === 0) {
       const bass = audioCtx.createOscillator();
       const bassGain = audioCtx.createGain();
 
       bass.type = "sine";
-      bass.frequency.setValueAtTime(95, now);
-      bass.frequency.exponentialRampToValueAtTime(42, now + 0.22);
+      bass.frequency.setValueAtTime(85, now);
+      bass.frequency.exponentialRampToValueAtTime(38, now + 0.24);
 
       bassGain.gain.setValueAtTime(0.0001, now);
-      bassGain.gain.exponentialRampToValueAtTime(0.16, now + 0.015);
-      bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.28);
+      bassGain.gain.exponentialRampToValueAtTime(0.20, now + 0.012);
+      bassGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.32);
 
       bass.connect(bassGain);
       bassGain.connect(audioCtx.destination);
 
       bass.start(now);
-      bass.stop(now + 0.3);
+      bass.stop(now + 0.33);
     }
 
     wordFallMusicStep = (wordFallMusicStep + 1) % melody.length;
