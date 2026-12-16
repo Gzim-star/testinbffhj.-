@@ -704,15 +704,14 @@ function playWrongSound() {
   osc.stop(now + 0.13);
 }  
 
-
-/* ===== WORDFALL BACKGROUND MUSIC V14 ===== */
+/* ===== WORDFALL BACKGROUND MUSIC V15 ===== */
 
 let wordFallMusicMaster = null;
 let wordFallMusicTimer = null;
 let wordFallMusicPlaying = false;
 let wordFallMusicStep = 0;
 
-function playWordFallDigitalPulse() {
+function playWordFallMusicLayer() {
   if (!audioCtx || !wordFallMusicPlaying) return;
 
   const now = audioCtx.currentTime;
@@ -723,36 +722,39 @@ function playWordFallDigitalPulse() {
 
   osc.type = "triangle";
 
-  // Weicher digitaler Klang, inspiriert vom Correct/Wrong-Sound
-  const frequencies = [420, 480, 390, 520];
-  const frequency = frequencies[wordFallMusicStep % 4];
+  const notes = [310, 370, 330, 415, 350, 390];
+  const base = notes[wordFallMusicStep % notes.length];
 
-  osc.frequency.setValueAtTime(frequency, now);
-  osc.frequency.exponentialRampToValueAtTime(
-    frequency * 0.82,
-    now + 0.35
+  osc.frequency.setValueAtTime(base, now);
+  osc.frequency.linearRampToValueAtTime(
+    base * 1.035,
+    now + 1.4
   );
 
-  filter.type = "highpass";
-  filter.frequency.value = 700;
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(1100, now);
+  filter.frequency.linearRampToValueAtTime(
+    650,
+    now + 1.5
+  );
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.008, now + 0.12);
-  gain.gain.setTargetAtTime(0.0001, now + 0.18, 0.25);
+  gain.gain.linearRampToValueAtTime(0.004, now + 0.5);
+  gain.gain.setTargetAtTime(0.0001, now + 1.2, 0.5);
 
   osc.connect(filter);
   filter.connect(gain);
   gain.connect(wordFallMusicMaster);
 
   osc.start(now);
-  osc.stop(now + 1.1);
+  osc.stop(now + 3);
 
-  wordFallMusicStep = (wordFallMusicStep + 1) % 4;
+  wordFallMusicStep = (wordFallMusicStep + 1) % notes.length;
 
   wordFallMusicTimer = setTimeout(() => {
     wordFallMusicTimer = null;
-    playWordFallDigitalPulse();
-  }, 1800);
+    playWordFallMusicLayer();
+  }, 1500);
 }
 
 function startWordFallMusic() {
@@ -769,18 +771,14 @@ function startWordFallMusic() {
       wordFallMusicMaster.connect(audioCtx.destination);
     }
 
-    wordFallMusicMaster.gain.cancelScheduledValues(
-      audioCtx.currentTime
-    );
-
+    wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
     wordFallMusicMaster.gain.setTargetAtTime(
       0.7,
       audioCtx.currentTime,
       0.8
     );
 
-    playWordFallDigitalPulse();
-
+    playWordFallMusicLayer();
   }).catch(error => {
     console.log("Musik:", error);
     wordFallMusicPlaying = false;
@@ -797,17 +795,13 @@ function pauseWordFallMusic() {
 
   if (!audioCtx || !wordFallMusicMaster) return;
 
-  wordFallMusicMaster.gain.cancelScheduledValues(
-    audioCtx.currentTime
-  );
-
+  wordFallMusicMaster.gain.cancelScheduledValues(audioCtx.currentTime);
   wordFallMusicMaster.gain.setTargetAtTime(
     0,
     audioCtx.currentTime,
     0.2
   );
 }
-
 
 /* ===== DICTIONARY ===== */
 const WORDS = [
