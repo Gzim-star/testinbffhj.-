@@ -770,6 +770,10 @@ function startWordFallMusic() {
 
       playWordFallPianoNote(frequency);
 
+      if (wordFallMusicStep % 2 === 0) {
+        const bassIndex = Math.floor(wordFallMusicStep / 2);
+         playWordFallPianoNote(wordFallPianoBass[bassIndex], 0.025);
+       }
       wordFallMusicStep =
         (wordFallMusicStep + 1) % wordFallPianoNotes.length;
 
