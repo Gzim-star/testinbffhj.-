@@ -724,6 +724,13 @@ const wordFallPianoBass = [
   98.00, 130.81
 ];
 
+const wordFallPianoAccent = [
+  659.25, 0, 587.33, 0,
+  523.25, 0, 698.46, 0,
+  659.25, 0, 783.99, 0,
+  587.33, 0, 523.25, 0
+];
+
 function playWordFallPianoNote(frequency, volume = 0.055) {
   if (!audioCtx || audioCtx.state !== "running") return;
 
@@ -774,6 +781,11 @@ function startWordFallMusic() {
         const bassIndex = Math.floor(wordFallMusicStep / 2);
          playWordFallPianoNote(wordFallPianoBass[bassIndex], 0.025);
        }
+       const accent = wordFallPianoAccent[wordFallMusicStep];
+
+      if (accent > 0) {
+       playWordFallPianoNote(accent, 0.018);
+      }
       wordFallMusicStep =
         (wordFallMusicStep + 1) % wordFallPianoNotes.length;
 
