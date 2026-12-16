@@ -703,124 +703,7 @@ function playWrongSound() {
   osc.start(now);
   osc.stop(now + 0.13);
 }  
-/* ===== WORDFALL PIANO MUSIC V1 ===== */
 
-let wordFallMusicTimer = null;
-let wordFallMusicPlaying = false;
-let wordFallMusicStep = 0;
-
-const wordFallPianoNotes = [
-  392.00, 493.88, 587.33, 659.25,
-  587.33, 523.25, 698.46, 659.25,
-  493.88, 587.33, 783.99, 659.25,
-  587.33, 493.88, 440.00, 392.00
-];
-
-/* VOICE 2 – BASS */
-const wordFallPianoBass = [
-  130.81, 0,
-  98.00, 0,
-  110.00, 0,
-  146.83, 0
-];
-
-/* VOICE 3 – ACCENT */
-const wordFallPianoAccent = [
-  698.46, 0, 587.33, 0,
-  659.25, 0, 523.25, 0,
-  698.46, 0, 493.88, 0,
-  587.33, 0, 659.25, 0
-];
-
-/* VOICE 4 – ECHO */
-const wordFallPianoFourth = [
-  0, 659.25, 0, 783.99,
-  0, 587.33, 0, 698.46,
-  0, 523.25, 0, 659.25,
-  0, 698.46, 0, 587.33
-];
-
-
-
-function playWordFallPianoNote(frequency, volume = 0.055, delay = 0) {
-  if (!audioCtx || audioCtx.state !== "running") return;
-
-  const now = audioCtx.currentTime + delay;
-
-  const osc = audioCtx.createOscillator();
-  const gain = audioCtx.createGain();
-  const filter = audioCtx.createBiquadFilter();
-
-  osc.type = "triangle";
-  osc.frequency.setValueAtTime(frequency, now);
-
-  filter.type = "lowpass";
-  filter.frequency.setValueAtTime(2600, now);
-
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(volume, now + 0.008);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.75);
-
-  osc.connect(filter);
-  filter.connect(gain);
-  gain.connect(audioCtx.destination);
-
-  osc.start(now);
-  osc.stop(now + 0.8);
-}
-
-function startWordFallMusic() {
-  if (wordFallMusicPlaying) return;
-
-  initAudio();
-
-  if (!audioCtx) return;
-
-  audioCtx.resume().then(() => {
-    if (wordFallMusicPlaying) return;
-
-    wordFallMusicPlaying = true;
-
-    function nextNote() {
-      if (!wordFallMusicPlaying) return;
-
-      const frequency = wordFallPianoNotes[wordFallMusicStep];
-
-      playWordFallPianoNote(frequency);
-
-      if (wordFallMusicStep % 2 === 0) {
-        const bassIndex = Math.floor(wordFallMusicStep / 2);
-         playWordFallPianoNote(wordFallPianoBass[bassIndex], 0.025);
-       }
-       const accent = wordFallPianoAccent[wordFallMusicStep];
-
-      if (accent > 0) {
-       playWordFallPianoNote(accent, 0.018);
-      }
-      const fourth = wordFallPianoFourth[wordFallMusicStep];
-
-       if (fourth > 0) {
-       playWordFallPianoNote(fourth, 0.016, 0.22);
-      }
-      
-      wordFallMusicStep =
-        (wordFallMusicStep + 1) % wordFallPianoNotes.length;
-
-      wordFallMusicTimer = setTimeout(nextNote, 420);
-    }
-
-    nextNote();
-  }).catch(error => console.log("Word Fall Musik:", error));
-}
-
-function pauseWordFallMusic() {
-  wordFallMusicPlaying = false;
-
-  if (wordFallMusicTimer) {
-    clearTimeout(wordFallMusicTimer);
-    wordFallMusicTimer = null;
-  }
-}
 /* ===== DICTIONARY ===== */
 const WORDS = [
 // 10-Buchstaben-Wörter
@@ -4963,8 +4846,6 @@ function pauseGame() {
 
   pauseManagedTimers();
 
-  pauseWordFallMusic();
-  
   updateStartPauseButton();
 }
 
@@ -4987,8 +4868,6 @@ function resumeGame() {
 
   resumeManagedTimers();
 
-  startWordFallMusic();
-  
   updateStartPauseButton();
 }
 
@@ -4996,10 +4875,7 @@ function startGame() {
 
   initAudio();
 
-  if (!gameHasStarted) {
-    startWordFallMusic();
-  }
-  // Laufendes Spiel pausieren
+// Laufendes Spiel pausieren
   if (gameRunning) {
     pauseGame();
     return;
@@ -5073,9 +4949,6 @@ kickAnimation.kicker = null;
     resumeManagedTimers();
   }
   initAudio();
-  
-  pauseWordFallMusic();
-  startWordFallMusic();
   
   wrongCount = 0;
   updateWrongPoints();
