@@ -2735,7 +2735,10 @@ function playLetterFallSound() {
 
   osc.type = "sine";
 
-  osc.frequency.setValueAtTime(1050, now);
+  const v20Notes = [880, 1046, 988, 1174, 1318, 1046, 1174, 1396];
+const letterTone = v20Notes[wordFallMusicStep % v20Notes.length];
+
+osc.frequency.setValueAtTime(letterTone, now);
   osc.frequency.exponentialRampToValueAtTime(520, now + 0.11);
 
   filter.type = "lowpass";
