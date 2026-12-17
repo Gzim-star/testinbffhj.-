@@ -5005,35 +5005,21 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
+
 /* ===== WORDFALL DROPFAST PIANO ===== */
 
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
-
-/* A–G: DEINE ORIGINALTÖNE Bartolomeo Cristofori (1655–1732) */
-
-
-const wordFallDropPianoNotes = {
-  A: 440.00,
-  B: 493.88,
-  C: 523.25,
-  D: 587.33,
-  E: 659.25,
-  F: 698.46,
-  G: 783.99
-};
-
-/* H–Z: DAS KOMPLETTE 88-TASTEN-PIANO */
-
-const wordFallPianoUniverseNotes = [];
-
-for (let midi = 21; midi <= 108; midi++) {
-  wordFallPianoUniverseNotes.push(
-    440 * Math.pow(2, (midi - 69) / 12)
-  );
-}
-
+const wordFallDropPianoNotes = [
+  440.00, // A
+  493.88, // B
+  523.25, // C
+  587.33, // D
+  659.25, // E
+  698.46, // F
+  783.99  // G
+];
 
 function playWordFallDropPiano() {
 
@@ -5055,18 +5041,12 @@ function playWordFallDropPiano() {
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
+  const frequency =
+    wordFallDropPianoNotes[wordFallDropPianoStep];
 
-const letter = player.letter;
-
-const frequency =
-  wordFallDropPianoNotes[letter] !== undefined
-    ? wordFallDropPianoNotes[letter]
-    : wordFallPianoUniverseNotes[
-        Math.floor(
-          Math.random() * wordFallPianoUniverseNotes.length
-        )
-      ];
-
+  wordFallDropPianoStep =
+    (wordFallDropPianoStep + 1) %
+    wordFallDropPianoNotes.length;
 
   oscillator.type = 'triangle';
   oscillator.frequency.setValueAtTime(
@@ -5090,6 +5070,7 @@ const frequency =
   oscillator.start();
   oscillator.stop(audio.currentTime + 0.7);
 }
+
 
 function dropFast() {
   if (kickAnimation.active) return;
