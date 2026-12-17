@@ -5022,7 +5022,7 @@ const wordFallDropPianoNotes = Array.from(
   }
 );
 
-// A–G bekommen ihre festen Originaltöne
+// A–G bekommen immer ihre festen Originaltöne
 const wordFallFixedNotes = {
   A: 440.00,
   B: 493.88,
@@ -5033,39 +5033,46 @@ const wordFallFixedNotes = {
   G: 783.99
 };
 
-// MIDI-Nummern der festen A–G-Töne
-const wordFallFixedMidi = new Set([
+// Diese 7 Töne sind für A–G reserviert
+const wordFallFixedMidiNotes = new Set([
   69, 71, 72, 74, 76, 77, 79
 ]);
 
-// Alle übrigen 81 Töne in aufsteigender Reihenfolge
-const wordFallRemainingNotes =
+// Die übrigen 81 Töne gehören H–Z
+const wordFallDropPianoPool =
   wordFallDropPianoNotes.filter(
-    (_, i) => !wordFallFixedMidi.has(i + 21)
+    (_, i) => !wordFallFixedMidiNotes.has(i + 21)
   );
 
-// H–Z bekommen die übrigen Töne
-const wordFallLetterNotes = {};
-const wordFallLetters = 'HIJKLMNOPQRSTUVWXYZ';
+// Gedächtnis für die 81 Töne
+let wordFallDropPianoBag = [];
+let wordFallDropPianoIndex = 0;
 
-let wordFallNoteIndex = 0;
+// Die 81 Töne zufällig mischen
+function shuffleWordFallDropPiano() {
 
-for (let i = 0; i < wordFallLetters.length; i++) {
+  wordFallDropPianoBag = [
+    ...wordFallDropPianoPool
+  ];
 
-  const letter = wordFallLetters[i];
-  const count = i < 5 ? 5 : 4;
+  for (
+    let i = wordFallDropPianoBag.length - 1;
+    i > 0;
+    i--
+  ) {
+    const j = Math.floor(Math.random() * (i + 1));
 
-  wordFallLetterNotes[letter] =
-    wordFallRemainingNotes.slice(
-      wordFallNoteIndex,
-      wordFallNoteIndex + count
-    );
+    [
+      wordFallDropPianoBag[i],
+      wordFallDropPianoBag[j]
+    ] = [
+      wordFallDropPianoBag[j],
+      wordFallDropPianoBag[i]
+    ];
+  }
 
-  wordFallNoteIndex += count;
+  wordFallDropPianoIndex = 0;
 }
-
-// Ton-Schritt für jeden Buchstaben
-const wordFallLetterSteps = {};
 
 function playWordFallDropPiano() {
 
@@ -5084,51 +5091,55 @@ function playWordFallDropPiano() {
     audio.resume();
   }
 
-  const letter = player.letter;
+  // Aktuellen fallenden Buchstaben erkennen
+  const letter =
+    typeof player !== 'undefined' && player.letter
+      ? String(player.letter).toUpperCase()
+      : '';
 
   let frequency;
 
-  // A–G: immer ihr eigener Originalton
-  if (
-    Object.prototype.hasOwnProperty.call(
-      wordFallFixedNotes,
-      letter
-    )
-  ) {
+  // A–G: immer derselbe Originalton
+  if (wordFallFixedNotes[letter] !== undefined) {
 
     frequency = wordFallFixedNotes[letter];
 
+  }
+
+  // H–Z: jedes Mal einen neuen Ton aus den 81 Tönen
+  else if (/^[H-Z]$/.test(letter)) {
+
+    // Wenn alle 81 Töne gespielt wurden: neu mischen
+    if (
+      wordFallDropPianoIndex >=
+      wordFallDropPianoBag.length
+    ) {
+      shuffleWordFallDropPiano();
+    }
+
+    frequency =
+      wordFallDropPianoBag[wordFallDropPianoIndex];
+
+    wordFallDropPianoIndex++;
+
   } else {
-
-    // H–Z: ihre eigenen Töne der Reihe nach
-    const notes = wordFallLetterNotes[letter];
-
-    if (!notes || notes.length === 0) return;
-
-    const step = wordFallLetterSteps[letter] || 0;
-
-    frequency = notes[step % notes.length];
-
-    wordFallLetterSteps[letter] = step + 1;
+    return;
   }
 
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
   oscillator.type = 'triangle';
-
   oscillator.frequency.setValueAtTime(
     frequency,
     audio.currentTime
   );
 
   gain.gain.setValueAtTime(0.0001, audio.currentTime);
-
   gain.gain.exponentialRampToValueAtTime(
     0.18,
     audio.currentTime + 0.015
   );
-
   gain.gain.exponentialRampToValueAtTime(
     0.0001,
     audio.currentTime + 0.65
@@ -5140,6 +5151,8 @@ function playWordFallDropPiano() {
   oscillator.start();
   oscillator.stop(audio.currentTime + 0.7);
 }
+
+
 
 
 
