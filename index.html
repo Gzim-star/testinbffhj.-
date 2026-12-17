@@ -5011,32 +5011,56 @@ kickAnimation.kicker = null;
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
+// A–G behalten ihre festen Originaltöne
+const wordFallDropPianoNotes = {
+  A: 440.00,
+  B: 493.88,
+  C: 523.25,
+  D: 587.33,
+  E: 659.25,
+  F: 698.46,
+  G: 783.99
+};
 
-/* ===== ALLE 88 KLAVIERTÖNE ===== */
-
-const wordFallPianoAll88 = Array.from(
+// Alle 88 Klaviertöne erzeugen
+const wordFallPianoRemainingNotes = Array.from(
   { length: 88 },
-  (_, i) => 440 * Math.pow(2, (i + 21 - 69) / 12)
+  (_, i) => ({
+    midi: i + 21,
+    frequency: 440 * Math.pow(2, (i + 21 - 69) / 12)
+  })
 );
 
-let wordFallDropPianoDeck = [];
-wordFallDropPianoStep = 0;
+// Die sieben festen Töne ausschließen
+const wordFallPianoFixedMidi = [
+  69, 71, 72, 74, 76, 77, 79
+];
 
-function shuffleWordFallPianoDeck() {
-  wordFallDropPianoDeck = [...wordFallPianoAll88];
+const wordFallPianoFreeNotes =
+  wordFallPianoRemainingNotes.filter(
+    note => !wordFallPianoFixedMidi.includes(note.midi)
+  );
 
-  for (let i = wordFallDropPianoDeck.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
+// Die übrigen Töne zufällig mischen
+for (let i = wordFallPianoFreeNotes.length - 1; i > 0; i--) {
+  const j = Math.floor(Math.random() * (i + 1));
 
-    [wordFallDropPianoDeck[i], wordFallDropPianoDeck[j]] =
-      [wordFallDropPianoDeck[j], wordFallDropPianoDeck[i]];
-  }
-
-  wordFallDropPianoStep = 0;
+  [
+    wordFallPianoFreeNotes[i],
+    wordFallPianoFreeNotes[j]
+  ] = [
+    wordFallPianoFreeNotes[j],
+    wordFallPianoFreeNotes[i]
+  ];
 }
 
-shuffleWordFallPianoDeck();
+// H–Z bekommen jeweils einen eigenen zufälligen Ton
+const wordFallPianoOtherLetters = "HIJKLMNOPQRSTUVWXYZ";
 
+[...wordFallPianoOtherLetters].forEach((letter, index) => {
+  wordFallDropPianoNotes[letter] =
+    wordFallPianoFreeNotes[index].frequency;
+});
 
 function playWordFallDropPiano() {
 
@@ -5058,16 +5082,10 @@ function playWordFallDropPiano() {
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
-
-if (wordFallDropPianoStep >= wordFallDropPianoDeck.length) {
-  shuffleWordFallPianoDeck();
-}
-
 const frequency =
-  wordFallDropPianoDeck[wordFallDropPianoStep++];
+  wordFallDropPianoNotes[player.letter] || 440;
 
-
-  oscillator.type = 'triangle';
+oscillator.type = 'triangle';
   oscillator.frequency.setValueAtTime(
     frequency,
     audio.currentTime
