@@ -5051,7 +5051,7 @@ for (let midi = 21; midi <= 108; midi++) {
   wordFallPianoUniverseNotes.push(frequency);
 }
 
-function playWordFallDropPiano() {
+function playWordFallDropPiano(letter) {
 
   const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
@@ -5072,7 +5072,7 @@ function playWordFallDropPiano() {
   const gain = audio.createGain();
 
 
-const letter = String(player.letter).toUpperCase();
+letter = String(letter).toUpperCase();
 
 
 const frequency =
@@ -5113,7 +5113,7 @@ function dropFast() {
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
   
-  playWordFallDropPiano();
+  playWordFallDropPiano(player.letter);
   
   if (getIllusionRound() === 9) {
 
