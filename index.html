@@ -191,7 +191,11 @@ canvas {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-
+/* Runde Ecken nur bei Start/Pause und Restart */
+.controls button:first-child,
+.controls button:last-child {
+  border-radius: 50%;
+}
 .controls button:active {
   background: black;
   color: black;
