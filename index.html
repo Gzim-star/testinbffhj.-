@@ -5011,7 +5011,10 @@ kickAnimation.kicker = null;
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
-// A–G behalten ihre festen Originaltöne
+
+/* ===== WORDFALL PIANO – 26 EINZIGARTIGE TÖNE ===== */
+
+// A–G: feste Originaltöne
 const wordFallDropPianoNotes = {
   A: 440.00,
   B: 493.88,
@@ -5022,26 +5025,36 @@ const wordFallDropPianoNotes = {
   G: 783.99
 };
 
-// Alle 88 Klaviertöne erzeugen
-const wordFallPianoRemainingNotes = Array.from(
+// Alle 88 Klaviertöne
+const wordFallPianoAllNotes = Array.from(
   { length: 88 },
-  (_, i) => ({
-    midi: i + 21,
-    frequency: 440 * Math.pow(2, (i + 21 - 69) / 12)
-  })
+  (_, i) => {
+    const midi = i + 21;
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
 );
 
-// Die sieben festen Töne ausschließen
-const wordFallPianoFixedMidi = [
-  69, 71, 72, 74, 76, 77, 79
-];
+// Feste Töne A–G ausschließen
+const wordFallPianoFixedNotes = new Set([
+  440.00,
+  493.88,
+  523.25,
+  587.33,
+  659.25,
+  698.46,
+  783.99
+]);
 
-const wordFallPianoFreeNotes =
-  wordFallPianoRemainingNotes.filter(
-    note => !wordFallPianoFixedMidi.includes(note.midi)
+// Übrige Töne mischen
+const wordFallPianoFreeNotes = wordFallPianoAllNotes
+  .filter(note =>
+    ![69, 71, 72, 74, 76, 77, 79].some(
+      midi => Math.abs(
+        note - 440 * Math.pow(2, (midi - 69) / 12)
+      ) < 0.01
+    )
   );
 
-// Die übrigen Töne zufällig mischen
 for (let i = wordFallPianoFreeNotes.length - 1; i > 0; i--) {
   const j = Math.floor(Math.random() * (i + 1));
 
@@ -5054,13 +5067,12 @@ for (let i = wordFallPianoFreeNotes.length - 1; i > 0; i--) {
   ];
 }
 
-// H–Z bekommen jeweils einen eigenen zufälligen Ton
-const wordFallPianoOtherLetters = "HIJKLMNOPQRSTUVWXYZ";
-
-[...wordFallPianoOtherLetters].forEach((letter, index) => {
+// H–Z: jeweils ein eigener Ton
+[..."HIJKLMNOPQRSTUVWXYZ"].forEach((letter, index) => {
   wordFallDropPianoNotes[letter] =
-    wordFallPianoFreeNotes[index].frequency;
+    wordFallPianoFreeNotes[index];
 });
+
 
 function playWordFallDropPiano() {
 
@@ -5083,7 +5095,7 @@ function playWordFallDropPiano() {
   const gain = audio.createGain();
 
 const frequency =
-  wordFallDropPianoNotes[player.letter] || 440;
+  wordFallDropPianoNotes[player.letter];
 
 oscillator.type = 'triangle';
   oscillator.frequency.setValueAtTime(
