@@ -714,49 +714,62 @@ let wordFallViolinActive = false;
 let wordFallViolinTimer = null;
 let wordFallViolinStep = 0;
 
+
 const wordFallViolinNotes = [
-  220.00, 261.63, 293.66, 261.63,
-  246.94, 220.00, 196.00, 220.00
+  293.66, 349.23, 392.00, 440.00,
+  392.00, 349.23, 329.63, 293.66,
+  261.63, 293.66, 349.23, 329.63
 ];
+
 
 function playWordFallViolinNote(frequency) {
   if (!audioCtx || audioCtx.state !== "running") return;
 
   const now = audioCtx.currentTime;
 
-  const harmonics = [
-    { ratio: 1, volume: 0.035 },
-    { ratio: 2, volume: 0.012 },
-    { ratio: 3, volume: 0.004 }
-  ];
+  const osc = audioCtx.createOscillator();
+  const vibrato = audioCtx.createOscillator();
+  const vibratoGain = audioCtx.createGain();
 
-  harmonics.forEach(part => {
-    const osc = audioCtx.createOscillator();
-    const gain = audioCtx.createGain();
+  const filter = audioCtx.createBiquadFilter();
+  const gain = audioCtx.createGain();
 
-    osc.type = "sawtooth";
-    osc.frequency.setValueAtTime(
-      frequency * part.ratio, now
-    );
+  // Weicher, gestrichener Geigenklang
+  osc.type = "sawtooth";
+  osc.frequency.setValueAtTime(frequency, now);
 
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.linearRampToValueAtTime(
-      part.volume, now + 0.7
-    );
-    gain.gain.setValueAtTime(
-      part.volume, now + 2.2
-    );
-    gain.gain.exponentialRampToValueAtTime(
-      0.0001, now + 3.0
-    );
+  // Leichtes natürliches Geigen-Vibrato
+  vibrato.frequency.setValueAtTime(5.2, now);
+  vibratoGain.gain.setValueAtTime(2.2, now);
 
-    osc.connect(gain);
-    gain.connect(audioCtx.destination);
+  vibrato.connect(vibratoGain);
+  vibratoGain.connect(osc.frequency);
 
-    osc.start(now);
-    osc.stop(now + 3.05);
-  });
+  // Wärme statt Trompetenklang
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(1400, now);
+  filter.Q.setValueAtTime(0.7, now);
+
+  // Sanfter Bogenstrich
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(0.025, now + 0.8);
+  gain.gain.setValueAtTime(0.025, now + 2.2);
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001, now + 3.0
+  );
+
+  osc.connect(filter);
+  filter.connect(gain);
+  gain.connect(audioCtx.destination);
+
+  vibrato.start(now);
+  osc.start(now);
+
+  osc.stop(now + 3.05);
+  vibrato.stop(now + 3.05);
 }
+
+
 
 function startWordFallViolinBackground() {
   if (wordFallViolinActive) return;
