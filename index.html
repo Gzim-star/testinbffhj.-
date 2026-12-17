@@ -5094,8 +5094,12 @@ function playWordFallDropPiano() {
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
-const frequency =
-  wordFallDropPianoNotes[player.letter];
+const frequency = wordFallDropPianoNotes[player.letter];
+
+console.log(
+  "Buchstabe:", player.letter,
+  "Ton:", frequency
+);
 
 oscillator.type = 'triangle';
   oscillator.frequency.setValueAtTime(
