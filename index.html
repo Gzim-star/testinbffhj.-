@@ -5011,34 +5011,32 @@ kickAnimation.kicker = null;
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
-const wordFallDropPianoNotes = {
-  A: 440.00,
-  B: 493.88,
-  C: 523.25,
-  D: 587.33,
-  E: 659.25,
-  F: 698.46,
-  G: 783.99,
-  H: 130.81,
-  I: 138.59,
-  J: 146.83,
-  K: 155.56,
-  L: 164.81,
-  M: 174.61,
-  N: 185.00,
-  O: 196.00,
-  P: 207.65,
-  Q: 220.00,
-  R: 233.08,
-  S: 246.94,
-  T: 261.63,
-  U: 277.18,
-  V: 293.66,
-  W: 311.13,
-  X: 329.63,
-  Y: 349.23,
-  Z: 369.99
-};
+
+/* ===== ALLE 88 KLAVIERTÖNE ===== */
+
+const wordFallPianoAll88 = Array.from(
+  { length: 88 },
+  (_, i) => 440 * Math.pow(2, (i + 21 - 69) / 12)
+);
+
+let wordFallDropPianoDeck = [];
+wordFallDropPianoStep = 0;
+
+function shuffleWordFallPianoDeck() {
+  wordFallDropPianoDeck = [...wordFallPianoAll88];
+
+  for (let i = wordFallDropPianoDeck.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+
+    [wordFallDropPianoDeck[i], wordFallDropPianoDeck[j]] =
+      [wordFallDropPianoDeck[j], wordFallDropPianoDeck[i]];
+  }
+
+  wordFallDropPianoStep = 0;
+}
+
+shuffleWordFallPianoDeck();
+
 
 function playWordFallDropPiano() {
 
@@ -5060,8 +5058,14 @@ function playWordFallDropPiano() {
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
+
+if (wordFallDropPianoStep >= wordFallDropPianoDeck.length) {
+  shuffleWordFallPianoDeck();
+}
+
 const frequency =
-  wordFallDropPianoNotes[player.letter] || 440;
+  wordFallDropPianoDeck[wordFallDropPianoStep++];
+
 
   oscillator.type = 'triangle';
   oscillator.frequency.setValueAtTime(
