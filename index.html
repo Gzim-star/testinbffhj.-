@@ -5007,12 +5007,14 @@ kickAnimation.kicker = null;
 
 
 
-/* ===== WORDFALL DROPFAST PIANO – ALLE 88 TÖNE ===== */
 
+/* ===== WORDFALL DROPFAST PIANO – 88 TÖNE ===== */
+
+let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
-// Alle 88 Original-Klaviertöne: A0 bis C8
-const wordFallPianoAllNotes = Array.from(
+// Alle 88 Original-Klaviertöne (A0 bis C8)
+const wordFallDropPianoNotes = Array.from(
   { length: 88 },
   (_, i) => {
     const midi = i + 21;
@@ -5020,51 +5022,51 @@ const wordFallPianoAllNotes = Array.from(
   }
 );
 
-// A–G: feste Originaltöne
-const wordFallDropPianoNotes = {
-  A: [440.00],
-  B: [493.88],
-  C: [523.25],
-  D: [587.33],
-  E: [659.25],
-  F: [698.46],
-  G: [783.99]
+// A–G bekommen ihre festen Originaltöne
+const wordFallFixedNotes = {
+  A: 440.00,
+  B: 493.88,
+  C: 523.25,
+  D: 587.33,
+  E: 659.25,
+  F: 698.46,
+  G: 783.99
 };
 
-// Die sieben festen MIDI-Töne ausschließen
-const wordFallFixedMidi = [69, 71, 72, 74, 76, 77, 79];
+// MIDI-Nummern der festen A–G-Töne
+const wordFallFixedMidi = new Set([
+  69, 71, 72, 74, 76, 77, 79
+]);
 
-const wordFallFreeNotes = wordFallPianoAllNotes.filter(
-  (_, index) => !wordFallFixedMidi.includes(index + 21)
-);
+// Alle übrigen 81 Töne in aufsteigender Reihenfolge
+const wordFallRemainingNotes =
+  wordFallDropPianoNotes.filter(
+    (_, i) => !wordFallFixedMidi.has(i + 21)
+  );
 
-// Die übrigen 81 Töne mischen
-for (let i = wordFallFreeNotes.length - 1; i > 0; i--) {
-  const j = Math.floor(Math.random() * (i + 1));
-
-  [wordFallFreeNotes[i], wordFallFreeNotes[j]] =
-    [wordFallFreeNotes[j], wordFallFreeNotes[i]];
-}
-
-// 19 Buchstaben bekommen zusammen alle 81 Töne
-const wordFallExtraLetters = [..."HIJKLMNOPQRSTUVWXYZ"];
+// H–Z bekommen die übrigen Töne
+const wordFallLetterNotes = {};
+const wordFallLetters = 'HIJKLMNOPQRSTUVWXYZ';
 
 let wordFallNoteIndex = 0;
 
-wordFallExtraLetters.forEach((letter, index) => {
+for (let i = 0; i < wordFallLetters.length; i++) {
 
-  const amount = index < 5 ? 5 : 4;
+  const letter = wordFallLetters[i];
+  const count = i < 5 ? 5 : 4;
 
-  wordFallDropPianoNotes[letter] =
-    wordFallFreeNotes.slice(
+  wordFallLetterNotes[letter] =
+    wordFallRemainingNotes.slice(
       wordFallNoteIndex,
-      wordFallNoteIndex + amount
+      wordFallNoteIndex + count
     );
 
-  wordFallNoteIndex += amount;
-});
+  wordFallNoteIndex += count;
+}
 
-// Jeder Buchstabe spielt einen seiner eigenen Töne
+// Ton-Schritt für jeden Buchstaben
+const wordFallLetterSteps = {};
+
 function playWordFallDropPiano() {
 
   const AudioContextClass =
@@ -5078,21 +5080,42 @@ function playWordFallDropPiano() {
 
   const audio = wordFallDropPianoAudio;
 
-  if (audio.state === "suspended") {
+  if (audio.state === 'suspended') {
     audio.resume();
   }
 
-  const notes = wordFallDropPianoNotes[player.letter];
+  const letter = player.letter;
 
-  if (!notes || notes.length === 0) return;
+  let frequency;
 
-  const frequency =
-    notes[Math.floor(Math.random() * notes.length)];
+  // A–G: immer ihr eigener Originalton
+  if (
+    Object.prototype.hasOwnProperty.call(
+      wordFallFixedNotes,
+      letter
+    )
+  ) {
+
+    frequency = wordFallFixedNotes[letter];
+
+  } else {
+
+    // H–Z: ihre eigenen Töne der Reihe nach
+    const notes = wordFallLetterNotes[letter];
+
+    if (!notes || notes.length === 0) return;
+
+    const step = wordFallLetterSteps[letter] || 0;
+
+    frequency = notes[step % notes.length];
+
+    wordFallLetterSteps[letter] = step + 1;
+  }
 
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
-  oscillator.type = "triangle";
+  oscillator.type = 'triangle';
 
   oscillator.frequency.setValueAtTime(
     frequency,
@@ -5100,10 +5123,12 @@ function playWordFallDropPiano() {
   );
 
   gain.gain.setValueAtTime(0.0001, audio.currentTime);
+
   gain.gain.exponentialRampToValueAtTime(
     0.18,
     audio.currentTime + 0.015
   );
+
   gain.gain.exponentialRampToValueAtTime(
     0.0001,
     audio.currentTime + 0.65
@@ -5115,6 +5140,7 @@ function playWordFallDropPiano() {
   oscillator.start();
   oscillator.stop(audio.currentTime + 0.7);
 }
+
 
 
 
