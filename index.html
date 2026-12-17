@@ -5073,6 +5073,12 @@ for (let i = wordFallPianoFreeNotes.length - 1; i > 0; i--) {
     wordFallPianoFreeNotes[index];
 });
 
+console.log("O =", wordFallDropPianoNotes.O);
+console.log("P =", wordFallDropPianoNotes.P);
+console.log(
+  "Alle 26 verschieden:",
+  new Set(Object.values(wordFallDropPianoNotes)).size === 26
+);
 
 function playWordFallDropPiano() {
 
