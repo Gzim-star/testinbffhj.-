@@ -5006,8 +5006,6 @@ kickAnimation.kicker = null;
 }
 
 
-
-
 /* ===== WORDFALL DROPFAST PIANO – 88 TÖNE ===== */
 
 let wordFallDropPianoStep = 0;
@@ -5022,7 +5020,7 @@ const wordFallDropPianoNotes = Array.from(
   }
 );
 
-// A–G bekommen immer ihre festen Originaltöne
+// A–G bekommen ihre festen Originaltöne
 const wordFallFixedNotes = {
   A: 440.00,
   B: 493.88,
@@ -5032,47 +5030,6 @@ const wordFallFixedNotes = {
   F: 698.46,
   G: 783.99
 };
-
-// Diese 7 Töne sind für A–G reserviert
-const wordFallFixedMidiNotes = new Set([
-  69, 71, 72, 74, 76, 77, 79
-]);
-
-// Die übrigen 81 Töne gehören H–Z
-const wordFallDropPianoPool =
-  wordFallDropPianoNotes.filter(
-    (_, i) => !wordFallFixedMidiNotes.has(i + 21)
-  );
-
-// Gedächtnis für die 81 Töne
-let wordFallDropPianoBag = [];
-let wordFallDropPianoIndex = 0;
-
-// Die 81 Töne zufällig mischen
-function shuffleWordFallDropPiano() {
-
-  wordFallDropPianoBag = [
-    ...wordFallDropPianoPool
-  ];
-
-  for (
-    let i = wordFallDropPianoBag.length - 1;
-    i > 0;
-    i--
-  ) {
-    const j = Math.floor(Math.random() * (i + 1));
-
-    [
-      wordFallDropPianoBag[i],
-      wordFallDropPianoBag[j]
-    ] = [
-      wordFallDropPianoBag[j],
-      wordFallDropPianoBag[i]
-    ];
-  }
-
-  wordFallDropPianoIndex = 0;
-}
 
 function playWordFallDropPiano() {
 
@@ -5091,40 +5048,12 @@ function playWordFallDropPiano() {
     audio.resume();
   }
 
-  // Aktuellen fallenden Buchstaben erkennen
-  const letter =
-    typeof player !== 'undefined' && player.letter
-      ? String(player.letter).toUpperCase()
-      : '';
+  const frequency =
+    wordFallDropPianoNotes[wordFallDropPianoStep];
 
-  let frequency;
-
-  // A–G: immer derselbe Originalton
-  if (wordFallFixedNotes[letter] !== undefined) {
-
-    frequency = wordFallFixedNotes[letter];
-
-  }
-
-  // H–Z: jedes Mal einen neuen Ton aus den 81 Tönen
-  else if (/^[H-Z]$/.test(letter)) {
-
-    // Wenn alle 81 Töne gespielt wurden: neu mischen
-    if (
-      wordFallDropPianoIndex >=
-      wordFallDropPianoBag.length
-    ) {
-      shuffleWordFallDropPiano();
-    }
-
-    frequency =
-      wordFallDropPianoBag[wordFallDropPianoIndex];
-
-    wordFallDropPianoIndex++;
-
-  } else {
-    return;
-  }
+  wordFallDropPianoStep =
+    (wordFallDropPianoStep + 1) %
+    wordFallDropPianoNotes.length;
 
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
@@ -5151,10 +5080,6 @@ function playWordFallDropPiano() {
   oscillator.start();
   oscillator.stop(audio.currentTime + 0.7);
 }
-
-
-
-
 
 
 
