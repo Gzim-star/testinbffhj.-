@@ -708,6 +708,86 @@ function playWrongSound() {
   osc.stop(now + 0.13);
 }  
 
+/* ===== WORDFALL – SANFTE GEIGE ===== */
+
+let wordFallViolinActive = false;
+let wordFallViolinTimer = null;
+let wordFallViolinStep = 0;
+
+const wordFallViolinNotes = [
+  220.00, 261.63, 293.66, 261.63,
+  246.94, 220.00, 196.00, 220.00
+];
+
+function playWordFallViolinNote(frequency) {
+  if (!audioCtx || audioCtx.state !== "running") return;
+
+  const now = audioCtx.currentTime;
+
+  const harmonics = [
+    { ratio: 1, volume: 0.035 },
+    { ratio: 2, volume: 0.012 },
+    { ratio: 3, volume: 0.004 }
+  ];
+
+  harmonics.forEach(part => {
+    const osc = audioCtx.createOscillator();
+    const gain = audioCtx.createGain();
+
+    osc.type = "sawtooth";
+    osc.frequency.setValueAtTime(
+      frequency * part.ratio, now
+    );
+
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(
+      part.volume, now + 0.7
+    );
+    gain.gain.setValueAtTime(
+      part.volume, now + 2.2
+    );
+    gain.gain.exponentialRampToValueAtTime(
+      0.0001, now + 3.0
+    );
+
+    osc.connect(gain);
+    gain.connect(audioCtx.destination);
+
+    osc.start(now);
+    osc.stop(now + 3.05);
+  });
+}
+
+function startWordFallViolinBackground() {
+  if (wordFallViolinActive) return;
+  if (!audioCtx) return;
+
+  wordFallViolinActive = true;
+
+  function playNext() {
+    if (!wordFallViolinActive) return;
+
+    playWordFallViolinNote(
+      wordFallViolinNotes[wordFallViolinStep]
+    );
+
+    wordFallViolinStep =
+      (wordFallViolinStep + 1) %
+      wordFallViolinNotes.length;
+
+    wordFallViolinTimer = setTimeout(playNext, 3200);
+  }
+
+  playNext();
+}
+
+function stopWordFallViolinBackground() {
+  wordFallViolinActive = false;
+
+  clearTimeout(wordFallViolinTimer);
+  wordFallViolinTimer = null;
+}
+
 /* ===== DICTIONARY ===== */
 const WORDS = [
 // 10-Buchstaben-Wörter
@@ -4845,7 +4925,7 @@ function pauseGame() {
   gamePaused = true;
   document.body.classList.add('game-paused');
   gameRunning = false;
-
+  stopWordFallViolinBackground();
   pauseStartedAt = Date.now();
 
   pauseManagedTimers();
@@ -4869,7 +4949,7 @@ function resumeGame() {
   gamePaused = false;
   document.body.classList.remove('game-paused');
   gameRunning = true;
-
+  startWordFallViolinBackground();
   resumeManagedTimers();
 
   updateStartPauseButton();
@@ -4923,7 +5003,7 @@ function startGame() {
   gamePaused = false;
   gameRunning = true;
   gameHasStarted = true;
-  
+  startWordFallViolinBackground();
   resetPlayer();
   newTargetWord();
   
@@ -4999,6 +5079,7 @@ kickAnimation.kicker = null;
   dropCounter = 0;
   gameRunning = true;
   gamePaused = false;
+  startWordFallViolinBackground();
   updateStartPauseButton();
   
   frameColor = originalFrameColors[round - 1];
