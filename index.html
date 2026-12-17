@@ -5024,25 +5024,32 @@ const wordFallDropPianoNotes = {
   G: 783.99
 };
 
-/* H–Z: DAS KOMPLETTE 88-TASTEN-PIANO */
+
+/* H–Z: DIE ÜBRIGEN 81 TASTEN DES 88-TASTEN-PIANOS */
+
 const wordFallPianoUniverseNotes = [];
 
-const originalFrequencies =
-  Object.values(wordFallDropPianoNotes);
+/* Diese 7 Tasten sind für A–G reserviert */
+const wordFallReservedKeys = new Set([
+  69, // A
+  71, // B
+  72, // C
+  74, // D
+  76, // E
+  77, // F
+  79  // G
+]);
 
+/* Alle übrigen Klaviertasten einlesen */
 for (let midi = 21; midi <= 108; midi++) {
+
+  if (wordFallReservedKeys.has(midi)) continue;
 
   const frequency =
     440 * Math.pow(2, (midi - 69) / 12);
 
-  if (!originalFrequencies.some(
-    original => Math.abs(original - frequency) < 0.01
-  )) {
-    wordFallPianoUniverseNotes.push(frequency);
-  }
+  wordFallPianoUniverseNotes.push(frequency);
 }
-
-
 
 function playWordFallDropPiano() {
 
