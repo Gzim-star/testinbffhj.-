@@ -5011,74 +5011,15 @@ kickAnimation.kicker = null;
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
-
-/* ===== WORDFALL PIANO – 26 EINZIGARTIGE TÖNE ===== */
-
-// A–G: feste Originaltöne
-const wordFallDropPianoNotes = {
-  A: 440.00,
-  B: 493.88,
-  C: 523.25,
-  D: 587.33,
-  E: 659.25,
-  F: 698.46,
-  G: 783.99
-};
-
-// Alle 88 Klaviertöne
-const wordFallPianoAllNotes = Array.from(
-  { length: 88 },
-  (_, i) => {
-    const midi = i + 21;
-    return 440 * Math.pow(2, (midi - 69) / 12);
-  }
-);
-
-// Feste Töne A–G ausschließen
-const wordFallPianoFixedNotes = new Set([
-  440.00,
-  493.88,
-  523.25,
-  587.33,
-  659.25,
-  698.46,
-  783.99
-]);
-
-// Übrige Töne mischen
-const wordFallPianoFreeNotes = wordFallPianoAllNotes
-  .filter(note =>
-    ![69, 71, 72, 74, 76, 77, 79].some(
-      midi => Math.abs(
-        note - 440 * Math.pow(2, (midi - 69) / 12)
-      ) < 0.01
-    )
-  );
-
-for (let i = wordFallPianoFreeNotes.length - 1; i > 0; i--) {
-  const j = Math.floor(Math.random() * (i + 1));
-
-  [
-    wordFallPianoFreeNotes[i],
-    wordFallPianoFreeNotes[j]
-  ] = [
-    wordFallPianoFreeNotes[j],
-    wordFallPianoFreeNotes[i]
-  ];
-}
-
-// H–Z: jeweils ein eigener Ton
-[..."HIJKLMNOPQRSTUVWXYZ"].forEach((letter, index) => {
-  wordFallDropPianoNotes[letter] =
-    wordFallPianoFreeNotes[index];
-});
-
-console.log("O =", wordFallDropPianoNotes.O);
-console.log("P =", wordFallDropPianoNotes.P);
-console.log(
-  "Alle 26 verschieden:",
-  new Set(Object.values(wordFallDropPianoNotes)).size === 26
-);
+const wordFallDropPianoNotes = [
+  440.00, // A
+  493.88, // B
+  523.25, // C
+  587.33, // D
+  659.25, // E
+  698.46, // F
+  783.99  // G
+];
 
 function playWordFallDropPiano() {
 
@@ -5100,14 +5041,14 @@ function playWordFallDropPiano() {
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
-const frequency = wordFallDropPianoNotes[player.letter];
+  const frequency =
+    wordFallDropPianoNotes[wordFallDropPianoStep];
 
-console.log(
-  "Buchstabe:", player.letter,
-  "Ton:", frequency
-);
+  wordFallDropPianoStep =
+    (wordFallDropPianoStep + 1) %
+    wordFallDropPianoNotes.length;
 
-oscillator.type = 'triangle';
+  oscillator.type = 'triangle';
   oscillator.frequency.setValueAtTime(
     frequency,
     audio.currentTime
@@ -5129,7 +5070,6 @@ oscillator.type = 'triangle';
   oscillator.start();
   oscillator.stop(audio.currentTime + 0.7);
 }
-
 
 function dropFast() {
   if (kickAnimation.active) return;
