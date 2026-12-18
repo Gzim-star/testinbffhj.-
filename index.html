@@ -5005,9 +5005,7 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
-
-
-/* ===== WORDFALL – EXACT LIQUID + RUBBER SOUND ===== */
+/* ===== WORDFALL – LIQUID + RUBBER MOTION SOUND ===== */
 
 let wordFallDropPianoAudio = null;
 
@@ -5026,6 +5024,7 @@ function playWordFallDropPiano() {
   if (audio.state === "suspended") audio.resume();
 
   const now = audio.currentTime;
+  const duration = 0.30;
 
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
@@ -5033,9 +5032,8 @@ function playWordFallDropPiano() {
 
   oscillator.type = "sine";
 
-  // Exakte Rubber-Bewegung: sin(progress * 2 * PI)
-  const duration = 0.30;
-  const steps = 30;
+  // Gleiche Rubber-Formel wie in draw()
+  const steps = 60;
 
   for (let i = 0; i <= steps; i++) {
     const progress = i / steps;
@@ -5043,8 +5041,11 @@ function playWordFallDropPiano() {
 
     const squash = Math.sin(progress * Math.PI * 2);
 
-    // Klangbewegung folgt der Gummi-Verformung
-    const frequency = 190 + squash * 65;
+    const sx = 1 + squash * 0.16;
+    const sy = 1 - squash * 0.16;
+
+    // Hörbare Entsprechung der Verformung
+    const frequency = 180 / sy;
 
     oscillator.frequency.setValueAtTime(
       frequency,
@@ -5052,20 +5053,19 @@ function playWordFallDropPiano() {
     );
   }
 
-  // Liquid-Ausbreitung: 260 ms
+  // Liquid: dieselben 260 ms wie dein Landing
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(900, now);
+  filter.frequency.setValueAtTime(700, now);
   filter.frequency.exponentialRampToValueAtTime(
     220, now + 0.26
   );
 
-  // Gemeinsamer weicher Klangverlauf
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.linearRampToValueAtTime(
     0.045, now + 0.055
   );
   gain.gain.exponentialRampToValueAtTime(
-    0.0001, now + 0.30
+    0.0001, now + duration
   );
 
   oscillator.connect(filter);
@@ -5073,10 +5073,8 @@ function playWordFallDropPiano() {
   gain.connect(audio.destination);
 
   oscillator.start(now);
-  oscillator.stop(now + 0.31);
+  oscillator.stop(now + duration);
 }
-
-
 
 
 function dropFast() {
