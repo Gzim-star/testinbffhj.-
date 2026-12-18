@@ -5013,67 +5013,6 @@ kickAnimation.kicker = null;
 
 
 
-/* ===== WORDFALL DROPFAST PIANO – ALLE 88 TÖNE ===== */
-let wordFallDropPianoStep = 0;
-let wordFallDropPianoAudio = null;
-
-// Alle 88 Original-Klaviertöne: A0 bis C8
-const wordFallPianoAllNotes = Array.from(
-  { length: 88 },
-  (_, i) => {
-    const midi = i + 21;
-    return 440 * Math.pow(2, (midi - 69) / 12);
-  }
-);
-
-// A–G: feste Originaltöne
-const wordFallDropPianoNotes = {
-  A: [440.00],
-  B: [493.88],
-  C: [523.25],
-  D: [587.33],
-  E: [659.25],
-  F: [698.46],
-  G: [783.99]
-};
-
-// Die sieben festen MIDI-Töne ausschließen
-const wordFallFixedMidi = [69, 71, 72, 74, 76, 77, 79];
-
-const wordFallFreeNotes = wordFallPianoAllNotes.filter(
-  (_, index) => !wordFallFixedMidi.includes(index + 21)
-);
-
-// Die übrigen 81 Töne mischen
-for (let i = wordFallFreeNotes.length - 1; i > 0; i--) {
-  const j = Math.floor(Math.random() * (i + 1));
-
-  [wordFallFreeNotes[i], wordFallFreeNotes[j]] =
-    [wordFallFreeNotes[j], wordFallFreeNotes[i]];
-}
-
-// 19 Buchstaben bekommen zusammen alle 81 Töne
-const wordFallExtraLetters = [..."HIJKLMNOPQRSTUVWXYZ"];
-
-let wordFallNoteIndex = 0;
-
-wordFallExtraLetters.forEach((letter, index) => {
-
-  const amount = index < 5 ? 5 : 4;
-
-  wordFallDropPianoNotes[letter] =
-    wordFallFreeNotes.slice(
-      wordFallNoteIndex,
-      wordFallNoteIndex + amount
-    );
-
-  wordFallNoteIndex += amount;
-});
-// Zähler für die 81 freien Töne starten
-wordFallNoteIndex = 0;
-// Jeder Buchstabe spielt einen seiner eigenen Töne
-
-
 /* ===== WORDFALL CRYSTAL SOUND ===== */
 
 let wordFallDropPianoAudio = null;
@@ -5147,6 +5086,7 @@ function playWordFallDropPiano() {
   crystal.stop(now + 0.45);
   echo.stop(now + 0.7);
 }
+
 
 
 
