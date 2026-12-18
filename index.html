@@ -5072,6 +5072,12 @@ wordFallExtraLetters.forEach((letter, index) => {
 // Zähler für die 81 freien Töne starten
 wordFallNoteIndex = 0;
 // Jeder Buchstabe spielt einen seiner eigenen Töne
+
+
+/* ===== WORDFALL CRYSTAL SOUND ===== */
+
+let wordFallDropPianoAudio = null;
+
 function playWordFallDropPiano() {
 
   const AudioContextClass =
@@ -5089,87 +5095,57 @@ function playWordFallDropPiano() {
     audio.resume();
   }
 
-let frequency;
+  const now = audio.currentTime;
 
-// A–G behalten immer ihren festen Originalton
-if ("ABCDEFG".includes(player.letter)) {
+  // Heller Kristall-Grundton
+  const crystal = audio.createOscillator();
+  const crystalGain = audio.createGain();
 
-  frequency = wordFallDropPianoNotes[player.letter][0];
-
-} else {
-
-  // Sind alle 81 Töne gespielt, neu mischen
-  if (wordFallNoteIndex >= wordFallFreeNotes.length) {
-
-    for (let i = wordFallFreeNotes.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-
-      [wordFallFreeNotes[i], wordFallFreeNotes[j]] =
-        [wordFallFreeNotes[j], wordFallFreeNotes[i]];
-    }
-
-    wordFallNoteIndex = 0;
-  }
-
-  // Nächsten noch nicht gespielten Ton nehmen
-  frequency = wordFallFreeNotes[wordFallNoteIndex];
-
-  wordFallNoteIndex++;
-} 
-
-  
-  const oscillator = audio.createOscillator();
-  const harmonic = audio.createOscillator();
-  const gain = audio.createGain();
-  const harmonicGain = audio.createGain();
-
-  // Hauptton
-  oscillator.type = "sine";
-  oscillator.frequency.setValueAtTime(
-    frequency,
-    audio.currentTime
+  crystal.type = "sine";
+  crystal.frequency.setValueAtTime(1046.50, now);
+  crystal.frequency.exponentialRampToValueAtTime(
+    1567.98,
+    now + 0.09
   );
 
-  // Leise zweite Klangwelle
-  harmonic.type = "sine";
-  harmonic.frequency.setValueAtTime(
-    frequency * 2.006,
-    audio.currentTime
+  crystalGain.gain.setValueAtTime(0.0001, now);
+  crystalGain.gain.exponentialRampToValueAtTime(
+    0.12,
+    now + 0.012
   );
-
-  gain.gain.setValueAtTime(0.0001, audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(
-    0.18,
-    audio.currentTime + 0.008
-  );
-  gain.gain.exponentialRampToValueAtTime(
+  crystalGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    audio.currentTime + 0.8
+    now + 0.42
   );
 
-  harmonicGain.gain.setValueAtTime(0.0001, audio.currentTime);
-  harmonicGain.gain.exponentialRampToValueAtTime(
-    0.018,
-    audio.currentTime + 0.015
+  // Sanfter magischer Nachklang
+  const echo = audio.createOscillator();
+  const echoGain = audio.createGain();
+
+  echo.type = "sine";
+  echo.frequency.setValueAtTime(2093, now);
+
+  echoGain.gain.setValueAtTime(0.0001, now);
+  echoGain.gain.exponentialRampToValueAtTime(
+    0.035,
+    now + 0.025
   );
-  harmonicGain.gain.exponentialRampToValueAtTime(
+  echoGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    audio.currentTime + 0.55
+    now + 0.65
   );
 
-  oscillator.connect(gain);
-  harmonic.connect(harmonicGain);
+  crystal.connect(crystalGain);
+  echo.connect(echoGain);
 
-  gain.connect(audio.destination);
-  harmonicGain.connect(audio.destination);
+  crystalGain.connect(audio.destination);
+  echoGain.connect(audio.destination);
 
-  oscillator.start();
-  harmonic.start();
+  crystal.start(now);
+  echo.start(now);
 
-  oscillator.stop(audio.currentTime + 0.7);
-  harmonic.stop(audio.currentTime + 0.6);
-
-
+  crystal.stop(now + 0.45);
+  echo.stop(now + 0.7);
 }
 
 
