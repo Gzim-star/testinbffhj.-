@@ -5035,30 +5035,31 @@ function playWordFallDropPiano() {
   const filter = audio.createBiquadFilter();
 
   // Flüssiger, weicher Aufprall
+
+  // Weicher Liquid-Rubber-Klang
   oscillator.type = "sine";
-  oscillator.frequency.setValueAtTime(210, now);
+
+  oscillator.frequency.setValueAtTime(150, now);
   oscillator.frequency.exponentialRampToValueAtTime(
-    95,
+    115,
     now + 0.12
   );
-
-  // Elastisches Nachschwingen
   oscillator.frequency.exponentialRampToValueAtTime(
-    145,
-    now + 0.20
+    130,
+    now + 0.19
   );
   oscillator.frequency.exponentialRampToValueAtTime(
-    75,
+    100,
     now + 0.26
   );
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(900, now);
+  filter.frequency.setValueAtTime(550, now);
 
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.exponentialRampToValueAtTime(
-    0.24,
-    now + 0.012
+    0.09,
+    now + 0.025
   );
   gain.gain.exponentialRampToValueAtTime(
     0.0001,
