@@ -4999,19 +4999,17 @@ kickAnimation.kicker = null;
   frameColor = originalFrameColors[round - 1];
   updateRoundDisplay();
 }
-/* ===== WORDFALL – LIQUID SLIP + RUBBER BOING ===== */
+/* ===== WORDFALL – LIQUID + RUBBER V2 ===== */
 
 let wordFallLiquidAudio = null;
 
 function playWordFallLiquidRubber() {
 
-  const AudioClass =
-    window.AudioContext || window.webkitAudioContext;
-
-  if (!AudioClass) return;
+  const AC = window.AudioContext || window.webkitAudioContext;
+  if (!AC) return;
 
   if (!wordFallLiquidAudio) {
-    wordFallLiquidAudio = new AudioClass();
+    wordFallLiquidAudio = new AC();
   }
 
   const audio = wordFallLiquidAudio;
@@ -5022,65 +5020,101 @@ function playWordFallLiquidRubber() {
 
   const now = audio.currentTime;
 
-  // LIQUID – weiches Schlupf-Plopp
-  const length = Math.floor(audio.sampleRate * 0.18);
+  // =================================
+  // LIQUID – BLASEN UND WASSERBEWEGUNG
+  // =================================
+
+  function waterBubble(delay, duration, volume) {
+
+    const start = now + delay;
+    const size = Math.floor(audio.sampleRate * duration);
+    const buffer = audio.createBuffer(1, size, audio.sampleRate);
+    const samples = buffer.getChannelData(0);
+
+    for (let i = 0; i < size; i++) {
+      const t = i / audio.sampleRate;
+      const fade = Math.exp(-t * 24);
+
+      samples[i] =
+        (Math.random() * 2 - 1) *
+        fade *
+        Math.sin(Math.PI * Math.min(1, t / duration));
+    }
+
+    const source = audio.createBufferSource();
+    const filter = audio.createBiquadFilter();
+    const gain = audio.createGain();
+
+    source.buffer = buffer;
+
+    filter.type = "bandpass";
+    filter.frequency.value = 400 + Math.random() * 500;
+    filter.Q.value = 2.5;
+
+    gain.gain.setValueAtTime(volume, start);
+    gain.gain.exponentialRampToValueAtTime(
+      0.001,
+      start + duration
+    );
+
+    source.connect(filter);
+    filter.connect(gain);
+    gain.connect(audio.destination);
+
+    source.start(start);
+  }
+
+  waterBubble(0.00, 0.12, 0.22);
+  waterBubble(0.045, 0.16, 0.16);
+  waterBubble(0.105, 0.13, 0.19);
+  waterBubble(0.18, 0.10, 0.12);
+
+
+  // =================================
+  // RUBBER – ANSCHLAG UND FEDERIMPULS
+  // =================================
+
+  const length = Math.floor(audio.sampleRate * 0.32);
   const buffer = audio.createBuffer(1, length, audio.sampleRate);
   const samples = buffer.getChannelData(0);
 
   for (let i = 0; i < length; i++) {
-    const t = i / length;
-    const envelope = Math.pow(1 - t, 3);
 
-    samples[i] =
-      (Math.random() * 2 - 1) * envelope;
+    const t = i / audio.sampleRate;
+
+    const envelope =
+      Math.exp(-t * 13) *
+      Math.sin(Math.PI * Math.min(1, t / 0.32));
+
+    const snap =
+      Math.sin(2 * Math.PI * 47 * t) +
+      0.45 * Math.sin(2 * Math.PI * 83 * t) +
+      0.18 * Math.sin(2 * Math.PI * 131 * t);
+
+    samples[i] = snap * envelope;
   }
 
-  const water = audio.createBufferSource();
-  const waterFilter = audio.createBiquadFilter();
-  const waterGain = audio.createGain();
-
-  water.buffer = buffer;
-
-  waterFilter.type = "bandpass";
-  waterFilter.frequency.setValueAtTime(850, now);
-  waterFilter.frequency.exponentialRampToValueAtTime(280, now + 0.18);
-  waterFilter.Q.value = 1.4;
-
-  waterGain.gain.setValueAtTime(0.0001, now);
-  waterGain.gain.linearRampToValueAtTime(0.32, now + 0.008);
-  waterGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
-
-  water.connect(waterFilter);
-  waterFilter.connect(waterGain);
-  waterGain.connect(audio.destination);
-
-  water.start(now);
-
-  // GUMMI – elastisches Boing
-  const rubber = audio.createOscillator();
-  const rubberGain = audio.createGain();
+  const rubber = audio.createBufferSource();
   const rubberFilter = audio.createBiquadFilter();
+  const rubberGain = audio.createGain();
 
-  rubber.type = "sine";
-
-  rubber.frequency.setValueAtTime(180, now + 0.035);
-  rubber.frequency.exponentialRampToValueAtTime(72, now + 0.14);
-  rubber.frequency.exponentialRampToValueAtTime(115, now + 0.21);
-  rubber.frequency.exponentialRampToValueAtTime(48, now + 0.38);
+  rubber.buffer = buffer;
 
   rubberFilter.type = "lowpass";
-  rubberFilter.frequency.value = 420;
+  rubberFilter.frequency.value = 520;
 
-  rubberGain.gain.setValueAtTime(0.0001, now);
-  rubberGain.gain.linearRampToValueAtTime(0.30, now + 0.045);
-  rubberGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.39);
+  rubberGain.gain.setValueAtTime(0.0001, now + 0.025);
+  rubberGain.gain.linearRampToValueAtTime(0.65, now + 0.035);
+  rubberGain.gain.exponentialRampToValueAtTime(
+    0.001,
+    now + 0.35
+  );
 
   rubber.connect(rubberFilter);
   rubberFilter.connect(rubberGain);
   rubberGain.connect(audio.destination);
 
-  rubber.start(now + 0.035);
-  rubber.stop(now + 0.40);
+  rubber.start(now + 0.025);
 }
 function dropFast() {
   if (kickAnimation.active) return;
