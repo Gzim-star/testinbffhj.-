@@ -5014,7 +5014,8 @@ kickAnimation.kicker = null;
 
 let wordFallDropPianoAudio = null;
 
-/* ===== WORDFALL MAGICAL IMPULSE ===== */
+
+/* ===== WORDFALL ALIEN PULSE ===== */
 
 function playWordFallDropPiano() {
 
@@ -5035,62 +5036,67 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // Warmer magischer Grundklang
-  const magic = audio.createOscillator();
-  const magicGain = audio.createGain();
+  // Tiefer außerirdischer Impuls
+  const alien = audio.createOscillator();
+  const alienGain = audio.createGain();
 
-  magic.type = "sine";
+  alien.type = "triangle";
 
-  magic.frequency.setValueAtTime(330, now);
-  magic.frequency.exponentialRampToValueAtTime(
-    495,
-    now + 0.12
+  alien.frequency.setValueAtTime(180, now);
+  alien.frequency.exponentialRampToValueAtTime(
+    720,
+    now + 0.16
+  );
+  alien.frequency.exponentialRampToValueAtTime(
+    260,
+    now + 0.48
   );
 
-  magicGain.gain.setValueAtTime(0.0001, now);
-  magicGain.gain.exponentialRampToValueAtTime(
-    0.16,
-    now + 0.035
+  alienGain.gain.setValueAtTime(0.0001, now);
+  alienGain.gain.exponentialRampToValueAtTime(
+    0.15,
+    now + 0.025
   );
-  magicGain.gain.exponentialRampToValueAtTime(
+  alienGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.65
+    now + 0.58
   );
 
-  // Schimmernde zweite Klangwelle
-  const shimmer = audio.createOscillator();
-  const shimmerGain = audio.createGain();
+  // Schwebender Weltraum-Akzent
+  const pulse = audio.createOscillator();
+  const pulseGain = audio.createGain();
 
-  shimmer.type = "sine";
+  pulse.type = "sine";
 
-  shimmer.frequency.setValueAtTime(660, now + 0.04);
-  shimmer.frequency.exponentialRampToValueAtTime(
-    990,
-    now + 0.18
+  pulse.frequency.setValueAtTime(880, now + 0.08);
+  pulse.frequency.exponentialRampToValueAtTime(
+    440,
+    now + 0.38
   );
 
-  shimmerGain.gain.setValueAtTime(0.0001, now);
-  shimmerGain.gain.exponentialRampToValueAtTime(
-    0.045,
-    now + 0.06
+  pulseGain.gain.setValueAtTime(0.0001, now);
+  pulseGain.gain.exponentialRampToValueAtTime(
+    0.055,
+    now + 0.09
   );
-  shimmerGain.gain.exponentialRampToValueAtTime(
+  pulseGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.55
+    now + 0.48
   );
 
-  magic.connect(magicGain);
-  shimmer.connect(shimmerGain);
+  alien.connect(alienGain);
+  pulse.connect(pulseGain);
 
-  magicGain.connect(audio.destination);
-  shimmerGain.connect(audio.destination);
+  alienGain.connect(audio.destination);
+  pulseGain.connect(audio.destination);
 
-  magic.start(now);
-  shimmer.start(now);
+  alien.start(now);
+  pulse.start(now);
 
-  magic.stop(now + 0.7);
-  shimmer.stop(now + 0.6);
+  alien.stop(now + 0.62);
+  pulse.stop(now + 0.52);
 }
+
 
 
 function dropFast() {
