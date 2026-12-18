@@ -5010,16 +5010,11 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
-
-
-
 /* ===== WORDFALL CRYSTAL SOUND ===== */
 
 let wordFallDropPianoAudio = null;
 
-
-
-/* ===== WORDFALL DIGITAL SOUND ===== */
+/* ===== WORDFALL MAGICAL IMPULSE ===== */
 
 function playWordFallDropPiano() {
 
@@ -5040,65 +5035,62 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // Digitaler Hauptimpuls
-  const digital = audio.createOscillator();
-  const digitalGain = audio.createGain();
+  // Warmer magischer Grundklang
+  const magic = audio.createOscillator();
+  const magicGain = audio.createGain();
 
-  digital.type = "triangle";
+  magic.type = "sine";
 
-  digital.frequency.setValueAtTime(620, now);
-  digital.frequency.exponentialRampToValueAtTime(
-    980,
-    now + 0.07
+  magic.frequency.setValueAtTime(330, now);
+  magic.frequency.exponentialRampToValueAtTime(
+    495,
+    now + 0.12
   );
 
-  digitalGain.gain.setValueAtTime(0.0001, now);
-  digitalGain.gain.exponentialRampToValueAtTime(
-    0.13,
-    now + 0.008
+  magicGain.gain.setValueAtTime(0.0001, now);
+  magicGain.gain.exponentialRampToValueAtTime(
+    0.16,
+    now + 0.035
   );
-  digitalGain.gain.exponentialRampToValueAtTime(
+  magicGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.24
+    now + 0.65
   );
 
-  // Hoher elektronischer Akzent
-  const signal = audio.createOscillator();
-  const signalGain = audio.createGain();
+  // Schimmernde zweite Klangwelle
+  const shimmer = audio.createOscillator();
+  const shimmerGain = audio.createGain();
 
-  signal.type = "sine";
+  shimmer.type = "sine";
 
-  signal.frequency.setValueAtTime(1240, now);
-  signal.frequency.exponentialRampToValueAtTime(
-    1960,
-    now + 0.05
-  );
-
-  signalGain.gain.setValueAtTime(0.0001, now);
-  signalGain.gain.exponentialRampToValueAtTime(
-    0.035,
-    now + 0.012
-  );
-  signalGain.gain.exponentialRampToValueAtTime(
-    0.0001,
+  shimmer.frequency.setValueAtTime(660, now + 0.04);
+  shimmer.frequency.exponentialRampToValueAtTime(
+    990,
     now + 0.18
   );
 
-  digital.connect(digitalGain);
-  signal.connect(signalGain);
+  shimmerGain.gain.setValueAtTime(0.0001, now);
+  shimmerGain.gain.exponentialRampToValueAtTime(
+    0.045,
+    now + 0.06
+  );
+  shimmerGain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + 0.55
+  );
 
-  digitalGain.connect(audio.destination);
-  signalGain.connect(audio.destination);
+  magic.connect(magicGain);
+  shimmer.connect(shimmerGain);
 
-  digital.start(now);
-  signal.start(now);
+  magicGain.connect(audio.destination);
+  shimmerGain.connect(audio.destination);
 
-  digital.stop(now + 0.26);
-  signal.stop(now + 0.20);
+  magic.start(now);
+  shimmer.start(now);
+
+  magic.stop(now + 0.7);
+  shimmer.stop(now + 0.6);
 }
-
-
-
 
 
 function dropFast() {
