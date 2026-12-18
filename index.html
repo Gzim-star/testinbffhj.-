@@ -5017,6 +5017,10 @@ kickAnimation.kicker = null;
 
 let wordFallDropPianoAudio = null;
 
+
+
+/* ===== WORDFALL DIGITAL SOUND ===== */
+
 function playWordFallDropPiano() {
 
   const AudioContextClass =
@@ -5036,55 +5040,61 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // Heller Kristall-Grundton
-  const crystal = audio.createOscillator();
-  const crystalGain = audio.createGain();
+  // Digitaler Hauptimpuls
+  const digital = audio.createOscillator();
+  const digitalGain = audio.createGain();
 
-  crystal.type = "sine";
-  crystal.frequency.setValueAtTime(1046.50, now);
-  crystal.frequency.exponentialRampToValueAtTime(
-    1567.98,
-    now + 0.09
+  digital.type = "triangle";
+
+  digital.frequency.setValueAtTime(620, now);
+  digital.frequency.exponentialRampToValueAtTime(
+    980,
+    now + 0.07
   );
 
-  crystalGain.gain.setValueAtTime(0.0001, now);
-  crystalGain.gain.exponentialRampToValueAtTime(
-    0.12,
+  digitalGain.gain.setValueAtTime(0.0001, now);
+  digitalGain.gain.exponentialRampToValueAtTime(
+    0.13,
+    now + 0.008
+  );
+  digitalGain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + 0.24
+  );
+
+  // Hoher elektronischer Akzent
+  const signal = audio.createOscillator();
+  const signalGain = audio.createGain();
+
+  signal.type = "sine";
+
+  signal.frequency.setValueAtTime(1240, now);
+  signal.frequency.exponentialRampToValueAtTime(
+    1960,
+    now + 0.05
+  );
+
+  signalGain.gain.setValueAtTime(0.0001, now);
+  signalGain.gain.exponentialRampToValueAtTime(
+    0.035,
     now + 0.012
   );
-  crystalGain.gain.exponentialRampToValueAtTime(
+  signalGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.42
+    now + 0.18
   );
 
-  // Sanfter magischer Nachklang
-  const echo = audio.createOscillator();
-  const echoGain = audio.createGain();
+  digital.connect(digitalGain);
+  signal.connect(signalGain);
 
-  echo.type = "sine";
-  echo.frequency.setValueAtTime(2093, now);
+  digitalGain.connect(audio.destination);
+  signalGain.connect(audio.destination);
 
-  echoGain.gain.setValueAtTime(0.0001, now);
-  echoGain.gain.exponentialRampToValueAtTime(
-    0.035,
-    now + 0.025
-  );
-  echoGain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + 0.65
-  );
+  digital.start(now);
+  signal.start(now);
 
-  crystal.connect(crystalGain);
-  echo.connect(echoGain);
-
-  crystalGain.connect(audio.destination);
-  echoGain.connect(audio.destination);
-
-  crystal.start(now);
-  echo.start(now);
-
-  crystal.stop(now + 0.45);
-  echo.stop(now + 0.7);
+  digital.stop(now + 0.26);
+  signal.stop(now + 0.20);
 }
 
 
