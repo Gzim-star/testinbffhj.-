@@ -5089,7 +5089,7 @@ function playWordFallDropPiano() {
     audio.resume();
   }
 
-let frequency;
+/*let frequency;
 
 // A–G behalten immer ihren festen Originalton
 if ("ABCDEFG".includes(player.letter)) {
@@ -5115,8 +5115,9 @@ if ("ABCDEFG".includes(player.letter)) {
   frequency = wordFallFreeNotes[wordFallNoteIndex];
 
   wordFallNoteIndex++;
-}
-
+} */
+// Jeder Buchstabe spielt immer den Ton G
+  const frequency = 783.99;
   const oscillator = audio.createOscillator();
   const harmonic = audio.createOscillator();
   const gain = audio.createGain();
