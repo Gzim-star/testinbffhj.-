@@ -5036,34 +5036,38 @@ function playWordFallDropPiano() {
 
   // Flüssiger, weicher Aufprall
 
-  // Weicher Liquid-Rubber-Klang
+  // ===== SOFT LIQUID LANDING =====
   oscillator.type = "sine";
 
-  oscillator.frequency.setValueAtTime(150, now);
+  oscillator.frequency.setValueAtTime(125, now);
   oscillator.frequency.exponentialRampToValueAtTime(
-    115,
-    now + 0.12
+    105,
+    now + 0.10
   );
   oscillator.frequency.exponentialRampToValueAtTime(
-    130,
-    now + 0.19
+    118,
+    now + 0.18
   );
   oscillator.frequency.exponentialRampToValueAtTime(
-    100,
-    now + 0.26
+    92,
+    now + 0.34
   );
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(550, now);
+  filter.frequency.setValueAtTime(420, now);
+  filter.frequency.exponentialRampToValueAtTime(
+    260,
+    now + 0.34
+  );
 
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.exponentialRampToValueAtTime(
-    0.09,
-    now + 0.025
+    0.055,
+    now + 0.055
   );
   gain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.26
+    now + 0.36
   );
 
   oscillator.connect(filter);
@@ -5071,8 +5075,9 @@ function playWordFallDropPiano() {
   gain.connect(audio.destination);
 
   oscillator.start(now);
-  oscillator.stop(now + 0.27);
+  oscillator.stop(now + 0.37);
 }
+
 
 
 
