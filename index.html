@@ -703,7 +703,6 @@ function playWrongSound() {
   osc.start(now);
   osc.stop(now + 0.13);
 }  
-
 /* ===== DICTIONARY ===== */
 const WORDS = [
 // 10-Buchstaben-Wörter
@@ -4875,7 +4874,7 @@ function startGame() {
 
   initAudio();
 
-// Laufendes Spiel pausieren
+  // Laufendes Spiel pausieren
   if (gameRunning) {
     pauseGame();
     return;
@@ -5001,94 +5000,10 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
-/* ===== WORDFALL – LIQUID + RUBBER SOUND ===== */
-
-let wordFallLiquidAudio = null;
-
-function playWordFallLiquidRubber() {
-
-  const AudioClass =
-    window.AudioContext || window.webkitAudioContext;
-
-  if (!AudioClass) return;
-
-  if (!wordFallLiquidAudio) {
-    wordFallLiquidAudio = new AudioClass();
-  }
-
-  const audio = wordFallLiquidAudio;
-
-  if (audio.state === "suspended") {
-    audio.resume();
-  }
-
-  const now = audio.currentTime;
-
-  // LIQUID – Wasserrauschen und Blubbern
-  const length = Math.floor(audio.sampleRate * 0.30);
-  const buffer = audio.createBuffer(1, length, audio.sampleRate);
-  const data = buffer.getChannelData(0);
-
-  for (let i = 0; i < length; i++) {
-    const t = i / length;
-    const envelope = Math.sin(Math.PI * t);
-    data[i] = (Math.random() * 2 - 1) * envelope;
-  }
-
-  const water = audio.createBufferSource();
-  const waterFilter = audio.createBiquadFilter();
-  const waterGain = audio.createGain();
-
-  water.buffer = buffer;
-  waterFilter.type = "lowpass";
-  waterFilter.frequency.setValueAtTime(1100, now);
-  waterFilter.frequency.exponentialRampToValueAtTime(220, now + 0.30);
-
-  waterGain.gain.setValueAtTime(0.20, now);
-  waterGain.gain.exponentialRampToValueAtTime(0.001, now + 0.30);
-
-  water.connect(waterFilter);
-  waterFilter.connect(waterGain);
-  waterGain.connect(audio.destination);
-
-  water.start(now);
-
-
-  // RUBBER – elastisches Zusammendrücken und Zurückfedern
-  const rubber = audio.createOscillator();
-  const rubberFilter = audio.createBiquadFilter();
-  const rubberGain = audio.createGain();
-
-  rubber.type = "sawtooth";
-
-  rubber.frequency.setValueAtTime(65, now);
-  rubber.frequency.exponentialRampToValueAtTime(115, now + 0.10);
-  rubber.frequency.exponentialRampToValueAtTime(48, now + 0.30);
-
-  rubberFilter.type = "lowpass";
-  rubberFilter.frequency.value = 260;
-
-  rubberGain.gain.setValueAtTime(0.001, now);
-  rubberGain.gain.linearRampToValueAtTime(0.24, now + 0.04);
-  rubberGain.gain.setValueAtTime(0.12, now + 0.16);
-  rubberGain.gain.exponentialRampToValueAtTime(0.001, now + 0.32);
-
-  rubber.connect(rubberFilter);
-  rubberFilter.connect(rubberGain);
-  rubberGain.connect(audio.destination);
-
-  rubber.start(now);
-  rubber.stop(now + 0.33);
-}
-
-
 function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
-  
-  playWordFallLiquidRubber();
-  
   if (getIllusionRound() === 9) {
 
     createIllusion9DropGroup();
