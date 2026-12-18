@@ -5039,18 +5039,10 @@ function playWordFallDropPiano() {
   // ===== SOFT LIQUID LANDING =====
   oscillator.type = "sine";
 
-  oscillator.frequency.setValueAtTime(125, now);
-  oscillator.frequency.exponentialRampToValueAtTime(
-    105,
-    now + 0.10
-  );
-  oscillator.frequency.exponentialRampToValueAtTime(
-    118,
-    now + 0.18
-  );
-  oscillator.frequency.exponentialRampToValueAtTime(
-    92,
-    now + 0.34
+  oscillator.frequency.setValueAtTime(320, now);
+  oscillator.frequency.exponentialRampToValueAtTime(240, now + 0.10);
+  oscillator.frequency.exponentialRampToValueAtTime(280, now + 0.18);
+  oscillator.frequency.exponentialRampToValueAtTime(190, now + 0.34);  
   );
 
   filter.type = "lowpass";
