@@ -5118,12 +5118,21 @@ if ("ABCDEFG".includes(player.letter)) {
 }
 
   const oscillator = audio.createOscillator();
+  const harmonic = audio.createOscillator();
   const gain = audio.createGain();
+  const harmonicGain = audio.createGain();
 
+  // Hauptton
   oscillator.type = "sine";
-
   oscillator.frequency.setValueAtTime(
     frequency,
+    audio.currentTime
+  );
+
+  // Leise zweite Klangwelle
+  harmonic.type = "sine";
+  harmonic.frequency.setValueAtTime(
+    frequency * 2.006,
     audio.currentTime
   );
 
@@ -5137,12 +5146,27 @@ if ("ABCDEFG".includes(player.letter)) {
     audio.currentTime + 0.65
   );
 
+  harmonicGain.gain.setValueAtTime(0.0001, audio.currentTime);
+  harmonicGain.gain.exponentialRampToValueAtTime(
+    0.018,
+    audio.currentTime + 0.015
+  );
+  harmonicGain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    audio.currentTime + 0.55
+  );
+
   oscillator.connect(gain);
+  harmonic.connect(harmonicGain);
+
   gain.connect(audio.destination);
+  harmonicGain.connect(audio.destination);
 
   oscillator.start();
+  harmonic.start();
+
   oscillator.stop(audio.currentTime + 0.7);
-}
+  harmonic.stop(audio.currentTime + 0.6);
 
 
 
