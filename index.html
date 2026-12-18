@@ -5007,7 +5007,8 @@ kickAnimation.kicker = null;
 
 
 
-/* ===== WORDFALL DROPFAST – ELASTIC SOUND ===== */
+
+/* ===== WORDFALL – LIQUID RUBBER SOUND ===== */
 
 let wordFallDropPianoAudio = null;
 
@@ -5027,47 +5028,51 @@ function playWordFallDropPiano() {
     audio.resume();
   }
 
+  const now = audio.currentTime;
+
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
+  const filter = audio.createBiquadFilter();
 
+  // Flüssiger, weicher Aufprall
   oscillator.type = "sine";
-
-  oscillator.frequency.setValueAtTime(
-    180,
-    audio.currentTime
-  );
-
+  oscillator.frequency.setValueAtTime(210, now);
   oscillator.frequency.exponentialRampToValueAtTime(
-    85,
-    audio.currentTime + 0.16
+    95,
+    now + 0.12
   );
 
+  // Elastisches Nachschwingen
   oscillator.frequency.exponentialRampToValueAtTime(
-    125,
-    audio.currentTime + 0.28
+    145,
+    now + 0.20
   );
-
   oscillator.frequency.exponentialRampToValueAtTime(
-    65,
-    audio.currentTime + 0.42
+    75,
+    now + 0.26
   );
 
-  gain.gain.setValueAtTime(0.0001, audio.currentTime);
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(900, now);
+
+  gain.gain.setValueAtTime(0.0001, now);
   gain.gain.exponentialRampToValueAtTime(
-    0.22,
-    audio.currentTime + 0.015
+    0.24,
+    now + 0.012
   );
   gain.gain.exponentialRampToValueAtTime(
     0.0001,
-    audio.currentTime + 0.45
+    now + 0.26
   );
 
-  oscillator.connect(gain);
+  oscillator.connect(filter);
+  filter.connect(gain);
   gain.connect(audio.destination);
 
-  oscillator.start();
-  oscillator.stop(audio.currentTime + 0.46);
+  oscillator.start(now);
+  oscillator.stop(now + 0.27);
 }
+
 
 
 
