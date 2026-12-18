@@ -5120,7 +5120,7 @@ if ("ABCDEFG".includes(player.letter)) {
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
-  oscillator.type = "custom";
+  oscillator.type = "sine";
 
   oscillator.frequency.setValueAtTime(
     frequency,
