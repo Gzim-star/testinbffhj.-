@@ -191,11 +191,7 @@ canvas {
   cursor: pointer;
   -webkit-tap-highlight-color: transparent;
 }
-/* Runde Ecken nur bei Start/Pause und Restart */
-/*.controls button:first-child,
-.controls button:last-child {
-  border-radius: 50%;
-} */
+
 .controls button:active {
   background: black;
   color: black;
@@ -2474,88 +2470,8 @@ function updateFrameFloorContact(direction = 1) {
 }
 
 
-/* ===== WORDFALL LIQUID + RUBBER AUDIO ===== */
-
-let wordFallImpactAudio = null;
-
-function playWordFallImpactSound(type) {
-
-  const AudioContextClass =
-    window.AudioContext || window.webkitAudioContext;
-
-  if (!AudioContextClass) return;
-
-  if (!wordFallImpactAudio) {
-    wordFallImpactAudio = new AudioContextClass();
-  }
-
-  const audio = wordFallImpactAudio;
-
-  if (audio.state === "suspended") {
-    audio.resume();
-  }
-
-  const now = audio.currentTime;
-
-  const oscillator = audio.createOscillator();
-  const gain = audio.createGain();
-
-  oscillator.type = "sine";
-
-  if (type === "liquid") {
-
-    // Flüssiger, heller Tropfen
-    oscillator.frequency.setValueAtTime(520, now);
-    oscillator.frequency.exponentialRampToValueAtTime(
-      260,
-      now + 0.20
-    );
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(
-      0.055,
-      now + 0.015
-    );
-    gain.gain.exponentialRampToValueAtTime(
-      0.0001,
-      now + 0.24
-    );
-
-    oscillator.stop(now + 0.26);
-
-  } else {
-
-    // Tiefer, weicher Gummi-Aufprall
-    oscillator.frequency.setValueAtTime(190, now);
-    oscillator.frequency.exponentialRampToValueAtTime(
-      85,
-      now + 0.16
-    );
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(
-      0.075,
-      now + 0.012
-    );
-    gain.gain.exponentialRampToValueAtTime(
-      0.0001,
-      now + 0.22
-    );
-
-    oscillator.stop(now + 0.24);
-  }
-
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
-
-  oscillator.start(now);
-}
-
 // ===== LIQUID LANDING EFFECT =====
 function createLandingEffect(x, y) {
-  
-  playWordFallImpactSound("liquid");
-
   landingEffects.push({
     x: x + 0.5,
     y: y + 0.7,
@@ -2594,14 +2510,10 @@ function drawLandingEffects() {
   });
 }
 // ===== RUBBER IMPACT =====
-
 function rubberImpact(x, y) {
-
   rubberImpactTimes[`${x},${y}`] = Date.now();
-
-  playWordFallImpactSound("rubber");
 }
-
+  
 function merge(arena, player) { 
    kickLetterRotations[player.pos.y][player.pos.x] = 0;
   
@@ -4933,7 +4845,7 @@ function pauseGame() {
   gamePaused = true;
   document.body.classList.add('game-paused');
   gameRunning = false;
-  
+
   pauseStartedAt = Date.now();
 
   pauseManagedTimers();
@@ -4957,7 +4869,7 @@ function resumeGame() {
   gamePaused = false;
   document.body.classList.remove('game-paused');
   gameRunning = true;
-  
+
   resumeManagedTimers();
 
   updateStartPauseButton();
@@ -5087,17 +4999,96 @@ kickAnimation.kicker = null;
   dropCounter = 0;
   gameRunning = true;
   gamePaused = false;
-  
   updateStartPauseButton();
   
   frameColor = originalFrameColors[round - 1];
   updateRoundDisplay();
 }
 
+
+/* ===== WORDFALL DROPFAST PIANO – 88 TÖNE ===== */
+
+let wordFallDropPianoStep = 0;
+let wordFallDropPianoAudio = null;
+
+// Alle 88 Original-Klaviertöne (A0 bis C8)
+const wordFallDropPianoNotes = Array.from(
+  { length: 88 },
+  (_, i) => {
+    const midi = i + 21;
+    return 440 * Math.pow(2, (midi - 69) / 12);
+  }
+);
+
+// A–G bekommen ihre festen Originaltöne
+const wordFallFixedNotes = {
+  A: 440.00,
+  B: 493.88,
+  C: 523.25,
+  D: 587.33,
+  E: 659.25,
+  F: 698.46,
+  G: 783.99
+};
+
+function playWordFallDropPiano() {
+
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) return;
+
+  if (!wordFallDropPianoAudio) {
+    wordFallDropPianoAudio = new AudioContextClass();
+  }
+
+  const audio = wordFallDropPianoAudio;
+
+  if (audio.state === 'suspended') {
+    audio.resume();
+  }
+
+  const frequency =
+    wordFallDropPianoNotes[wordFallDropPianoStep];
+
+  wordFallDropPianoStep =
+    (wordFallDropPianoStep + 1) %
+    wordFallDropPianoNotes.length;
+
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+
+  oscillator.type = 'triangle';
+  oscillator.frequency.setValueAtTime(
+    frequency,
+    audio.currentTime
+  );
+
+  gain.gain.setValueAtTime(0.0001, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.18,
+    audio.currentTime + 0.015
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    audio.currentTime + 0.65
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+
+  oscillator.start();
+  oscillator.stop(audio.currentTime + 0.7);
+}
+
+
+
 function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
+  
+  playWordFallDropPiano();
   
   if (getIllusionRound() === 9) {
 
