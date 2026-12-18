@@ -5006,33 +5006,12 @@ kickAnimation.kicker = null;
 }
 
 
-/* ===== WORDFALL DROPFAST PIANO – 88 TÖNE ===== */
 
-let wordFallDropPianoStep = 0;
+/* ===== WORDFALL DROPFAST – ELASTIC SOUND ===== */
+
 let wordFallDropPianoAudio = null;
 
-// Alle 88 Original-Klaviertöne (A0 bis C8)
-const wordFallDropPianoNotes = Array.from(
-  { length: 88 },
-  (_, i) => {
-    const midi = i + 21;
-    return 440 * Math.pow(2, (midi - 69) / 12);
-  }
-);
-
-// A–G bekommen ihre festen Originaltöne
-const wordFallFixedNotes = {
-  A: 440.00,
-  B: 493.88,
-  C: 523.25,
-  D: 587.33,
-  E: 659.25,
-  F: 698.46,
-  G: 783.99
-};
-
 function playWordFallDropPiano() {
-
   const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
 
@@ -5044,42 +5023,52 @@ function playWordFallDropPiano() {
 
   const audio = wordFallDropPianoAudio;
 
-  if (audio.state === 'suspended') {
+  if (audio.state === "suspended") {
     audio.resume();
   }
-
-  const frequency =
-    wordFallDropPianoNotes[wordFallDropPianoStep];
-
-  wordFallDropPianoStep =
-    (wordFallDropPianoStep + 1) %
-    wordFallDropPianoNotes.length;
 
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
 
-  oscillator.type = 'triangle';
+  oscillator.type = "sine";
+
   oscillator.frequency.setValueAtTime(
-    frequency,
+    180,
     audio.currentTime
+  );
+
+  oscillator.frequency.exponentialRampToValueAtTime(
+    85,
+    audio.currentTime + 0.16
+  );
+
+  oscillator.frequency.exponentialRampToValueAtTime(
+    125,
+    audio.currentTime + 0.28
+  );
+
+  oscillator.frequency.exponentialRampToValueAtTime(
+    65,
+    audio.currentTime + 0.42
   );
 
   gain.gain.setValueAtTime(0.0001, audio.currentTime);
   gain.gain.exponentialRampToValueAtTime(
-    0.18,
+    0.22,
     audio.currentTime + 0.015
   );
   gain.gain.exponentialRampToValueAtTime(
     0.0001,
-    audio.currentTime + 0.65
+    audio.currentTime + 0.45
   );
 
   oscillator.connect(gain);
   gain.connect(audio.destination);
 
   oscillator.start();
-  oscillator.stop(audio.currentTime + 0.7);
+  oscillator.stop(audio.currentTime + 0.46);
 }
+
 
 
 
