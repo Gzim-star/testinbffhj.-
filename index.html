@@ -5015,7 +5015,7 @@ kickAnimation.kicker = null;
 let wordFallDropPianoAudio = null;
 
 
-/* ===== WORDFALL NEURAL SPARK ===== */
+/* ===== WORDFALL SOFT TECH ===== */
 
 function playWordFallDropPiano() {
 
@@ -5036,65 +5036,64 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // Erster Energieimpuls
-  const spark = audio.createOscillator();
-  const sparkGain = audio.createGain();
+  // Weicher digitaler Grundklang
+  const soft = audio.createOscillator();
+  const softGain = audio.createGain();
 
-  spark.type = "sawtooth";
-  spark.frequency.setValueAtTime(420, now);
-  spark.frequency.exponentialRampToValueAtTime(
-    1250,
-    now + 0.055
+  soft.type = "sine";
+
+  soft.frequency.setValueAtTime(440, now);
+  soft.frequency.exponentialRampToValueAtTime(
+    554.37,
+    now + 0.12
   );
-  spark.frequency.exponentialRampToValueAtTime(
-    680,
+
+  softGain.gain.setValueAtTime(0.0001, now);
+  softGain.gain.exponentialRampToValueAtTime(
+    0.10,
+    now + 0.035
+  );
+  softGain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + 0.38
+  );
+
+  // Sanfter, heller Nachklang
+  const glow = audio.createOscillator();
+  const glowGain = audio.createGain();
+
+  glow.type = "sine";
+
+  glow.frequency.setValueAtTime(880, now + 0.04);
+  glow.frequency.exponentialRampToValueAtTime(
+    1108.73,
     now + 0.16
   );
 
-  sparkGain.gain.setValueAtTime(0.0001, now);
-  sparkGain.gain.exponentialRampToValueAtTime(
-    0.055,
-    now + 0.008
+  glowGain.gain.setValueAtTime(0.0001, now);
+  glowGain.gain.exponentialRampToValueAtTime(
+    0.018,
+    now + 0.07
   );
-  sparkGain.gain.exponentialRampToValueAtTime(
+  glowGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.22
+    now + 0.32
   );
 
-  // Zweiter kurzer Impuls
-  const second = audio.createOscillator();
-  const secondGain = audio.createGain();
+  soft.connect(softGain);
+  glow.connect(glowGain);
 
-  second.type = "square";
-  second.frequency.setValueAtTime(1500, now + 0.11);
-  second.frequency.exponentialRampToValueAtTime(
-    900,
-    now + 0.19
-  );
+  softGain.connect(audio.destination);
+  glowGain.connect(audio.destination);
 
-  secondGain.gain.setValueAtTime(0.0001, now);
-  secondGain.gain.setValueAtTime(0.0001, now + 0.10);
-  secondGain.gain.exponentialRampToValueAtTime(
-    0.025,
-    now + 0.115
-  );
-  secondGain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + 0.30
-  );
+  soft.start(now);
+  glow.start(now);
 
-  spark.connect(sparkGain);
-  second.connect(secondGain);
-
-  sparkGain.connect(audio.destination);
-  secondGain.connect(audio.destination);
-
-  spark.start(now);
-  second.start(now + 0.10);
-
-  spark.stop(now + 0.24);
-  second.stop(now + 0.32);
+  soft.stop(now + 0.42);
+  glow.stop(now + 0.36);
 }
+
+
 
 
 
