@@ -5015,7 +5015,7 @@ kickAnimation.kicker = null;
 let wordFallDropPianoAudio = null;
 
 
-/* ===== WORDFALL ALIEN PULSE ===== */
+/* ===== WORDFALL NEURAL SPARK ===== */
 
 function playWordFallDropPiano() {
 
@@ -5036,66 +5036,67 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // Tiefer außerirdischer Impuls
-  const alien = audio.createOscillator();
-  const alienGain = audio.createGain();
+  // Erster Energieimpuls
+  const spark = audio.createOscillator();
+  const sparkGain = audio.createGain();
 
-  alien.type = "triangle";
-
-  alien.frequency.setValueAtTime(180, now);
-  alien.frequency.exponentialRampToValueAtTime(
-    720,
+  spark.type = "sawtooth";
+  spark.frequency.setValueAtTime(420, now);
+  spark.frequency.exponentialRampToValueAtTime(
+    1250,
+    now + 0.055
+  );
+  spark.frequency.exponentialRampToValueAtTime(
+    680,
     now + 0.16
   );
-  alien.frequency.exponentialRampToValueAtTime(
-    260,
-    now + 0.48
-  );
 
-  alienGain.gain.setValueAtTime(0.0001, now);
-  alienGain.gain.exponentialRampToValueAtTime(
-    0.15,
-    now + 0.025
-  );
-  alienGain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + 0.58
-  );
-
-  // Schwebender Weltraum-Akzent
-  const pulse = audio.createOscillator();
-  const pulseGain = audio.createGain();
-
-  pulse.type = "sine";
-
-  pulse.frequency.setValueAtTime(880, now + 0.08);
-  pulse.frequency.exponentialRampToValueAtTime(
-    440,
-    now + 0.38
-  );
-
-  pulseGain.gain.setValueAtTime(0.0001, now);
-  pulseGain.gain.exponentialRampToValueAtTime(
+  sparkGain.gain.setValueAtTime(0.0001, now);
+  sparkGain.gain.exponentialRampToValueAtTime(
     0.055,
-    now + 0.09
+    now + 0.008
   );
-  pulseGain.gain.exponentialRampToValueAtTime(
+  sparkGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.48
+    now + 0.22
   );
 
-  alien.connect(alienGain);
-  pulse.connect(pulseGain);
+  // Zweiter kurzer Impuls
+  const second = audio.createOscillator();
+  const secondGain = audio.createGain();
 
-  alienGain.connect(audio.destination);
-  pulseGain.connect(audio.destination);
+  second.type = "square";
+  second.frequency.setValueAtTime(1500, now + 0.11);
+  second.frequency.exponentialRampToValueAtTime(
+    900,
+    now + 0.19
+  );
 
-  alien.start(now);
-  pulse.start(now);
+  secondGain.gain.setValueAtTime(0.0001, now);
+  secondGain.gain.setValueAtTime(0.0001, now + 0.10);
+  secondGain.gain.exponentialRampToValueAtTime(
+    0.025,
+    now + 0.115
+  );
+  secondGain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + 0.30
+  );
 
-  alien.stop(now + 0.62);
-  pulse.stop(now + 0.52);
+  spark.connect(sparkGain);
+  second.connect(secondGain);
+
+  sparkGain.connect(audio.destination);
+  secondGain.connect(audio.destination);
+
+  spark.start(now);
+  second.start(now + 0.10);
+
+  spark.stop(now + 0.24);
+  second.stop(now + 0.32);
 }
+
+
 
 
 
