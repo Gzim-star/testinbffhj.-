@@ -5005,9 +5005,6 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
-
-
-
 /* ===== WORDFALL – LIQUID RUBBER SOUND ===== */
 
 let wordFallDropPianoAudio = null;
@@ -5034,32 +5031,36 @@ function playWordFallDropPiano() {
   const gain = audio.createGain();
   const filter = audio.createBiquadFilter();
 
-  // Flüssiger, weicher Aufprall
-
-  // ===== SOFT LIQUID LANDING =====
+  // Flüssiger, weicher Klang
   oscillator.type = "sine";
 
+  // 1. Liquid: weiches Ausbreiten
   oscillator.frequency.setValueAtTime(320, now);
-  oscillator.frequency.exponentialRampToValueAtTime(240, now + 0.10);
-  oscillator.frequency.exponentialRampToValueAtTime(280, now + 0.18);
-  oscillator.frequency.exponentialRampToValueAtTime(190, now + 0.34);  
-  
+  oscillator.frequency.exponentialRampToValueAtTime(
+    240, now + 0.10
+  );
+
+  // 2. Rubber: Zusammendrücken und Zurückfedern
+  oscillator.frequency.exponentialRampToValueAtTime(
+    280, now + 0.18
+  );
+  oscillator.frequency.exponentialRampToValueAtTime(
+    190, now + 0.30
+  );
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(420, now);
+  filter.frequency.setValueAtTime(500, now);
   filter.frequency.exponentialRampToValueAtTime(
-    260,
-    now + 0.34
+    260, now + 0.30
   );
 
+  // Weicher Beginn und sanftes Ende
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.exponentialRampToValueAtTime(
-    0.055,
-    now + 0.055
+    0.055, now + 0.055
   );
   gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + 0.36
+    0.0001, now + 0.31
   );
 
   oscillator.connect(filter);
@@ -5067,12 +5068,8 @@ function playWordFallDropPiano() {
   gain.connect(audio.destination);
 
   oscillator.start(now);
-  oscillator.stop(now + 0.37);
+  oscillator.stop(now + 0.32);
 }
-
-
-
-
 
 
 function dropFast() {
