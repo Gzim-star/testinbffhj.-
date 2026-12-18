@@ -5069,7 +5069,8 @@ wordFallExtraLetters.forEach((letter, index) => {
 
   wordFallNoteIndex += amount;
 });
-
+// Zähler für die 81 freien Töne starten
+wordFallNoteIndex = 0;
 // Jeder Buchstabe spielt einen seiner eigenen Töne
 function playWordFallDropPiano() {
 
@@ -5088,12 +5089,33 @@ function playWordFallDropPiano() {
     audio.resume();
   }
 
-  const notes = wordFallDropPianoNotes[player.letter];
+let frequency;
 
-  if (!notes || notes.length === 0) return;
+// A–G behalten immer ihren festen Originalton
+if ("ABCDEFG".includes(player.letter)) {
 
-  const frequency =
-    notes[Math.floor(Math.random() * notes.length)];
+  frequency = wordFallDropPianoNotes[player.letter][0];
+
+} else {
+
+  // Sind alle 81 Töne gespielt, neu mischen
+  if (wordFallNoteIndex >= wordFallFreeNotes.length) {
+
+    for (let i = wordFallFreeNotes.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+
+      [wordFallFreeNotes[i], wordFallFreeNotes[j]] =
+        [wordFallFreeNotes[j], wordFallFreeNotes[i]];
+    }
+
+    wordFallNoteIndex = 0;
+  }
+
+  // Nächsten noch nicht gespielten Ton nehmen
+  frequency = wordFallFreeNotes[wordFallNoteIndex];
+
+  wordFallNoteIndex++;
+}
 
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
