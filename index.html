@@ -2514,9 +2514,85 @@ function drawLandingEffects() {
   });
 }
 // ===== RUBBER IMPACT =====
+
 function rubberImpact(x, y) {
+
   rubberImpactTimes[`${x},${y}`] = Date.now();
+
+  // ===== WORDFALL RUBBER SOUND =====
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) return;
+
+  if (!window.wordFallRubberAudio) {
+    window.wordFallRubberAudio =
+      new AudioContextClass();
+  }
+
+  const audio = window.wordFallRubberAudio;
+
+  if (audio.state === "suspended") {
+    audio.resume();
+  }
+
+  const now = audio.currentTime;
+
+  // Weicher Aufprall
+  const bounce = audio.createOscillator();
+  const bounceGain = audio.createGain();
+
+  bounce.type = "sine";
+  bounce.frequency.setValueAtTime(220, now);
+  bounce.frequency.exponentialRampToValueAtTime(
+    110,
+    now + 0.16
+  );
+
+  bounceGain.gain.setValueAtTime(0.0001, now);
+  bounceGain.gain.exponentialRampToValueAtTime(
+    0.12,
+    now + 0.012
+  );
+  bounceGain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + 0.24
+  );
+
+  // Flüssiger Nachklang
+  const liquid = audio.createOscillator();
+  const liquidGain = audio.createGain();
+
+  liquid.type = "sine";
+  liquid.frequency.setValueAtTime(440, now + 0.04);
+  liquid.frequency.exponentialRampToValueAtTime(
+    330,
+    now + 0.22
+  );
+
+  liquidGain.gain.setValueAtTime(0.0001, now);
+  liquidGain.gain.exponentialRampToValueAtTime(
+    0.035,
+    now + 0.055
+  );
+  liquidGain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + 0.30
+  );
+
+  bounce.connect(bounceGain);
+  liquid.connect(liquidGain);
+
+  bounceGain.connect(audio.destination);
+  liquidGain.connect(audio.destination);
+
+  bounce.start(now);
+  liquid.start(now);
+
+  bounce.stop(now + 0.26);
+  liquid.stop(now + 0.32);
 }
+
   
 function merge(arena, player) { 
    kickLetterRotations[player.pos.y][player.pos.x] = 0;
@@ -5010,101 +5086,10 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
-/* ===== WORDFALL CRYSTAL SOUND ===== */
-
-let wordFallDropPianoAudio = null;
-
-
-/* ===== WORDFALL SOFT TECH ===== */
-
-function playWordFallDropPiano() {
-
-  const AudioContextClass =
-    window.AudioContext || window.webkitAudioContext;
-
-  if (!AudioContextClass) return;
-
-  if (!wordFallDropPianoAudio) {
-    wordFallDropPianoAudio = new AudioContextClass();
-  }
-
-  const audio = wordFallDropPianoAudio;
-
-  if (audio.state === "suspended") {
-    audio.resume();
-  }
-
-  const now = audio.currentTime;
-
-  // Weicher digitaler Grundklang
-  const soft = audio.createOscillator();
-  const softGain = audio.createGain();
-
-  soft.type = "sine";
-
-  soft.frequency.setValueAtTime(440, now);
-  soft.frequency.exponentialRampToValueAtTime(
-    554.37,
-    now + 0.12
-  );
-
-  softGain.gain.setValueAtTime(0.0001, now);
-  softGain.gain.exponentialRampToValueAtTime(
-    0.10,
-    now + 0.035
-  );
-  softGain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + 0.38
-  );
-
-  // Sanfter, heller Nachklang
-  const glow = audio.createOscillator();
-  const glowGain = audio.createGain();
-
-  glow.type = "sine";
-
-  glow.frequency.setValueAtTime(880, now + 0.04);
-  glow.frequency.exponentialRampToValueAtTime(
-    1108.73,
-    now + 0.16
-  );
-
-  glowGain.gain.setValueAtTime(0.0001, now);
-  glowGain.gain.exponentialRampToValueAtTime(
-    0.018,
-    now + 0.07
-  );
-  glowGain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + 0.32
-  );
-
-  soft.connect(softGain);
-  glow.connect(glowGain);
-
-  softGain.connect(audio.destination);
-  glowGain.connect(audio.destination);
-
-  soft.start(now);
-  glow.start(now);
-
-  soft.stop(now + 0.42);
-  glow.stop(now + 0.36);
-}
-
-
-
-
-
-
-
 function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
-  
-  playWordFallDropPiano();
   
   if (getIllusionRound() === 9) {
 
