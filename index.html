@@ -5006,7 +5006,8 @@ kickAnimation.kicker = null;
 }
 
 
-/* ===== WORDFALL – LIQUID LANDING + RUBBER SOUND ===== */
+
+/* ===== WORDFALL – EXACT LIQUID + RUBBER SOUND ===== */
 
 let wordFallDropPianoAudio = null;
 
@@ -5022,79 +5023,59 @@ function playWordFallDropPiano() {
 
   const audio = wordFallDropPianoAudio;
 
-  if (audio.state === "suspended") {
-    audio.resume();
-  }
+  if (audio.state === "suspended") audio.resume();
 
   const now = audio.currentTime;
 
-  // ===== LIQUID – WEICHES AUSBREITEN =====
-
-  const buffer = audio.createBuffer(
-    1,
-    Math.floor(audio.sampleRate * 0.26),
-    audio.sampleRate
-  );
-
-  const data = buffer.getChannelData(0);
-
-  for (let i = 0; i < data.length; i++) {
-    data[i] = Math.random() * 2 - 1;
-  }
-
-  const noise = audio.createBufferSource();
-  noise.buffer = buffer;
-
-  const liquidFilter = audio.createBiquadFilter();
-  liquidFilter.type = "lowpass";
-  liquidFilter.frequency.setValueAtTime(700, now);
-  liquidFilter.frequency.exponentialRampToValueAtTime(
-    220, now + 0.26
-  );
-
-  const liquidGain = audio.createGain();
-  liquidGain.gain.setValueAtTime(0.0001, now);
-  liquidGain.gain.linearRampToValueAtTime(
-    0.012, now + 0.07
-  );
-  liquidGain.gain.exponentialRampToValueAtTime(
-    0.0001, now + 0.26
-  );
-
-  noise.connect(liquidFilter);
-  liquidFilter.connect(liquidGain);
-  liquidGain.connect(audio.destination);
-
-  // ===== RUBBER – ZUSAMMENDRÜCKEN UND FEDERN =====
-
   const oscillator = audio.createOscillator();
-  const rubberGain = audio.createGain();
+  const gain = audio.createGain();
+  const filter = audio.createBiquadFilter();
 
   oscillator.type = "sine";
 
-  oscillator.frequency.setValueAtTime(180, now);
-  oscillator.frequency.setValueAtTime(202, now + 0.075);
-  oscillator.frequency.setValueAtTime(180, now + 0.15);
-  oscillator.frequency.setValueAtTime(158, now + 0.225);
-  oscillator.frequency.setValueAtTime(180, now + 0.30);
+  // Exakte Rubber-Bewegung: sin(progress * 2 * PI)
+  const duration = 0.30;
+  const steps = 30;
 
-  rubberGain.gain.setValueAtTime(0.0001, now);
-  rubberGain.gain.exponentialRampToValueAtTime(
-    0.035, now + 0.055
+  for (let i = 0; i <= steps; i++) {
+    const progress = i / steps;
+    const time = now + progress * duration;
+
+    const squash = Math.sin(progress * Math.PI * 2);
+
+    // Klangbewegung folgt der Gummi-Verformung
+    const frequency = 190 + squash * 65;
+
+    oscillator.frequency.setValueAtTime(
+      frequency,
+      time
+    );
+  }
+
+  // Liquid-Ausbreitung: 260 ms
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(900, now);
+  filter.frequency.exponentialRampToValueAtTime(
+    220, now + 0.26
   );
-  rubberGain.gain.exponentialRampToValueAtTime(
+
+  // Gemeinsamer weicher Klangverlauf
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.linearRampToValueAtTime(
+    0.045, now + 0.055
+  );
+  gain.gain.exponentialRampToValueAtTime(
     0.0001, now + 0.30
   );
 
-  oscillator.connect(rubberGain);
-  rubberGain.connect(audio.destination);
-
-  noise.start(now);
-  noise.stop(now + 0.26);
+  oscillator.connect(filter);
+  filter.connect(gain);
+  gain.connect(audio.destination);
 
   oscillator.start(now);
   oscillator.stop(now + 0.31);
 }
+
 
 
 
