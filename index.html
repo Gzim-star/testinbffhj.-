@@ -5003,9 +5003,7 @@ kickAnimation.kicker = null;
 let wordFallDropPianoAudio = null;
 
 
-
 function playWordFallDropPiano() {
-
   const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
 
@@ -5017,78 +5015,64 @@ function playWordFallDropPiano() {
 
   const audio = wordFallDropPianoAudio;
 
-  if (audio.state === 'suspended') {
+  if (audio.state === "suspended") {
     audio.resume();
   }
 
   const now = audio.currentTime;
 
-  // 1. LUFT – LEISES FHHHU
-  const length = Math.floor(audio.sampleRate * 0.14);
+  // 1. FALLEN – kurzes, weiches FHHHU
+  const length = Math.floor(audio.sampleRate * 0.18);
   const buffer = audio.createBuffer(1, length, audio.sampleRate);
   const data = buffer.getChannelData(0);
 
   for (let i = 0; i < length; i++) {
-    data[i] = Math.random() * 2 - 1;
+    const fade = Math.pow(1 - i / length, 2);
+    data[i] = (Math.random() * 2 - 1) * fade;
   }
 
   const air = audio.createBufferSource();
-  const airFilter = audio.createBiquadFilter();
-  const airGain = audio.createGain();
-
   air.buffer = buffer;
 
-  airFilter.type = 'lowpass';
-  airFilter.frequency.setValueAtTime(900, now);
-  airFilter.frequency.exponentialRampToValueAtTime(
-    300,
-    now + 0.12
-  );
+  const airFilter = audio.createBiquadFilter();
+  airFilter.type = "lowpass";
+  airFilter.frequency.setValueAtTime(650, now);
+  airFilter.frequency.exponentialRampToValueAtTime(240, now + 0.18);
 
+  const airGain = audio.createGain();
   airGain.gain.setValueAtTime(0.0001, now);
-  airGain.gain.exponentialRampToValueAtTime(
-    0.018,
-    now + 0.025
-  );
-  airGain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + 0.14
-  );
+  airGain.gain.exponentialRampToValueAtTime(0.012, now + 0.035);
+  airGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
 
   air.connect(airFilter);
   airFilter.connect(airGain);
   airGain.connect(audio.destination);
 
-  // 2. GUMMI – SANFTER AUFPRALL
-  const rubber = audio.createOscillator();
-  const rubberGain = audio.createGain();
-
-  rubber.type = 'sine';
-
-  rubber.frequency.setValueAtTime(90, now + 0.12);
-  rubber.frequency.exponentialRampToValueAtTime(
-    52,
-    now + 0.26
-  );
-
-  rubberGain.gain.setValueAtTime(0.0001, now + 0.12);
-  rubberGain.gain.exponentialRampToValueAtTime(
-    0.085,
-    now + 0.15
-  );
-  rubberGain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    now + 0.29
-  );
-
-  rubber.connect(rubberGain);
-  rubberGain.connect(audio.destination);
-
   air.start(now);
-  air.stop(now + 0.15);
+  air.stop(now + 0.19);
 
-  rubber.start(now + 0.12);
-  rubber.stop(now + 0.30);
+  // 2. LANDEN – ganz leiser Buchstaben-Kontakt
+  const contact = audio.createOscillator();
+  const contactGain = audio.createGain();
+  const contactFilter = audio.createBiquadFilter();
+
+  contact.type = "triangle";
+  contact.frequency.setValueAtTime(310, now + 0.16);
+  contact.frequency.exponentialRampToValueAtTime(190, now + 0.24);
+
+  contactFilter.type = "lowpass";
+  contactFilter.frequency.value = 420;
+
+  contactGain.gain.setValueAtTime(0.0001, now + 0.16);
+  contactGain.gain.exponentialRampToValueAtTime(0.009, now + 0.175);
+  contactGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
+
+  contact.connect(contactFilter);
+  contactFilter.connect(contactGain);
+  contactGain.connect(audio.destination);
+
+  contact.start(now + 0.16);
+  contact.stop(now + 0.26);
 }
 
 
