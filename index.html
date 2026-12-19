@@ -4021,11 +4021,14 @@ let signatureOffset = 0;
         return;
       }
       // WORDFALL INTRO – BUCHSTABEN PIANO
+if (!letter.soundPlayed) {
+  letter.pianoVoice = startWordFallIntroPiano(
+    letter.element.textContent
+  );
 
-      if (!letter.soundPlayed) {
-        playWordFallDropPiano(letter.element.textContent);
-          letter.soundPlayed = true;
-       }
+  letter.soundPlayed = true;
+}
+
       
       if (letter.y < letter.targetY) {
         letter.y = Math.min(
@@ -4033,9 +4036,14 @@ let signatureOffset = 0;
           letter.y + letter.speed * delta
         );
 
-        if (letter.y >= letter.targetY) {
-          letter.landTime = timestamp;
-        }
+if (letter.y >= letter.targetY) {
+  letter.landTime = timestamp;
+
+  if (letter.pianoVoice) {
+    letter.pianoVoice.release();
+    letter.pianoVoice = null;
+  }
+}
       }
 
       letter.element.style.top = letter.y + 'px';
@@ -5093,6 +5101,72 @@ const frequency =
 
   oscillator.start();
   oscillator.stop(audio.currentTime + 0.7);
+}
+
+/* ===== WORDFALL INTRO 2 – PIANO BIS ZUM AUFPRALL ===== */
+
+function startWordFallIntroPiano(letterOverride) {
+  const audio = wordFallDropPianoAudio;
+  if (!audio) return null;
+
+  if (audio.state === 'suspended') {
+    audio.resume();
+  }
+
+  const letter = String(letterOverride || '').toUpperCase();
+
+  const frequency =
+    wordFallDropPianoNotes[letter] !== undefined
+      ? wordFallDropPianoNotes[letter]
+      : wordFallPianoUniverseNotes[
+          Math.floor(
+            Math.random() * wordFallPianoUniverseNotes.length
+          )
+        ];
+
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
+
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(
+    frequency,
+    audio.currentTime
+  );
+
+  gain.gain.setValueAtTime(0.0001, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.18,
+    audio.currentTime + 0.015
+  );
+
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
+
+  oscillator.start();
+
+  let released = false;
+
+  return {
+    release: function () {
+      if (released) return;
+      released = true;
+
+      const now = audio.currentTime;
+
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(
+        Math.max(gain.gain.value, 0.0001),
+        now
+      );
+
+      gain.gain.exponentialRampToValueAtTime(
+        0.0001,
+        now + 0.12
+      );
+
+      oscillator.stop(now + 0.13);
+    }
+  };
 }
 
 function dropFast() {
