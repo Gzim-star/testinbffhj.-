@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
+
+<!-- Helped me too create Word Fall
+     Assisted by ChatGPT (GPT-6) --> 
+
 <head>
 <meta charset="UTF-8">
 <meta name="viewport"
@@ -703,6 +707,7 @@ function playWrongSound() {
   osc.start(now);
   osc.stop(now + 0.13);
 }  
+
 /* ===== DICTIONARY ===== */
 const WORDS = [
 // 10-Buchstaben-Wörter
@@ -4874,7 +4879,7 @@ function startGame() {
 
   initAudio();
 
-  // Laufendes Spiel pausieren
+// Laufendes Spiel pausieren
   if (gameRunning) {
     pauseGame();
     return;
@@ -5000,10 +5005,38 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
+/* ===== WORDFALL DROPFAST PIANO ===== */
+
+let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
 
+/* A–G: DEINE ORIGINALTÖNE Bartolomeo Cristofori (1655–1732) */
+
+
+const wordFallDropPianoNotes = {
+  A: 440.00,
+  B: 493.88,
+  C: 523.25,
+  D: 587.33,
+  E: 659.25,
+  F: 698.46,
+  G: 783.99
+};
+
+/* H–Z: DAS KOMPLETTE 88-TASTEN-PIANO */
+
+const wordFallPianoUniverseNotes = [];
+
+for (let midi = 21; midi <= 108; midi++) {
+  wordFallPianoUniverseNotes.push(
+    440 * Math.pow(2, (midi - 69) / 12)
+  );
+}
+
+
 function playWordFallDropPiano() {
+
   const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
 
@@ -5015,73 +5048,54 @@ function playWordFallDropPiano() {
 
   const audio = wordFallDropPianoAudio;
 
-  if (audio.state === "suspended") {
+  if (audio.state === 'suspended') {
     audio.resume();
   }
 
-  const now = audio.currentTime;
+  const oscillator = audio.createOscillator();
+  const gain = audio.createGain();
 
-  // 1. FALLEN – kurzes, weiches FHHHU
-  const length = Math.floor(audio.sampleRate * 0.18);
-  const buffer = audio.createBuffer(1, length, audio.sampleRate);
-  const data = buffer.getChannelData(0);
 
-  for (let i = 0; i < length; i++) {
-    const fade = Math.pow(1 - i / length, 2);
-    data[i] = (Math.random() * 2 - 1) * fade;
-  }
+const letter = player.letter;
 
-  const air = audio.createBufferSource();
-  air.buffer = buffer;
+const frequency =
+  wordFallDropPianoNotes[letter] !== undefined
+    ? wordFallDropPianoNotes[letter]
+    : wordFallPianoUniverseNotes[
+        Math.floor(
+          Math.random() * wordFallPianoUniverseNotes.length
+        )
+      ];
 
-  const airFilter = audio.createBiquadFilter();
-  airFilter.type = "lowpass";
-  airFilter.frequency.setValueAtTime(650, now);
-  airFilter.frequency.exponentialRampToValueAtTime(240, now + 0.18);
 
-  const airGain = audio.createGain();
-  airGain.gain.setValueAtTime(0.0001, now);
-  airGain.gain.exponentialRampToValueAtTime(0.012, now + 0.035);
-  airGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.18);
+  oscillator.type = 'triangle';
+  oscillator.frequency.setValueAtTime(
+    frequency,
+    audio.currentTime
+  );
 
-  air.connect(airFilter);
-  airFilter.connect(airGain);
-  airGain.connect(audio.destination);
+  gain.gain.setValueAtTime(0.0001, audio.currentTime);
+  gain.gain.exponentialRampToValueAtTime(
+    0.18,
+    audio.currentTime + 0.015
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    audio.currentTime + 0.65
+  );
 
-  air.start(now);
-  air.stop(now + 0.19);
+  oscillator.connect(gain);
+  gain.connect(audio.destination);
 
-  // 2. LANDEN – ganz leiser Buchstaben-Kontakt
-  const contact = audio.createOscillator();
-  const contactGain = audio.createGain();
-  const contactFilter = audio.createBiquadFilter();
-
-  contact.type = "triangle";
-  contact.frequency.setValueAtTime(310, now + 0.16);
-  contact.frequency.exponentialRampToValueAtTime(190, now + 0.24);
-
-  contactFilter.type = "lowpass";
-  contactFilter.frequency.value = 420;
-
-  contactGain.gain.setValueAtTime(0.0001, now + 0.16);
-  contactGain.gain.exponentialRampToValueAtTime(0.009, now + 0.175);
-  contactGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.25);
-
-  contact.connect(contactFilter);
-  contactFilter.connect(contactGain);
-  contactGain.connect(audio.destination);
-
-  contact.start(now + 0.16);
-  contact.stop(now + 0.26);
+  oscillator.start();
+  oscillator.stop(audio.currentTime + 0.7);
 }
-
-
 
 function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
-
+  
   playWordFallDropPiano();
   
   if (getIllusionRound() === 9) {
