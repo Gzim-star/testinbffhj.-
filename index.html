@@ -4000,6 +4000,30 @@ let signatureOffset = 0;
  // Zufällige Reihenfolge der fallenden Buchstaben
   letters.sort(() => Math.random() - 0.5);
 
+/* ===== 88 ZUFÄLLIGE BUCHSTABEN – 88 EINZIGARTIGE TÖNE ===== */
+
+const shuffledLetters = [...letters];
+const shuffledNotes = [...wordFallPianoUniverseNotes];
+
+function shuffleWordFallArray(array) {
+  for (let i = array.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [array[i], array[j]] = [array[j], array[i]];
+  }
+}
+
+shuffleWordFallArray(shuffledLetters);
+shuffleWordFallArray(shuffledNotes);
+
+const pianoCount = Math.min(
+  88,
+  shuffledLetters.length
+);
+
+for (let i = 0; i < pianoCount; i++) {
+  shuffledLetters[i].introFrequency = shuffledNotes[i];
+}
+
   let startTime = null;
   let lastTime = null;
 
@@ -4021,13 +4045,18 @@ let signatureOffset = 0;
         return;
       }
       // WORDFALL INTRO – BUCHSTABEN PIANO
-if (!letter.soundPlayed) {
+
+if (
+  !letter.soundPlayed &&
+  letter.introFrequency !== undefined
+) {
   letter.pianoVoice = startWordFallIntroPiano(
-    letter.element.textContent
+    letter.introFrequency
   );
 
   letter.soundPlayed = true;
 }
+
 
       
       if (letter.y < letter.targetY) {
@@ -5103,15 +5132,12 @@ const frequency =
   oscillator.stop(audio.currentTime + 0.7);
 }
 
-/* ===== WORDFALL INTRO 2 – PIANO BIS ZUM AUFPRALL ===== */
-
-function startWordFallIntroPiano(letterOverride) {
+function startWordFallIntroPiano(frequency) {
   const AudioContextClass =
     window.AudioContext || window.webkitAudioContext;
 
   if (!AudioContextClass) return null;
 
-  // AudioContext bei Bedarf erstellen
   if (!wordFallDropPianoAudio) {
     wordFallDropPianoAudio = new AudioContextClass();
   }
@@ -5121,17 +5147,6 @@ function startWordFallIntroPiano(letterOverride) {
   if (audio.state === 'suspended') {
     audio.resume();
   }
-
-  const letter = String(letterOverride || '').toUpperCase();
-
-  const frequency =
-    wordFallDropPianoNotes[letter] !== undefined
-      ? wordFallDropPianoNotes[letter]
-      : wordFallPianoUniverseNotes[
-          Math.floor(
-            Math.random() * wordFallPianoUniverseNotes.length
-          )
-        ];
 
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
@@ -5150,7 +5165,6 @@ function startWordFallIntroPiano(letterOverride) {
 
   oscillator.connect(gain);
   gain.connect(audio.destination);
-
   oscillator.start();
 
   let released = false;
@@ -5167,7 +5181,6 @@ function startWordFallIntroPiano(letterOverride) {
         Math.max(gain.gain.value, 0.0001),
         now
       );
-
       gain.gain.exponentialRampToValueAtTime(
         0.0001,
         now + 0.12
@@ -5177,6 +5190,8 @@ function startWordFallIntroPiano(letterOverride) {
     }
   };
 }
+
+
 
 
 
