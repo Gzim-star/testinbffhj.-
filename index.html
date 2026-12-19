@@ -5003,6 +5003,7 @@ kickAnimation.kicker = null;
 let wordFallDropPianoAudio = null;
 
 
+
 function playWordFallDropPiano() {
 
   const AudioContextClass =
@@ -5022,30 +5023,27 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // 1. LUFT – schneller Fall
+  // 1. LUFT – FFFFFIUU
   const air = audio.createOscillator();
   const airGain = audio.createGain();
   const airFilter = audio.createBiquadFilter();
 
-  air.type = 'sawtooth';
+  air.type = 'sine';
 
-  air.frequency.setValueAtTime(1800, now);
+  air.frequency.setValueAtTime(2600, now);
   air.frequency.exponentialRampToValueAtTime(
-    300,
+    500,
     now + 0.075
   );
 
-  airFilter.type = 'lowpass';
-  airFilter.frequency.setValueAtTime(6500, now);
-  airFilter.frequency.exponentialRampToValueAtTime(
-    900,
-    now + 0.075
-  );
+  airFilter.type = 'bandpass';
+  airFilter.frequency.setValueAtTime(1800, now);
+  airFilter.Q.value = 0.7;
 
   airGain.gain.setValueAtTime(0.0001, now);
   airGain.gain.exponentialRampToValueAtTime(
-    0.055,
-    now + 0.008
+    0.012,
+    now + 0.015
   );
   airGain.gain.exponentialRampToValueAtTime(
     0.0001,
@@ -5056,7 +5054,7 @@ function playWordFallDropPiano() {
   airFilter.connect(airGain);
   airGain.connect(audio.destination);
 
-  // 2. GUMMI – weicher elastischer Aufprall
+  // 2. GUMMI – WEICHER AUFPRALL
   const rubber = audio.createOscillator();
   const rubberGain = audio.createGain();
 
@@ -5087,6 +5085,7 @@ function playWordFallDropPiano() {
   rubber.start(now + 0.075);
   rubber.stop(now + 0.23);
 }
+
 
 
 function dropFast() {
