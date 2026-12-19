@@ -5023,31 +5023,36 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // 1. LUFT – FFFFFIUU
-  const air = audio.createOscillator();
-  const airGain = audio.createGain();
+  // 1. LUFT – FHHHHU
+  const length = Math.floor(audio.sampleRate * 0.14);
+  const buffer = audio.createBuffer(1, length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
+
+  for (let i = 0; i < length; i++) {
+    data[i] = Math.random() * 2 - 1;
+  }
+
+  const air = audio.createBufferSource();
   const airFilter = audio.createBiquadFilter();
+  const airGain = audio.createGain();
 
-  air.type = 'sine';
+  air.buffer = buffer;
 
-  air.frequency.setValueAtTime(2600, now);
-  air.frequency.exponentialRampToValueAtTime(
-    500,
-    now + 0.075
+  airFilter.type = 'lowpass';
+  airFilter.frequency.setValueAtTime(1100, now);
+  airFilter.frequency.exponentialRampToValueAtTime(
+    350,
+    now + 0.12
   );
-
-  airFilter.type = 'bandpass';
-  airFilter.frequency.setValueAtTime(1800, now);
-  airFilter.Q.value = 0.7;
 
   airGain.gain.setValueAtTime(0.0001, now);
   airGain.gain.exponentialRampToValueAtTime(
-    0.012,
-    now + 0.015
+    0.045,
+    now + 0.025
   );
   airGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.085
+    now + 0.14
   );
 
   air.connect(airFilter);
@@ -5060,30 +5065,30 @@ function playWordFallDropPiano() {
 
   rubber.type = 'sine';
 
-  rubber.frequency.setValueAtTime(115, now + 0.075);
+  rubber.frequency.setValueAtTime(115, now + 0.12);
   rubber.frequency.exponentialRampToValueAtTime(
     58,
-    now + 0.19
+    now + 0.24
   );
 
-  rubberGain.gain.setValueAtTime(0.0001, now + 0.075);
+  rubberGain.gain.setValueAtTime(0.0001, now + 0.12);
   rubberGain.gain.exponentialRampToValueAtTime(
     0.17,
-    now + 0.09
+    now + 0.135
   );
   rubberGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.22
+    now + 0.27
   );
 
   rubber.connect(rubberGain);
   rubberGain.connect(audio.destination);
 
   air.start(now);
-  air.stop(now + 0.09);
+  air.stop(now + 0.15);
 
-  rubber.start(now + 0.075);
-  rubber.stop(now + 0.23);
+  rubber.start(now + 0.12);
+  rubber.stop(now + 0.28);
 }
 
 
