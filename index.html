@@ -5002,6 +5002,7 @@ kickAnimation.kicker = null;
 
 let wordFallDropPianoAudio = null;
 
+
 function playWordFallDropPiano() {
 
   const AudioContextClass =
@@ -5021,61 +5022,61 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // 1. Elastischer Fall – WUPP
+  // 1. WUUUSH – blitzschneller Fall
   const fall = audio.createOscillator();
   const fallGain = audio.createGain();
 
   fall.type = 'sine';
 
-  fall.frequency.setValueAtTime(230, now);
+  fall.frequency.setValueAtTime(520, now);
   fall.frequency.exponentialRampToValueAtTime(
-    125,
-    now + 0.16
+    75,
+    now + 0.10
   );
 
   fallGain.gain.setValueAtTime(0.0001, now);
   fallGain.gain.exponentialRampToValueAtTime(
-    0.10,
-    now + 0.025
+    0.16,
+    now + 0.012
   );
   fallGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.19
+    now + 0.12
   );
 
   fall.connect(fallGain);
   fallGain.connect(audio.destination);
 
-  // 2. Weiche Landung – PLOPP
+  // 2. PLOPP – weiche Landung
   const landing = audio.createOscillator();
   const landingGain = audio.createGain();
 
   landing.type = 'sine';
 
-  landing.frequency.setValueAtTime(105, now + 0.16);
+  landing.frequency.setValueAtTime(95, now + 0.10);
   landing.frequency.exponentialRampToValueAtTime(
-    65,
-    now + 0.30
+    48,
+    now + 0.23
   );
 
-  landingGain.gain.setValueAtTime(0.0001, now + 0.16);
+  landingGain.gain.setValueAtTime(0.0001, now + 0.10);
   landingGain.gain.exponentialRampToValueAtTime(
-    0.13,
-    now + 0.18
+    0.18,
+    now + 0.115
   );
   landingGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.36
+    now + 0.25
   );
 
   landing.connect(landingGain);
   landingGain.connect(audio.destination);
 
   fall.start(now);
-  fall.stop(now + 0.20);
+  fall.stop(now + 0.13);
 
-  landing.start(now + 0.16);
-  landing.stop(now + 0.37);
+  landing.start(now + 0.10);
+  landing.stop(now + 0.26);
 }
 
 
