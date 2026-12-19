@@ -5106,8 +5106,17 @@ const frequency =
 /* ===== WORDFALL INTRO 2 – PIANO BIS ZUM AUFPRALL ===== */
 
 function startWordFallIntroPiano(letterOverride) {
+  const AudioContextClass =
+    window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) return null;
+
+  // AudioContext bei Bedarf erstellen
+  if (!wordFallDropPianoAudio) {
+    wordFallDropPianoAudio = new AudioContextClass();
+  }
+
   const audio = wordFallDropPianoAudio;
-  if (!audio) return null;
 
   if (audio.state === 'suspended') {
     audio.resume();
@@ -5168,6 +5177,8 @@ function startWordFallIntroPiano(letterOverride) {
     }
   };
 }
+
+
 
 function dropFast() {
   if (kickAnimation.active) return;
