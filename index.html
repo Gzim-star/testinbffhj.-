@@ -5000,21 +5000,10 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
-/* ===== WORDFALL – FUTURE PULSE 🎹 ===== */
 
-let wordFallDropPianoStep = 0;
+/* ===== WORDFALL – SOFT ELECTRIC ===== */
+
 let wordFallDropPianoAudio = null;
-
-const wordFallDropPianoNotes = [
-  440.00, // A
-  493.88, // B
-  523.25, // C
-  587.33, // D
-  659.25, // E
-  698.46, // F
-  783.99  // G
-];
-
 
 function playWordFallDropPiano() {
 
@@ -5035,34 +5024,28 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  const frequency =
-    wordFallDropPianoNotes[wordFallDropPianoStep];
-
-  wordFallDropPianoStep =
-    (wordFallDropPianoStep + 1) %
-    wordFallDropPianoNotes.length;
-
   const oscillator = audio.createOscillator();
-  const vibrato = audio.createOscillator();
-  const vibratoGain = audio.createGain();
+  const modulator = audio.createOscillator();
+  const modGain = audio.createGain();
   const filter = audio.createBiquadFilter();
   const gain = audio.createGain();
 
-  // Sanfter elektrischer Klang
-  oscillator.type = 'sawtooth';
-  oscillator.frequency.setValueAtTime(frequency, now);
+  // Eine einzige feste Grundfrequenz
+  oscillator.type = 'sine';
+  oscillator.frequency.setValueAtTime(180, now);
 
-  // Leichtes elektrisches Zittern
-  vibrato.type = 'sine';
-  vibrato.frequency.setValueAtTime(24, now);
-  vibratoGain.gain.setValueAtTime(3, now);
-  vibrato.connect(vibratoGain);
-  vibratoGain.connect(oscillator.frequency);
+  // Sanfte elektrische Bewegung
+  modulator.type = 'sine';
+  modulator.frequency.setValueAtTime(32, now);
+
+  modGain.gain.setValueAtTime(9, now);
+  modulator.connect(modGain);
+  modGain.connect(oscillator.frequency);
 
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(1100, now);
-  filter.Q.setValueAtTime(1, now);
+  filter.frequency.setValueAtTime(900, now);
 
+  // Angenehme Lautstärke und kurzer Ausklang
   gain.gain.setValueAtTime(0.0001, now);
   gain.gain.exponentialRampToValueAtTime(
     0.055,
@@ -5070,19 +5053,20 @@ function playWordFallDropPiano() {
   );
   gain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.38
+    now + 0.42
   );
 
   oscillator.connect(filter);
   filter.connect(gain);
   gain.connect(audio.destination);
 
-  vibrato.start(now);
+  modulator.start(now);
   oscillator.start(now);
 
-  oscillator.stop(now + 0.4);
-  vibrato.stop(now + 0.4);
+  oscillator.stop(now + 0.44);
+  modulator.stop(now + 0.44);
 }
+
 
 function dropFast() {
   if (kickAnimation.active) return;
