@@ -5001,9 +5001,6 @@ kickAnimation.kicker = null;
 }
 
 
-/* ===== WORDFALL – SOFT ELECTRIC ===== */
-
-let wordFallDropPianoAudio = null;
 
 function playWordFallDropPiano() {
 
@@ -5024,48 +5021,63 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  const oscillator = audio.createOscillator();
-  const modulator = audio.createOscillator();
-  const modGain = audio.createGain();
-  const filter = audio.createBiquadFilter();
-  const gain = audio.createGain();
+  // 1. Elastischer Fall – WUPP
+  const fall = audio.createOscillator();
+  const fallGain = audio.createGain();
 
-  // Eine einzige feste Grundfrequenz
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(180, now);
+  fall.type = 'sine';
 
-  // Sanfte elektrische Bewegung
-  modulator.type = 'sine';
-  modulator.frequency.setValueAtTime(32, now);
+  fall.frequency.setValueAtTime(230, now);
+  fall.frequency.exponentialRampToValueAtTime(
+    125,
+    now + 0.16
+  );
 
-  modGain.gain.setValueAtTime(9, now);
-  modulator.connect(modGain);
-  modGain.connect(oscillator.frequency);
-
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(900, now);
-
-  // Angenehme Lautstärke und kurzer Ausklang
-  gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.exponentialRampToValueAtTime(
-    0.055,
+  fallGain.gain.setValueAtTime(0.0001, now);
+  fallGain.gain.exponentialRampToValueAtTime(
+    0.10,
     now + 0.025
   );
-  gain.gain.exponentialRampToValueAtTime(
+  fallGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.42
+    now + 0.19
   );
 
-  oscillator.connect(filter);
-  filter.connect(gain);
-  gain.connect(audio.destination);
+  fall.connect(fallGain);
+  fallGain.connect(audio.destination);
 
-  modulator.start(now);
-  oscillator.start(now);
+  // 2. Weiche Landung – PLOPP
+  const landing = audio.createOscillator();
+  const landingGain = audio.createGain();
 
-  oscillator.stop(now + 0.44);
-  modulator.stop(now + 0.44);
+  landing.type = 'sine';
+
+  landing.frequency.setValueAtTime(105, now + 0.16);
+  landing.frequency.exponentialRampToValueAtTime(
+    65,
+    now + 0.30
+  );
+
+  landingGain.gain.setValueAtTime(0.0001, now + 0.16);
+  landingGain.gain.exponentialRampToValueAtTime(
+    0.13,
+    now + 0.18
+  );
+  landingGain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + 0.36
+  );
+
+  landing.connect(landingGain);
+  landingGain.connect(audio.destination);
+
+  fall.start(now);
+  fall.stop(now + 0.20);
+
+  landing.start(now + 0.16);
+  landing.stop(now + 0.37);
 }
+
 
 
 function dropFast() {
