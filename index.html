@@ -5000,19 +5000,19 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
-/* ===== WORDFALL DROPFAST PIANO ===== */
+/* ===== WORDFALL – FUTURE PULSE 🎹 ===== */
 
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
 const wordFallDropPianoNotes = [
- 440.00, // A
- 493.88, // B
- 523.25, // C
- 587.33, // D
- 659.25, // E
- 698.46, // F
- 783.99  // G
+  440.00, // A
+  493.88, // B
+  523.25, // C
+  587.33, // D
+  659.25, // E
+  698.46, // F
+  783.99  // G
 ];
 
 function playWordFallDropPiano() {
@@ -5032,9 +5032,6 @@ function playWordFallDropPiano() {
     audio.resume();
   }
 
-  const oscillator = audio.createOscillator();
-  const gain = audio.createGain();
-
   const frequency =
     wordFallDropPianoNotes[wordFallDropPianoStep];
 
@@ -5042,28 +5039,56 @@ function playWordFallDropPiano() {
     (wordFallDropPianoStep + 1) %
     wordFallDropPianoNotes.length;
 
-  oscillator.type = 'sine';
+  const now = audio.currentTime;
+
+  // Hauptklang
+  const oscillator = audio.createOscillator();
+  const mainGain = audio.createGain();
+
+  oscillator.type = 'triangle';
   oscillator.frequency.setValueAtTime(
-    frequency,
-    audio.currentTime
+    frequency, now
   );
 
-  gain.gain.setValueAtTime(0.0001, audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(
-    0.18,
-    audio.currentTime + 0.015
-  );
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    audio.currentTime + 0.65
+  // Sanfter futuristischer Oberton
+  const secondOscillator = audio.createOscillator();
+  const secondGain = audio.createGain();
+
+  secondOscillator.type = 'sine';
+  secondOscillator.frequency.setValueAtTime(
+    frequency * 2.01, now
   );
 
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
+  mainGain.gain.setValueAtTime(0.0001, now);
+  mainGain.gain.exponentialRampToValueAtTime(
+    0.13, now + 0.02
+  );
+  mainGain.gain.exponentialRampToValueAtTime(
+    0.0001, now + 0.55
+  );
 
-  oscillator.start();
-  oscillator.stop(audio.currentTime + 0.7);
+  secondGain.gain.setValueAtTime(0.0001, now);
+  secondGain.gain.exponentialRampToValueAtTime(
+    0.035, now + 0.02
+  );
+  secondGain.gain.exponentialRampToValueAtTime(
+    0.0001, now + 0.42
+  );
+
+  oscillator.connect(mainGain);
+  secondOscillator.connect(secondGain);
+
+  mainGain.connect(audio.destination);
+  secondGain.connect(audio.destination);
+
+  oscillator.start(now);
+  secondOscillator.start(now);
+
+  oscillator.stop(now + 0.6);
+  secondOscillator.stop(now + 0.45);
 }
+
+
 
 function dropFast() {
   if (kickAnimation.active) return;
