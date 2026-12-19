@@ -5003,7 +5003,6 @@ kickAnimation.kicker = null;
 let wordFallDropPianoAudio = null;
 
 
-
 function playWordFallDropPiano() {
 
   const AudioContextClass =
@@ -5023,76 +5022,71 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // 1. WUUUFT – extrem schneller Luftsturz
-  const length = Math.floor(audio.sampleRate * 0.09);
-  const buffer = audio.createBuffer(1, length, audio.sampleRate);
-  const data = buffer.getChannelData(0);
+  // 1. LUFT – schneller Fall
+  const air = audio.createOscillator();
+  const airGain = audio.createGain();
+  const airFilter = audio.createBiquadFilter();
 
-  for (let i = 0; i < length; i++) {
-    data[i] = (Math.random() * 2 - 1) *
-      (1 - i / length);
-  }
+  air.type = 'sawtooth';
 
-  const noise = audio.createBufferSource();
-  const filter = audio.createBiquadFilter();
-  const noiseGain = audio.createGain();
-
-  noise.buffer = buffer;
-
-  filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(5000, now);
-  filter.frequency.exponentialRampToValueAtTime(
-    350,
+  air.frequency.setValueAtTime(1800, now);
+  air.frequency.exponentialRampToValueAtTime(
+    300,
     now + 0.075
   );
 
-  noiseGain.gain.setValueAtTime(0.0001, now);
-  noiseGain.gain.exponentialRampToValueAtTime(
-    0.22,
+  airFilter.type = 'lowpass';
+  airFilter.frequency.setValueAtTime(6500, now);
+  airFilter.frequency.exponentialRampToValueAtTime(
+    900,
+    now + 0.075
+  );
+
+  airGain.gain.setValueAtTime(0.0001, now);
+  airGain.gain.exponentialRampToValueAtTime(
+    0.055,
     now + 0.008
   );
-  noiseGain.gain.exponentialRampToValueAtTime(
+  airGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.09
+    now + 0.085
   );
 
-  noise.connect(filter);
-  filter.connect(noiseGain);
-  noiseGain.connect(audio.destination);
+  air.connect(airFilter);
+  airFilter.connect(airGain);
+  airGain.connect(audio.destination);
 
-  // 2. DOPP – tiefer, weicher Aufprall
-  const impact = audio.createOscillator();
-  const impactGain = audio.createGain();
+  // 2. GUMMI – weicher elastischer Aufprall
+  const rubber = audio.createOscillator();
+  const rubberGain = audio.createGain();
 
-  impact.type = 'sine';
+  rubber.type = 'sine';
 
-  impact.frequency.setValueAtTime(125, now + 0.065);
-  impact.frequency.exponentialRampToValueAtTime(
-    42,
+  rubber.frequency.setValueAtTime(115, now + 0.075);
+  rubber.frequency.exponentialRampToValueAtTime(
+    58,
     now + 0.19
   );
 
-  impactGain.gain.setValueAtTime(0.0001, now + 0.065);
-  impactGain.gain.exponentialRampToValueAtTime(
-    0.24,
-    now + 0.075
+  rubberGain.gain.setValueAtTime(0.0001, now + 0.075);
+  rubberGain.gain.exponentialRampToValueAtTime(
+    0.17,
+    now + 0.09
   );
-  impactGain.gain.exponentialRampToValueAtTime(
+  rubberGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.20
+    now + 0.22
   );
 
-  impact.connect(impactGain);
-  impactGain.connect(audio.destination);
+  rubber.connect(rubberGain);
+  rubberGain.connect(audio.destination);
 
-  noise.start(now);
-  noise.stop(now + 0.09);
+  air.start(now);
+  air.stop(now + 0.09);
 
-  impact.start(now + 0.065);
-  impact.stop(now + 0.21);
+  rubber.start(now + 0.075);
+  rubber.stop(now + 0.23);
 }
-
-
 
 
 function dropFast() {
