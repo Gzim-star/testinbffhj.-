@@ -5023,7 +5023,7 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // 1. LUFT – FHHHHU
+  // 1. LUFT – LEISES FHHHU
   const length = Math.floor(audio.sampleRate * 0.14);
   const buffer = audio.createBuffer(1, length, audio.sampleRate);
   const data = buffer.getChannelData(0);
@@ -5039,15 +5039,15 @@ function playWordFallDropPiano() {
   air.buffer = buffer;
 
   airFilter.type = 'lowpass';
-  airFilter.frequency.setValueAtTime(1100, now);
+  airFilter.frequency.setValueAtTime(900, now);
   airFilter.frequency.exponentialRampToValueAtTime(
-    350,
+    300,
     now + 0.12
   );
 
   airGain.gain.setValueAtTime(0.0001, now);
   airGain.gain.exponentialRampToValueAtTime(
-    0.045,
+    0.018,
     now + 0.025
   );
   airGain.gain.exponentialRampToValueAtTime(
@@ -5059,26 +5059,26 @@ function playWordFallDropPiano() {
   airFilter.connect(airGain);
   airGain.connect(audio.destination);
 
-  // 2. GUMMI – WEICHER AUFPRALL
+  // 2. GUMMI – SANFTER AUFPRALL
   const rubber = audio.createOscillator();
   const rubberGain = audio.createGain();
 
   rubber.type = 'sine';
 
-  rubber.frequency.setValueAtTime(115, now + 0.12);
+  rubber.frequency.setValueAtTime(90, now + 0.12);
   rubber.frequency.exponentialRampToValueAtTime(
-    58,
-    now + 0.24
+    52,
+    now + 0.26
   );
 
   rubberGain.gain.setValueAtTime(0.0001, now + 0.12);
   rubberGain.gain.exponentialRampToValueAtTime(
-    0.17,
-    now + 0.135
+    0.085,
+    now + 0.15
   );
   rubberGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.27
+    now + 0.29
   );
 
   rubber.connect(rubberGain);
@@ -5088,7 +5088,7 @@ function playWordFallDropPiano() {
   air.stop(now + 0.15);
 
   rubber.start(now + 0.12);
-  rubber.stop(now + 0.28);
+  rubber.stop(now + 0.30);
 }
 
 
