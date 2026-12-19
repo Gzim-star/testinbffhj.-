@@ -4062,21 +4062,26 @@ if (
   wordFallIntroNextPianoTime = elapsed + 0.06;
 }
 
-      
-      if (letter.y < letter.targetY) {
-        letter.y = Math.min(
-          letter.targetY,
-          letter.y + letter.speed * delta
-        );
+if (letter.y < letter.targetY) {
+  letter.y = Math.min(
+    letter.targetY,
+    letter.y + letter.speed * delta
+  );
+}
 
-if (letter.y >= letter.targetY) {
+// PIANO-TON BEIM AUFPRALL BEENDEN
+if (
+  letter.y >= letter.targetY &&
+  letter.landTime === undefined
+) {
   letter.landTime = timestamp;
 
   if (letter.pianoVoice) {
     letter.pianoVoice.release();
     letter.pianoVoice = null;
   }
-}
+}      
+
       }
 
       letter.element.style.top = letter.y + 'px';
