@@ -3693,8 +3693,10 @@ if (
   pulseDropButtonOnce();
 }
 
+let wordFallIntroNextPianoTime = 0;
 /* ===== FALLING LETTERS PREVIEW ===== */
 function startFallingLettersPreview() {
+  wordFallIntroNextPianoTime = 0;
   startFallingIntroText();
   const letters = [];
   const columns = arena[0].length;
@@ -4048,15 +4050,17 @@ for (let i = 0; i < pianoCount; i++) {
 
 if (
   !letter.soundPlayed &&
-  letter.introFrequency !== undefined
+  letter.introFrequency !== undefined &&
+  elapsed >= wordFallIntroNextPianoTime
 ) {
   letter.pianoVoice = startWordFallIntroPiano(
     letter.introFrequency
   );
 
   letter.soundPlayed = true;
-}
 
+  wordFallIntroNextPianoTime = elapsed + 0.06;
+}
 
       
       if (letter.y < letter.targetY) {
