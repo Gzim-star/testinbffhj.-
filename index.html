@@ -5015,6 +5015,7 @@ const wordFallDropPianoNotes = [
   783.99  // G
 ];
 
+
 function playWordFallDropPiano() {
 
   const AudioContextClass =
@@ -5032,6 +5033,8 @@ function playWordFallDropPiano() {
     audio.resume();
   }
 
+  const now = audio.currentTime;
+
   const frequency =
     wordFallDropPianoNotes[wordFallDropPianoStep];
 
@@ -5039,53 +5042,48 @@ function playWordFallDropPiano() {
     (wordFallDropPianoStep + 1) %
     wordFallDropPianoNotes.length;
 
-  const now = audio.currentTime;
-
-  // Hauptklang
   const oscillator = audio.createOscillator();
-  const mainGain = audio.createGain();
+  const filter = audio.createBiquadFilter();
+  const gain = audio.createGain();
 
-  oscillator.type = 'triangle';
+  oscillator.type = 'square';
+
+  // Elektronischer Frequenzimpuls
   oscillator.frequency.setValueAtTime(
-    frequency, now
+    frequency * 1.35,
+    now
   );
 
-  // Sanfter futuristischer Oberton
-  const secondOscillator = audio.createOscillator();
-  const secondGain = audio.createGain();
-
-  secondOscillator.type = 'sine';
-  secondOscillator.frequency.setValueAtTime(
-    frequency * 2.01, now
+  oscillator.frequency.exponentialRampToValueAtTime(
+    frequency,
+    now + 0.09
   );
 
-  mainGain.gain.setValueAtTime(0.0001, now);
-  mainGain.gain.exponentialRampToValueAtTime(
-    0.13, now + 0.02
-  );
-  mainGain.gain.exponentialRampToValueAtTime(
-    0.0001, now + 0.55
-  );
-
-  secondGain.gain.setValueAtTime(0.0001, now);
-  secondGain.gain.exponentialRampToValueAtTime(
-    0.035, now + 0.02
-  );
-  secondGain.gain.exponentialRampToValueAtTime(
-    0.0001, now + 0.42
+  // Weicher digitaler Filter
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(1800, now);
+  filter.frequency.exponentialRampToValueAtTime(
+    650,
+    now + 0.24
   );
 
-  oscillator.connect(mainGain);
-  secondOscillator.connect(secondGain);
+  // Kurzer Klang
+  gain.gain.setValueAtTime(0.0001, now);
+  gain.gain.exponentialRampToValueAtTime(
+    0.12,
+    now + 0.012
+  );
+  gain.gain.exponentialRampToValueAtTime(
+    0.0001,
+    now + 0.28
+  );
 
-  mainGain.connect(audio.destination);
-  secondGain.connect(audio.destination);
+  oscillator.connect(filter);
+  filter.connect(gain);
+  gain.connect(audio.destination);
 
   oscillator.start(now);
-  secondOscillator.start(now);
-
-  oscillator.stop(now + 0.6);
-  secondOscillator.stop(now + 0.45);
+  oscillator.stop(now + 0.3);
 }
 
 
