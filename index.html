@@ -5005,14 +5005,15 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
-/* ===== WORDFALL DROPFAST PIANO ===== */
+
+/* ===== WORDFALL DROPFAST PIANO – 88 TÖNE ===== */
 
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
+let wordFallPianoShuffledNotes = [];
 
 
-/* A–G: DEINE ORIGINALTÖNE Bartolomeo Cristofori (1655–1732) */
-
+/* A–G: FESTE ORIGINALTÖNE */
 
 const wordFallDropPianoNotes = {
   A: 440.00,
@@ -5024,7 +5025,8 @@ const wordFallDropPianoNotes = {
   G: 783.99
 };
 
-/* H–Z: DAS KOMPLETTE 88-TASTEN-PIANO */
+
+/* ALLE 88 KLAVIERNOTEN */
 
 const wordFallPianoUniverseNotes = [];
 
@@ -5033,6 +5035,14 @@ for (let midi = 21; midi <= 108; midi++) {
     440 * Math.pow(2, (midi - 69) / 12)
   );
 }
+
+
+/* H–Z: 81 TÖNE OHNE WIEDERHOLUNG */
+
+const wordFallPianoFreeNotes =
+  wordFallPianoUniverseNotes.filter((note, index) => {
+    return ![48, 50, 51, 53, 55, 56, 58].includes(index);
+  });
 
 
 function playWordFallDropPiano() {
@@ -5048,48 +5058,102 @@ function playWordFallDropPiano() {
 
   const audio = wordFallDropPianoAudio;
 
-  if (audio.state === 'suspended') {
+  if (audio.state === "suspended") {
     audio.resume();
   }
 
+  const letter = String(player.letter || "").toUpperCase();
+
+  let frequency;
+
+
+  // A–G: immer der feste Ton
+
+  if (wordFallDropPianoNotes[letter] !== undefined) {
+
+    frequency = wordFallDropPianoNotes[letter];
+
+  } else {
+
+    // Neue Runde erst nach 81 verschiedenen Tönen
+
+    if (
+      wordFallPianoShuffledNotes.length === 0 ||
+      wordFallDropPianoStep >= wordFallPianoShuffledNotes.length
+    ) {
+
+      wordFallPianoShuffledNotes =
+        [...wordFallPianoFreeNotes];
+
+      // Zufällige Reihenfolge
+
+      for (
+        let i = wordFallPianoShuffledNotes.length - 1;
+        i > 0;
+        i--
+      ) {
+
+        const j = Math.floor(Math.random() * (i + 1));
+
+        [
+          wordFallPianoShuffledNotes[i],
+          wordFallPianoShuffledNotes[j]
+        ] = [
+          wordFallPianoShuffledNotes[j],
+          wordFallPianoShuffledNotes[i]
+        ];
+
+      }
+
+      wordFallDropPianoStep = 0;
+    }
+
+    // Nächster noch nicht gespielter Ton
+
+    frequency =
+      wordFallPianoShuffledNotes[wordFallDropPianoStep];
+
+    wordFallDropPianoStep++;
+  }
+
+
+  // FEINERER PIANO-KLANG
+
+  const now = audio.currentTime;
+
   const oscillator = audio.createOscillator();
   const gain = audio.createGain();
+  const filter = audio.createBiquadFilter();
 
+  oscillator.type = "sine";
 
-const letter = player.letter;
+  oscillator.frequency.setValueAtTime(frequency, now);
 
-const frequency =
-  wordFallDropPianoNotes[letter] !== undefined
-    ? wordFallDropPianoNotes[letter]
-    : wordFallPianoUniverseNotes[
-        Math.floor(
-          Math.random() * wordFallPianoUniverseNotes.length
-        )
-      ];
+  filter.type = "lowpass";
+  filter.frequency.setValueAtTime(3500, now);
 
+  // Sanfter Anschlag und weiches Ausklingen
 
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(
-    frequency,
-    audio.currentTime
-  );
+  gain.gain.setValueAtTime(0.0001, now);
 
-  gain.gain.setValueAtTime(0.0001, audio.currentTime);
   gain.gain.exponentialRampToValueAtTime(
-    0.18,
-    audio.currentTime + 0.015
+    0.14,
+    now + 0.025
   );
+
   gain.gain.exponentialRampToValueAtTime(
     0.0001,
-    audio.currentTime + 0.65
+    now + 0.85
   );
 
-  oscillator.connect(gain);
+  oscillator.connect(filter);
+  filter.connect(gain);
   gain.connect(audio.destination);
 
-  oscillator.start();
-  oscillator.stop(audio.currentTime + 0.7);
+  oscillator.start(now);
+  oscillator.stop(now + 0.9);
 }
+
 
 function dropFast() {
   if (kickAnimation.active) return;
