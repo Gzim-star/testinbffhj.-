@@ -5003,6 +5003,7 @@ kickAnimation.kicker = null;
 let wordFallDropPianoAudio = null;
 
 
+
 function playWordFallDropPiano() {
 
   const AudioContextClass =
@@ -5022,62 +5023,75 @@ function playWordFallDropPiano() {
 
   const now = audio.currentTime;
 
-  // 1. WUUUSH – blitzschneller Fall
-  const fall = audio.createOscillator();
-  const fallGain = audio.createGain();
+  // 1. WUUUFT – extrem schneller Luftsturz
+  const length = Math.floor(audio.sampleRate * 0.09);
+  const buffer = audio.createBuffer(1, length, audio.sampleRate);
+  const data = buffer.getChannelData(0);
 
-  fall.type = 'sine';
+  for (let i = 0; i < length; i++) {
+    data[i] = (Math.random() * 2 - 1) *
+      (1 - i / length);
+  }
 
-  fall.frequency.setValueAtTime(520, now);
-  fall.frequency.exponentialRampToValueAtTime(
-    75,
-    now + 0.10
+  const noise = audio.createBufferSource();
+  const filter = audio.createBiquadFilter();
+  const noiseGain = audio.createGain();
+
+  noise.buffer = buffer;
+
+  filter.type = 'lowpass';
+  filter.frequency.setValueAtTime(5000, now);
+  filter.frequency.exponentialRampToValueAtTime(
+    350,
+    now + 0.075
   );
 
-  fallGain.gain.setValueAtTime(0.0001, now);
-  fallGain.gain.exponentialRampToValueAtTime(
-    0.16,
-    now + 0.012
+  noiseGain.gain.setValueAtTime(0.0001, now);
+  noiseGain.gain.exponentialRampToValueAtTime(
+    0.22,
+    now + 0.008
   );
-  fallGain.gain.exponentialRampToValueAtTime(
+  noiseGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.12
+    now + 0.09
   );
 
-  fall.connect(fallGain);
-  fallGain.connect(audio.destination);
+  noise.connect(filter);
+  filter.connect(noiseGain);
+  noiseGain.connect(audio.destination);
 
-  // 2. PLOPP – weiche Landung
-  const landing = audio.createOscillator();
-  const landingGain = audio.createGain();
+  // 2. DOPP – tiefer, weicher Aufprall
+  const impact = audio.createOscillator();
+  const impactGain = audio.createGain();
 
-  landing.type = 'sine';
+  impact.type = 'sine';
 
-  landing.frequency.setValueAtTime(95, now + 0.10);
-  landing.frequency.exponentialRampToValueAtTime(
-    48,
-    now + 0.23
+  impact.frequency.setValueAtTime(125, now + 0.065);
+  impact.frequency.exponentialRampToValueAtTime(
+    42,
+    now + 0.19
   );
 
-  landingGain.gain.setValueAtTime(0.0001, now + 0.10);
-  landingGain.gain.exponentialRampToValueAtTime(
-    0.18,
-    now + 0.115
+  impactGain.gain.setValueAtTime(0.0001, now + 0.065);
+  impactGain.gain.exponentialRampToValueAtTime(
+    0.24,
+    now + 0.075
   );
-  landingGain.gain.exponentialRampToValueAtTime(
+  impactGain.gain.exponentialRampToValueAtTime(
     0.0001,
-    now + 0.25
+    now + 0.20
   );
 
-  landing.connect(landingGain);
-  landingGain.connect(audio.destination);
+  impact.connect(impactGain);
+  impactGain.connect(audio.destination);
 
-  fall.start(now);
-  fall.stop(now + 0.13);
+  noise.start(now);
+  noise.stop(now + 0.09);
 
-  landing.start(now + 0.10);
-  landing.stop(now + 0.26);
+  impact.start(now + 0.065);
+  impact.stop(now + 0.21);
 }
+
 
 
 
