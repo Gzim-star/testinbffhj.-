@@ -1,9 +1,5 @@
 <!DOCTYPE html>
 <html lang="en">
-
-<!-- Helped me too create Word Fall
-     Assisted by ChatGPT (GPT-6) --> 
-
 <head>
 <meta charset="UTF-8">
 <meta name="viewport"
@@ -707,7 +703,6 @@ function playWrongSound() {
   osc.start(now);
   osc.stop(now + 0.13);
 }  
-
 /* ===== DICTIONARY ===== */
 const WORDS = [
 // 10-Buchstaben-Wörter
@@ -3693,10 +3688,8 @@ if (
   pulseDropButtonOnce();
 }
 
-let wordFallIntroNextPianoTime = 0;
 /* ===== FALLING LETTERS PREVIEW ===== */
 function startFallingLettersPreview() {
-  wordFallIntroNextPianoTime = 0;
   startFallingIntroText();
   const letters = [];
   const columns = arena[0].length;
@@ -4002,30 +3995,6 @@ let signatureOffset = 0;
  // Zufällige Reihenfolge der fallenden Buchstaben
   letters.sort(() => Math.random() - 0.5);
 
-/* ===== 88 ZUFÄLLIGE BUCHSTABEN – 88 EINZIGARTIGE TÖNE ===== */
-
-const shuffledLetters = [...letters];
-const shuffledNotes = [...wordFallPianoUniverseNotes];
-
-function shuffleWordFallArray(array) {
-  for (let i = array.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [array[i], array[j]] = [array[j], array[i]];
-  }
-}
-
-shuffleWordFallArray(shuffledLetters);
-shuffleWordFallArray(shuffledNotes);
-
-const pianoCount = Math.min(
-  88,
-  shuffledLetters.length
-);
-
-for (let i = 0; i < pianoCount; i++) {
-  shuffledLetters[i].introFrequency = shuffledNotes[i];
-}
-
   let startTime = null;
   let lastTime = null;
 
@@ -4046,42 +4015,16 @@ for (let i = 0; i < pianoCount; i++) {
         allLanded = false;
         return;
       }
-      // WORDFALL INTRO – BUCHSTABEN PIANO
 
-if (
-  !letter.soundPlayed &&
-  letter.introFrequency !== undefined &&
-  elapsed >= wordFallIntroNextPianoTime
-) {
-  letter.pianoVoice = startWordFallIntroPiano(
-    letter.introFrequency
-  );
+      if (letter.y < letter.targetY) {
+        letter.y = Math.min(
+          letter.targetY,
+          letter.y + letter.speed * delta
+        );
 
-  letter.soundPlayed = true;
-
-  wordFallIntroNextPianoTime = elapsed + 0.06;
-}
-
-if (letter.y < letter.targetY) {
-  letter.y = Math.min(
-    letter.targetY,
-    letter.y + letter.speed * delta
-  );
-}
-
-// PIANO-TON BEIM AUFPRALL BEENDEN
-if (
-  letter.y >= letter.targetY &&
-  letter.landTime === undefined
-) {
-  letter.landTime = timestamp;
-
-  if (letter.pianoVoice) {
-    letter.pianoVoice.release();
-    letter.pianoVoice = null;
-  }
-}      
-
+        if (letter.y >= letter.targetY) {
+          letter.landTime = timestamp;
+        }
       }
 
       letter.element.style.top = letter.y + 'px';
@@ -4931,7 +4874,7 @@ function startGame() {
 
   initAudio();
 
-// Laufendes Spiel pausieren
+  // Laufendes Spiel pausieren
   if (gameRunning) {
     pauseGame();
     return;
@@ -5057,160 +5000,10 @@ kickAnimation.kicker = null;
   updateRoundDisplay();
 }
 
-/* ===== WORDFALL DROPFAST PIANO ===== */
-
-let wordFallDropPianoStep = 0;
-let wordFallDropPianoAudio = null;
-
-/* A–G: DEINE ORIGINALTÖNE Bartolomeo Cristofori (1655–1732) */
-
-const wordFallDropPianoNotes = {
-  A: 440.00,
-  B: 493.88,
-  C: 523.25,
-  D: 587.33,
-  E: 659.25,
-  F: 698.46,
-  G: 783.99
-};
-
-/* H–Z: DAS KOMPLETTE 88-TASTEN-PIANO */
-
-const wordFallPianoUniverseNotes = [];
-
-for (let midi = 21; midi <= 108; midi++) {
-  wordFallPianoUniverseNotes.push(
-    440 * Math.pow(2, (midi - 69) / 12)
-  );
-}
-
-function playWordFallDropPiano(letterOverride) {
-
-  const AudioContextClass =
-    window.AudioContext || window.webkitAudioContext;
-
-  if (!AudioContextClass) return;
-
-  if (!wordFallDropPianoAudio) {
-    wordFallDropPianoAudio = new AudioContextClass();
-  }
-
-  const audio = wordFallDropPianoAudio;
-
-  if (audio.state === 'suspended') {
-    audio.resume();
-  }
-
-  const oscillator = audio.createOscillator();
-  const gain = audio.createGain();
-
-const letter = String(
-  letterOverride ??
-  (typeof player !== 'undefined' ? player.letter : '')
-).toUpperCase();
-
-const frequency =
-  wordFallDropPianoNotes[letter] !== undefined
-    ? wordFallDropPianoNotes[letter]
-    : wordFallPianoUniverseNotes[
-        Math.floor(
-          Math.random() * wordFallPianoUniverseNotes.length
-        )
-      ];
-
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(
-    frequency,
-    audio.currentTime
-  );
-
-  gain.gain.setValueAtTime(0.0001, audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(
-    0.18,
-    audio.currentTime + 0.015
-  );
-  gain.gain.exponentialRampToValueAtTime(
-    0.0001,
-    audio.currentTime + 0.65
-  );
-
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
-
-  oscillator.start();
-  oscillator.stop(audio.currentTime + 0.7);
-}
-
-function startWordFallIntroPiano(frequency) {
-  const AudioContextClass =
-    window.AudioContext || window.webkitAudioContext;
-
-  if (!AudioContextClass) return null;
-
-  if (!wordFallDropPianoAudio) {
-    wordFallDropPianoAudio = new AudioContextClass();
-  }
-
-  const audio = wordFallDropPianoAudio;
-
-  if (audio.state === 'suspended') {
-    audio.resume();
-  }
-
-  const oscillator = audio.createOscillator();
-  const gain = audio.createGain();
-
-  oscillator.type = 'sine';
-  oscillator.frequency.setValueAtTime(
-    frequency,
-    audio.currentTime
-  );
-
-  gain.gain.setValueAtTime(0.0001, audio.currentTime);
-  gain.gain.exponentialRampToValueAtTime(
-    0.18,
-    audio.currentTime + 0.015
-  );
-
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
-  oscillator.start();
-
-  let released = false;
-
-  return {
-    release: function () {
-      if (released) return;
-      released = true;
-
-      const now = audio.currentTime;
-
-      gain.gain.cancelScheduledValues(now);
-      gain.gain.setValueAtTime(
-        Math.max(gain.gain.value, 0.0001),
-        now
-      );
-      gain.gain.exponentialRampToValueAtTime(
-        0.0001,
-        now + 0.12
-      );
-
-      oscillator.stop(now + 0.13);
-    }
-  };
-}
-
-
-
-
-
 function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
-  
-  playWordFallDropPiano();
-  
   if (getIllusionRound() === 9) {
 
     createIllusion9DropGroup();
