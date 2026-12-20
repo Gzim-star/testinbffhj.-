@@ -4338,10 +4338,7 @@ function clearHighlights(){ highlights.forEach(r=>r.fill(null)); }
 function draw(){
   ctx.fillStyle='#000'; 
   ctx.fillRect(0,0,canvas.width,canvas.height);
-  ctx.font='1px monospace'; 
-  ctx.textAlign='center'; 
-  ctx.textBaseline='middle';
-// ===== WORDFALL – FEINES HINTERGRUNDRASTER =====
+ // ===== WORDFALL – FEINES HINTERGRUNDRASTER =====
 if (arena.length && arena[0].length) {
 
   const gridWidth = arena[0].length;
@@ -4402,7 +4399,11 @@ if (arena.length && arena[0].length) {
   ctx.stroke();
   ctx.restore();
 }
-// ===== ENDE HINTERGRUNDRASTER =====
+// ===== ENDE HINTERGRUNDRASTER ===== 
+  ctx.font='1px monospace'; 
+  ctx.textAlign='center'; 
+  ctx.textBaseline='middle';
+
 if(gameRunning || gamePaused){
 
 // 🟩 ORIGINAL FRAME MIT SAFE PULSE
