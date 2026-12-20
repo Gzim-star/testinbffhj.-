@@ -4339,6 +4339,7 @@ function draw(){
   ctx.fillStyle='#000'; 
   ctx.fillRect(0,0,canvas.width,canvas.height);
 
+if (gameRunning || gamePaused) {
 // ===== WORDFALL – FEINES HINTERGRUNDRASTER =====
 if (arena.length && arena[0].length) {
 
@@ -4403,8 +4404,9 @@ if (arena.length && arena[0].length) {
 
   ctx.stroke();
   ctx.restore();
+ }
 }
-// ===== ENDE HINTERGRUNDRASTER =====
+  // ===== ENDE HINTERGRUNDRASTER =====
 
   ctx.font='1px monospace'; 
   ctx.textAlign='center'; 
