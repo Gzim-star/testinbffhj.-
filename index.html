@@ -4341,7 +4341,68 @@ function draw(){
   ctx.font='1px monospace'; 
   ctx.textAlign='center'; 
   ctx.textBaseline='middle';
+// ===== WORDFALL – FEINES HINTERGRUNDRASTER =====
+if (arena.length && arena[0].length) {
 
+  const gridWidth = arena[0].length;
+  const gridHeight = arena.length;
+
+  ctx.save();
+
+  ctx.strokeStyle = 'rgba(255,255,255,0.07)';
+  ctx.lineWidth = 0.015;
+  ctx.beginPath();
+
+  // Prüfen, ob eine Rasterlinie innerhalb eines Rahmens liegt
+  function isInsideFrame(x, y) {
+
+    const insideOriginal =
+      x > frameX &&
+      x < frameX + 1 &&
+      y > frameY - 0.27 &&
+      y < frameY + frameH - 0.2;
+
+    if (insideOriginal) return true;
+
+    return fakeFrames.some(f => {
+
+      const h = f.h || frameH;
+
+      return (
+        x > f.x &&
+        x < f.x + 1 &&
+        y > f.y - 0.27 &&
+        y < f.y + h - 0.2
+      );
+    });
+  }
+
+  // Senkrechte Zelllinien
+  for (let x = 0; x <= gridWidth; x++) {
+    for (let y = 0; y < gridHeight; y++) {
+
+      if (!isInsideFrame(x, y + 0.5)) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x, y + 1);
+      }
+    }
+  }
+
+  // Waagerechte Zelllinien
+  for (let y = 0; y <= gridHeight; y++) {
+    for (let x = 0; x < gridWidth; x++) {
+
+      if (!isInsideFrame(x + 0.5, y)) {
+        ctx.moveTo(x, y);
+        ctx.lineTo(x + 1, y);
+      }
+    }
+  }
+
+  ctx.stroke();
+  ctx.restore();
+}
+// ===== ENDE HINTERGRUNDRASTER =====
 if(gameRunning || gamePaused){
 
 // 🟩 ORIGINAL FRAME MIT SAFE PULSE
