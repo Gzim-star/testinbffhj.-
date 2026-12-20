@@ -4340,6 +4340,7 @@ function draw(){
   ctx.fillRect(0,0,canvas.width,canvas.height);
 
 if (gameRunning || gamePaused) {
+
 // ===== WORDFALL – FEINES HINTERGRUNDRASTER =====
 if (arena.length && arena[0].length) {
 
@@ -4356,6 +4357,15 @@ if (arena.length && arena[0].length) {
   // Prüfen, ob eine Zelllinie innerhalb
   // des Originalrahmens oder eines Fake-Rahmens liegt
   function isInsideFrame(x, y) {
+
+    // Nach dem Void-Countdown auch innerhalb
+    // der Rahmen das Raster zeichnen
+    if (
+      getIllusionRound() === 5 &&
+      illusion5FloorOnly
+    ) {
+      return false;
+    }
 
     const insideOriginal =
       x > frameX &&
