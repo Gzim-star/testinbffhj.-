@@ -4380,7 +4380,7 @@ if (arena.length && arena[0].length) {
   // Senkrechte Zelllinien
   for (let x = 1; x <= gridWidth; x++) {
 
-    for (let y = 1; y < gridHeight; y++) {
+    for (let y = 0; y < gridHeight; y++) {
 
       if (!isInsideFrame(x, y + 0.5)) {
         ctx.moveTo(x, y);
@@ -4390,7 +4390,7 @@ if (arena.length && arena[0].length) {
   }
 
   // Waagerechte Zelllinien
-  for (let y = 0; y <= gridHeight; y++) {
+  for (let y = 1; y <= gridHeight; y++) {
 
     for (let x = 0; x < gridWidth; x++) {
 
