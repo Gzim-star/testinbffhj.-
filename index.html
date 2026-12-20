@@ -78,8 +78,6 @@ canvas {
 
   height: auto;
   flex-shrink: 1;
-
-  transform: translateY(-3mm);
 }
 
 #introScreen {
@@ -4348,7 +4346,8 @@ if (arena.length && arena[0].length) {
   const gridHeight = arena.length;
 
   ctx.save();
-
+  ctx.translate(0, -0.6);
+  
   ctx.strokeStyle = 'rgba(255,255,255,0.22)';
   ctx.lineWidth = 0.025;
   ctx.beginPath();
