@@ -26,7 +26,8 @@ html, body {
 .game {
   position: fixed;
   inset: 0;
-
+  isolation: isolate;
+  
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -213,6 +214,37 @@ canvas {
 
 .controls button.drop-button-pulse {
   animation: dropButtonPulse 450ms ease-in-out 1;
+}
+/* ===== PIANO ON / OFF BUTTON ===== */
+#pianoToggleButton {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  background: #050505;
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  font-size: 21px;
+  box-shadow:
+    0 0 2px rgba(255,255,255,0.35),
+    inset 0 0 2px rgba(255,255,255,0.08);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  z-index: 20;
+}
+
+#pianoToggleButton:active {
+  transform: scale(0.94);
+}
+
+#pianoToggleButton.off {
+  opacity: 0.35;
 }
 /* ===== START / PAUSE SYMBOL ===== */
 .controls button .start-pause-icon {
@@ -415,6 +447,13 @@ body.game-paused::after {
   <div class="subtitle">GAME</div>
 </div>
 <div class="game">
+
+  <button id="pianoToggleButton"
+          onclick="toggleWordFallPiano()"
+          aria-label="Piano ein oder aus">
+    🎶
+  </button>
+
   <div id="wrongPoints" class="wrong-points">
   <span class="wrong-point"></span>
   <span class="wrong-point"></span>
@@ -5137,7 +5176,8 @@ kickAnimation.kicker = null;
 }
 
 /* ===== WORDFALL DROPFAST PIANO ===== */
-
+let wordFallPianoEnabled = true;
+  
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
@@ -5201,12 +5241,22 @@ function playWordFallDropPiano() {
   oscillator.stop(audio.currentTime + 0.7);
 }
 
+function toggleWordFallPiano() {
+  wordFallPianoEnabled = !wordFallPianoEnabled;
+
+  const button = document.getElementById("pianoToggleButton");
+
+  button.classList.toggle("off", !wordFallPianoEnabled);
+}
+
 function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
   
+  if (wordFallPianoEnabled) {
   playWordFallDropPiano();
+}
   
   if (getIllusionRound() === 9) {
 
