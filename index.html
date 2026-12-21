@@ -4341,7 +4341,7 @@ function draw(){
 
 if (gameRunning || gamePaused) {
 
-// ===== WORDFALL – FEINES HINTERGRUNDRASTER =====
+ // ===== WORDFALL – FEINES HINTERGRUNDRASTER =====
 if (arena.length && arena[0].length) {
 
   const gridWidth = arena[0].length;
@@ -4349,17 +4349,14 @@ if (arena.length && arena[0].length) {
 
   ctx.save();
   ctx.translate(0, -0.37);
-  
+
   ctx.strokeStyle = 'rgba(255,255,255,0.22)';
   ctx.lineWidth = 0.025;
   ctx.beginPath();
 
-  // Prüfen, ob eine Zelllinie innerhalb
-  // des Originalrahmens oder eines Fake-Rahmens liegt
   function isInsideFrame(x, y) {
 
-    // Nach dem Void-Countdown auch innerhalb
-    // der Rahmen das Raster zeichnen
+    // ILLUSION 5 – Raster nach dem Void-Countdown
     if (
       getIllusionRound() === 5 &&
       illusion5FloorOnly
@@ -4367,6 +4364,35 @@ if (arena.length && arena[0].length) {
       return false;
     }
 
+    // ILLUSION 6 – RASTER
+    if (getIllusionRound() === 6 && framesInvisible) {
+
+      // Fake Return: Nur der zurückkehrende
+      // Fake-Rahmen bleibt für das Raster ausgespart
+      if (
+        illusion6FakeVisible &&
+        illusion6FakeIndex >= 0
+      ) {
+        const f = fakeFrames[illusion6FakeIndex];
+
+        if (!f) return false;
+
+        const h = f.h || frameH;
+
+        return (
+          x > f.x &&
+          x < f.x + 1 &&
+          y > f.y - 0.27 &&
+          y < f.y + h - 0.2
+        );
+      }
+
+      // Alle Rahmen verschwunden:
+      // Raster zeichnet auch innerhalb der Rahmen
+      return false;
+    }
+
+    // Normales Verhalten außerhalb der Sonderzustände
     const insideOriginal =
       x > frameX &&
       x < frameX + 1 &&
