@@ -4352,7 +4352,6 @@ if (arena.length && arena[0].length) {
 
   ctx.strokeStyle = 'rgba(255,255,255,0.22)';
   ctx.lineWidth = 0.025;
-  ctx.beginPath();
 
   function isInsideFrame(x, y) {
 
@@ -4367,8 +4366,8 @@ if (arena.length && arena[0].length) {
     // ILLUSION 6 – RASTER
     if (getIllusionRound() === 6 && framesInvisible) {
 
-      // Fake Return: Nur der zurückkehrende
-      // Fake-Rahmen bleibt für das Raster ausgespart
+      // Fake Return: Nur der zurückkehrende Fake-Rahmen
+      // bleibt für das Raster ausgespart
       if (
         illusion6FakeVisible &&
         illusion6FakeIndex >= 0
@@ -4387,12 +4386,10 @@ if (arena.length && arena[0].length) {
         );
       }
 
-      // Alle Rahmen verschwunden:
-      // Raster zeichnet auch innerhalb der Rahmen
       return false;
     }
 
-    // Normales Verhalten außerhalb der Sonderzustände
+    // Normales Verhalten
     const insideOriginal =
       x > frameX &&
       x < frameX + 1 &&
@@ -4414,14 +4411,34 @@ if (arena.length && arena[0].length) {
     });
   }
 
+  // Sanfte Ausradierung an den vier Ecken
+  function cornerOpacity(x, y) {
+
+    const distances = [
+      Math.hypot(x, y),
+      Math.hypot(gridWidth - x, y),
+      Math.hypot(x, gridHeight - y),
+      Math.hypot(gridWidth - x, gridHeight - y)
+    ];
+
+    const distance = Math.min(...distances);
+
+    return 0.55 + 0.45 * Math.min(distance / 1.5, 1);
+  }
+
   // Senkrechte Zelllinien
   for (let x = 0; x <= gridWidth; x++) {
 
     for (let y = 0; y < gridHeight; y++) {
 
       if (!isInsideFrame(x, y + 0.5)) {
+
+        ctx.globalAlpha = cornerOpacity(x, y + 0.5);
+
+        ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x, y + 1);
+        ctx.stroke();
       }
     }
   }
@@ -4432,17 +4449,24 @@ if (arena.length && arena[0].length) {
     for (let x = 0; x < gridWidth; x++) {
 
       if (!isInsideFrame(x + 0.5, y)) {
+
+        ctx.globalAlpha = cornerOpacity(x + 0.5, y);
+
+        ctx.beginPath();
         ctx.moveTo(x, y);
         ctx.lineTo(x + 1, y);
+        ctx.stroke();
       }
     }
   }
 
-  ctx.stroke();
+  ctx.globalAlpha = 1;
+
   ctx.restore();
  }
 }
   // ===== ENDE HINTERGRUNDRASTER =====
+
 
   ctx.font='1px monospace'; 
   ctx.textAlign='center'; 
