@@ -5409,7 +5409,8 @@ function toggleWordFallPiano() {
   button.classList.toggle("off", !wordFallPianoEnabled);
 }
 
-function toggleIntroPanel() {
+
+function updateIntroPanelSize() {
   const panel = document.getElementById("introPanel");
   const canvas = document.getElementById("wordFallCanvas");
 
@@ -5419,9 +5420,23 @@ function toggleIntroPanel() {
   panel.style.top = rect.top + "px";
   panel.style.width = rect.width + "px";
   panel.style.height = rect.height + "px";
+}
 
+function toggleIntroPanel() {
+  const panel = document.getElementById("introPanel");
+
+  updateIntroPanelSize();
   panel.classList.toggle("open");
 }
+
+window.addEventListener("resize", function() {
+  const panel = document.getElementById("introPanel");
+
+  if (panel.classList.contains("open")) {
+    updateIntroPanelSize();
+  }
+});
+
   
 function dropFast() {
   if (kickAnimation.active) return;
