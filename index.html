@@ -5341,13 +5341,16 @@ function toggleIntroPanel() {
   panel.classList.toggle("open");
 }
 
-window.addEventListener("resize", () => {
+function refreshIntroPanel() {
   const panel = document.getElementById("introPanel");
 
   if (panel.classList.contains("open")) {
     updateIntroPanelSize();
   }
-});
+}
+
+window.addEventListener("resize", refreshIntroPanel);
+window.addEventListener("orientationchange", refreshIntroPanel);
 
 function dropFast() {
   if (kickAnimation.active) return;
