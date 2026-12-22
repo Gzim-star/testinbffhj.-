@@ -250,6 +250,62 @@ canvas {
 #pianoToggleButton.off {
   opacity: 0.35;
 }
+
+
+#introToggleButton {
+  position: absolute;
+  top: 12px;
+  right: 58px;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  background: transparent;
+  color: white;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+  font-size: 25px;
+  cursor: pointer;
+  z-index: 21;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#introToggleButton:active {
+  transform: scale(0.94);
+}
+
+#introPanel {
+  position: fixed;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: #ffffff;
+  color: #000000;
+  border: none;
+  z-index: 30;
+  visibility: hidden;
+  opacity: 0;
+  transform: translateX(100%);
+}
+
+#introPanel.open {
+  visibility: visible;
+  opacity: 1;
+  transform: translateX(0);
+}
+
+#introPanel {
+  transition:
+    transform 0.4s ease,
+    opacity 0.4s ease,
+    visibility 0s linear 0.4s;
+}
+
+#introPanel.open {
+  transition:
+    transform 0.4s ease,
+    opacity 0.4s ease,
+    visibility 0s;
+}
 /* ===== START / PAUSE SYMBOL ===== */
 .controls button .start-pause-icon {
   color: #ff3030;
@@ -461,7 +517,7 @@ body.game-paused::after {
   <button id="introToggleButton"
         onclick="toggleIntroPanel()"
         aria-label="Information öffnen">
-    ⓘ
+    i
   </button>
   
   <div id="wrongPoints" class="wrong-points">
@@ -495,6 +551,13 @@ body.game-paused::after {
     <button onclick="dropFast()">▽</button>
     <button onclick="moveControl(1)">━━▶</button>
     <button onclick="restartGame()">↻</button>
+  </div>
+</div>
+
+<div id="introPanel">
+  <div class="intro-panel-content">
+    <h2>WORD FALL</h2>
+    <p>Information</p>
   </div>
 </div>
 
@@ -5258,6 +5321,33 @@ function toggleWordFallPiano() {
 
   button.classList.toggle("off", !wordFallPianoEnabled);
 }
+
+function updateIntroPanelSize() {
+  const panel = document.getElementById("introPanel");
+  const canvas = document.getElementById("wordFallCanvas");
+
+  const rect = canvas.getBoundingClientRect();
+
+  panel.style.left = rect.left + "px";
+  panel.style.top = rect.top + "px";
+  panel.style.width = rect.width + "px";
+  panel.style.height = rect.height + "px";
+}
+
+function toggleIntroPanel() {
+  const panel = document.getElementById("introPanel");
+
+  updateIntroPanelSize();
+  panel.classList.toggle("open");
+}
+
+window.addEventListener("resize", () => {
+  const panel = document.getElementById("introPanel");
+
+  if (panel.classList.contains("open")) {
+    updateIntroPanelSize();
+  }
+});
 
 function dropFast() {
   if (kickAnimation.active) return;
