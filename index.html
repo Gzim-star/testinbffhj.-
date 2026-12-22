@@ -583,7 +583,7 @@ body.game-paused::after {
 <div class="intro-panel-content">
   <h2>WORD FALL</h2>
   <p>You must place the falling letters correctly within the given frame to form the hidden hint word.</p>
-<canvas id="introDemoCanvas" width="300" height="300"></canvas>
+<canvas id="introDemoCanvas" width="300" height="420"></canvas>
 </div>
 </div>
 
@@ -5597,7 +5597,7 @@ const infoDemoCols = 12;
 const infoDemoRows = 8;
 
 const infoDemoLeft = 30;
-const infoDemoTop = 65;
+const infoDemoTop = 100;
 
 let infoDemoLetters = [];
 let infoDemoLetterIndex = 0;
@@ -5624,15 +5624,15 @@ function drawWordFallInfoDemo(time) {
   ctx.font = "bold 20px monospace";
   ctx.fillText(infoDemoWord, w / 2, 37);
 
-  // Original-Rahmen der Vorschau
-  ctx.strokeStyle = "rgba(255,255,255,0.65)";
-  ctx.lineWidth = 1;
-  ctx.strokeRect(
-    infoDemoLeft,
-    infoDemoTop,
-    infoDemoCols * infoDemoCell,
-    infoDemoRows * infoDemoCell
-  );
+// ÄUSSERER SPIELRAHMEN
+ctx.strokeStyle = "#ffffff";
+ctx.lineWidth = 2;
+ctx.strokeRect(
+  infoDemoLeft,
+  infoDemoTop,
+  infoDemoCols * infoDemoCell,
+  infoDemoRows * infoDemoCell
+);
 
   // Raster
   ctx.strokeStyle = "rgba(255,255,255,0.13)";
