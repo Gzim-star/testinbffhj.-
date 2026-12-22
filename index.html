@@ -5588,123 +5588,114 @@ requestAnimationFrame(fitWordFallLandscape);
 
 /* ===== WORD FALL – INFO GAMEPLAY DEMO ===== */
 
-let wordFallInfoDemoFrame = 0;
-let wordFallInfoDemoLastTime = 0;
-let wordFallInfoDemoColumn = 5;
-let wordFallInfoDemoLetters = [];
-let wordFallInfoDemoLastDrop = 0;
+const infoDemoCanvas = document.getElementById("introDemoCanvas");
+const infoDemoCtx = infoDemoCanvas.getContext("2d");
+
+const infoDemoWord = "WORD";
+const infoDemoCell = 20;
+const infoDemoCols = 12;
+const infoDemoRows = 8;
+
+const infoDemoLeft = 30;
+const infoDemoTop = 65;
+
+let infoDemoLetters = [];
+let infoDemoLetterIndex = 0;
+let infoDemoLastDrop = 0;
+let infoDemoFrame = 0;
 
 function drawWordFallInfoDemo(time) {
 
-  const canvas = document.getElementById("introDemoCanvas");
-  if (!canvas) return;
+  const ctx = infoDemoCtx;
 
-  const ctx = canvas.getContext("2d");
-
-  const w = canvas.width;
-  const h = canvas.height;
+  const w = infoDemoCanvas.width;
+  const h = infoDemoCanvas.height;
 
   ctx.clearRect(0, 0, w, h);
 
-  const cell = 20;
-  const cols = 12;
-  const rows = 8;
+  // HINT oben
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
 
-  const left = 30;
-  const top = 12;
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 15px monospace";
+  ctx.fillText("HINT", w / 2, 13);
 
-  // Spielfeld
-  ctx.strokeStyle = "rgba(255,255,255,0.45)";
+  ctx.font = "bold 20px monospace";
+  ctx.fillText(infoDemoWord, w / 2, 37);
+
+  // Original-Rahmen der Vorschau
+  ctx.strokeStyle = "rgba(255,255,255,0.65)";
   ctx.lineWidth = 1;
-
-  ctx.strokeRect(left, top, cols * cell, rows * cell);
+  ctx.strokeRect(
+    infoDemoLeft,
+    infoDemoTop,
+    infoDemoCols * infoDemoCell,
+    infoDemoRows * infoDemoCell
+  );
 
   // Raster
-  ctx.strokeStyle = "rgba(255,255,255,0.12)";
+  ctx.strokeStyle = "rgba(255,255,255,0.13)";
 
-  for (let x = 1; x < cols; x++) {
+  for (let x = 1; x < infoDemoCols; x++) {
     ctx.beginPath();
-    ctx.moveTo(left + x * cell, top);
-    ctx.lineTo(left + x * cell, top + rows * cell);
+    ctx.moveTo(infoDemoLeft + x * infoDemoCell, infoDemoTop);
+    ctx.lineTo(infoDemoLeft + x * infoDemoCell,
+      infoDemoTop + infoDemoRows * infoDemoCell);
     ctx.stroke();
   }
 
-  for (let y = 1; y < rows; y++) {
+  for (let y = 1; y < infoDemoRows; y++) {
     ctx.beginPath();
-    ctx.moveTo(left, top + y * cell);
-    ctx.lineTo(left + cols * cell, top + y * cell);
+    ctx.moveTo(infoDemoLeft, infoDemoTop + y * infoDemoCell);
+    ctx.lineTo(infoDemoLeft + infoDemoCols * infoDemoCell,
+      infoDemoTop + y * infoDemoCell);
     ctx.stroke();
   }
 
-  // Neue Buchstaben erzeugen
-  if (time - wordFallInfoDemoLastDrop > 1500) {
-
-    wordFallInfoDemoLetters.push({
-      x: wordFallInfoDemoColumn,
+  // Nächsten Buchstaben erzeugen
+  if (
+    infoDemoLetterIndex < infoDemoWord.length &&
+    time - infoDemoLastDrop > 1100
+  ) {
+    infoDemoLetters.push({
+      letter: infoDemoWord[infoDemoLetterIndex],
+      x: 4 + infoDemoLetterIndex,
       y: 0,
-      letter: "WORD FALL"[wordFallInfoDemoLetters.length % 9]
+      targetY: 6
     });
 
-    wordFallInfoDemoColumn =
-      (wordFallInfoDemoColumn + 3) % cols;
-
-    wordFallInfoDemoLastDrop = time;
+    infoDemoLetterIndex++;
+    infoDemoLastDrop = time;
   }
 
-  // Buchstaben bewegen
-  ctx.font = "bold 17px monospace";
+  // Buchstaben fallen lassen
+  ctx.font = "bold 19px monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffffff";
 
-  wordFallInfoDemoLetters.forEach(letter => {
+  infoDemoLetters.forEach(letter => {
 
-    letter.y += 0.035;
+    if (letter.y < letter.targetY) {
+      letter.y = Math.min(letter.y + 0.055, letter.targetY);
+    }
 
     ctx.fillText(
       letter.letter,
-      left + letter.x * cell + cell / 2,
-      top + letter.y * cell + cell / 2
+      infoDemoLeft + letter.x * infoDemoCell + infoDemoCell / 2,
+      infoDemoTop + letter.y * infoDemoCell + infoDemoCell / 2
     );
   });
 
-  // Unten angekommene Buchstaben entfernen
-  wordFallInfoDemoLetters =
-    wordFallInfoDemoLetters.filter(letter => letter.y < rows);
-
-  // Bedientasten
-  const buttons = [
-    ["◀", 42],
-    ["▼", 108],
-    ["▶", 174],
-    ["↻", 240]
-  ];
-
-  buttons.forEach(([symbol, x]) => {
-
-    ctx.beginPath();
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 1.5;
-    ctx.roundRect(x - 22, 205, 44, 34, 12);
-    ctx.stroke();
-
-    ctx.font = "bold 21px sans-serif";
-    ctx.fillStyle = "#ffffff";
-    ctx.fillText(symbol, x, 222);
-  });
-
-  wordFallInfoDemoFrame =
-    requestAnimationFrame(drawWordFallInfoDemo);
+  infoDemoFrame = requestAnimationFrame(drawWordFallInfoDemo);
 }
 
 function startWordFallInfoDemo() {
+  if (infoDemoFrame) return;
 
-  if (wordFallInfoDemoFrame) return;
-
-  wordFallInfoDemoLastDrop = performance.now();
-
-  wordFallInfoDemoFrame =
-    requestAnimationFrame(drawWordFallInfoDemo);
+  infoDemoLastDrop = performance.now();
+  infoDemoFrame = requestAnimationFrame(drawWordFallInfoDemo);
 }
 
 startWordFallInfoDemo();
