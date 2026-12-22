@@ -26,8 +26,7 @@ html, body {
 .game {
   position: fixed;
   inset: 0;
-  isolation: isolate;
-  
+
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -215,176 +214,6 @@ canvas {
 .controls button.drop-button-pulse {
   animation: dropButtonPulse 450ms ease-in-out 1;
 }
-/* ===== PIANO ON / OFF BUTTON ===== */
-#pianoToggleButton {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-
-  width: 42px;
-  height: 42px;
-  padding: 0;
-
-  display: flex;
-  justify-content: center;
-  align-items: center;
-
-  background: transparent;
-  color: #ffffff;
-  border: none;
-  border-radius: 0;
-
-  font-size: 25px;
-
-  box-shadow: none;
-
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  z-index: 20;
-}
-
-#pianoToggleButton:active {
-  transform: scale(0.94);
-}
-
-#pianoToggleButton.off {
-  opacity: 0.35;
-}
-
-#introToggleButton {
-  position: absolute;
-  top: 12px;
-  right: 58px;
-  width: 42px;
-  height: 42px;
-  padding: 0;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  background: transparent;
-  color: white;
-  border: none;
-  font-size: 25px;
-  box-shadow: none;
-  cursor: pointer;
-  z-index: 21;
-  -webkit-tap-highlight-color: transparent;
-}
-
-#introToggleButton:active {
-  transform: scale(0.94);
-}
-
-
-#introPanel {
-  position: fixed;
-  box-sizing: border-box;
-  overflow: hidden;
-container-type: size;
-  background: #080d14;
-  border: 1px solid rgba(32, 217, 232, 0.7);
-  box-shadow:
-    inset 0 0 18px rgba(32, 217, 232, 0.08),
-    0 0 20px rgba(0, 0, 0, 0.8);
-
-  transform: translateX(100%);
-  visibility: hidden;
-
-  transition:
-    transform 0.4s ease,
-    visibility 0s linear 0.4s;
-
-  z-index: 30;
-}
-
-#introPanel.open {
-  transform: translateX(0);
-  visibility: visible;
-
-  transition:
-    transform 0.4s ease,
-    visibility 0s;
-}
-
-
-/* SCHLIESSEN */
-#closeIntroPanelButton {
-  position: absolute;
-  top: 2cqh;
-  right: 2cqw;
-
-  width: 10cqw;
-  height: 10cqw;
-  min-width: 24px;
-  min-height: 24px;
-  max-width: 42px;
-  max-height: 42px;
-
-  padding: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  background: #101c25;
-  color: #20d9e8;
-  border: 1px solid #20d9e8;
-  border-radius: 50%;
-
-  font-size: clamp(20px, 7cqw, 32px);
-  line-height: 1;
-  box-shadow: 0 0 8px rgba(32, 217, 232, 0.25);
-
-  cursor: pointer;
-  z-index: 2;
-}
-
-/* TEXT */
-.intro-panel-content {
-  box-sizing: border-box;
-  width: 100%;
-  height: 100%;
-  padding: 16cqh 4cqw 4cqh;
-
-  color: #ffffff !important;
-  text-align: center;
-  font-family: monospace;
-  overflow-y: auto;
-}
-
-.intro-panel-title {
-  color: #ffffff !important;
-  font-size: clamp(11px, 4.5cqw, 20px);
-  letter-spacing: 1px;
-  font-weight: bold;
-}
-
-.intro-panel-subtitle {
-  margin-top: 3cqh;
-  color: #20d9e8 !important;
-  font-size: clamp(10px, 3.5cqw, 16px);
-  letter-spacing: 3px;
-}
-
-.intro-panel-line {
-  height: 1px;
-  background: rgba(32, 217, 232, 0.7);
-  margin: 7cqh 0;
-}
-
-.intro-panel-content h2 {
-  color: #20d9e8 !important;
-  font-size: clamp(11px, 4cqw, 18px);
-  line-height: 1.5;
-}
-
-.intro-panel-content p {
-  margin-top: 5cqh;
-  color: #ffffff !important;
-  font-size: clamp(10px, 3.2cqw, 15px);
-  line-height: 1.7;
-}
-
-
 /* ===== START / PAUSE SYMBOL ===== */
 .controls button .start-pause-icon {
   color: #ff3030;
@@ -586,13 +415,6 @@ body.game-paused::after {
   <div class="subtitle">GAME</div>
 </div>
 <div class="game">
-
-  <button id="pianoToggleButton"
-          onclick="toggleWordFallPiano()"
-          aria-label="Piano ein oder aus">
-    🎶
-  </button>
-
   <div id="wrongPoints" class="wrong-points">
   <span class="wrong-point"></span>
   <span class="wrong-point"></span>
@@ -626,29 +448,6 @@ body.game-paused::after {
     <button onclick="restartGame()">↻</button>
   </div>
 </div>
-
-<div id="introPanel">
-
-  <button id="closeIntroPanelButton"
-          onclick="toggleIntroPanel()"
-          aria-label="Einleitung schließen">
-    ×
-  </button>
-
-  <div class="intro-panel-content">
-
-    <div class="intro-panel-title">W O ® D F @ L L</div>
-
-    <div class="intro-panel-subtitle">ILLUSION</div>
-
-    <div class="intro-panel-line"></div>
-
-    <h2>ENTER THE UNKNOWN</h2>
-
-    <p>Look carefully. Trust nothing. Every round has a secret.</p>
-
-  </div>
-</div>  
 
 <script>
 
@@ -4576,7 +4375,7 @@ if (arena.length && arena[0].length) {
       1 - (0.45 * horizontalFade);
 
     return cornerFade * sideFade;
-  } 
+  }
 
   function isInsideFrame(x, y) {
 
@@ -5338,8 +5137,7 @@ kickAnimation.kicker = null;
 }
 
 /* ===== WORDFALL DROPFAST PIANO ===== */
-let wordFallPianoEnabled = true;
-  
+
 let wordFallDropPianoStep = 0;
 let wordFallDropPianoAudio = null;
 
@@ -5403,66 +5201,12 @@ function playWordFallDropPiano() {
   oscillator.stop(audio.currentTime + 0.7);
 }
 
-function toggleWordFallPiano() {
-  wordFallPianoEnabled = !wordFallPianoEnabled;
-
-  const button = document.getElementById("pianoToggleButton");
-
-  button.classList.toggle("off", !wordFallPianoEnabled);
-}
-
-
-function updateIntroPanelSize() {
-  const panel = document.getElementById("introPanel");
-  const canvas = document.getElementById("wordFallCanvas");
-
-  const rect = canvas.getBoundingClientRect();
-
-  panel.style.left = rect.left + "px";
-  panel.style.top = rect.top + "px";
-  panel.style.width = rect.width + "px";
-  panel.style.height = rect.height + "px";
-}
-
-function toggleIntroPanel() {
-  const panel = document.getElementById("introPanel");
-
-  if (!panel.classList.contains("open")) {
-    updateIntroPanelSize();
-    panel.classList.add("open");
-  } else {
-    panel.classList.remove("open");
-  }
-}
-
-const introCanvasObserver = new ResizeObserver(() => {
-  if (document.getElementById("introPanel").classList.contains("open")) {
-    updateIntroPanelSize();
-  }
-});
-
-introCanvasObserver.observe(
-  document.getElementById("wordFallCanvas")
-);
-
-function refreshIntroPanel() {
-  requestAnimationFrame(() => {
-    updateIntroPanelSize();
-  });
-}
-
-window.addEventListener("resize", refreshIntroPanel);
-window.addEventListener("orientationchange", refreshIntroPanel);
-
-
 function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
   if (mwSaltoActive) return;
   
-  if (wordFallPianoEnabled) {
   playWordFallDropPiano();
-}
   
   if (getIllusionRound() === 9) {
 
