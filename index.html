@@ -5335,9 +5335,15 @@ function updateIntroPanelSize() {
 
 function toggleIntroPanel() {
   const panel = document.getElementById("introPanel");
+  const overlay = document.getElementById("introPreviewOverlay");
 
   updateIntroPanelSize();
-  panel.classList.toggle("open");
+
+  const isOpen = panel.classList.toggle("open");
+
+  if (overlay) {
+    overlay.style.visibility = isOpen ? "hidden" : "visible";
+  }
 }
 
 function refreshIntroPanel() {
