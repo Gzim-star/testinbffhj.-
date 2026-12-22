@@ -5345,12 +5345,7 @@ function toggleIntroPanel() {
   panel.style.width = rect.width + "px";
   panel.style.height = rect.height + "px";
 
-  if (panel.classList.contains("open")) {
-    panel.classList.remove("open");
-  } else {
-    panel.style.visibility = "visible";
-    panel.classList.add("open");
-  }
+  panel.classList.toggle("open");
 }
   
 function dropFast() {
