@@ -275,7 +275,7 @@ canvas {
 }
 
 #introPanel {
-  position: fixed;
+  position: absolute;
   box-sizing: border-box;
   overflow: hidden;
   background: #ffffff;
@@ -530,6 +530,14 @@ body.game-paused::after {
   <span id="wordHint" onclick="revealHint()" style="cursor:pointer;">Hint</span>
 </div>
   <canvas id="wordFallCanvas" width="360" height="600"></canvas>
+
+  <div id="introPanel">
+  <div class="intro-panel-content">
+    <h2>WORD FALL</h2>
+    <p>Information</p>
+  </div>
+</div>
+
 <div id="mindMessage"></div>
  <div id="fakeTimer">00:00:10</div>
    <div id="roundDisplay" style="
@@ -551,13 +559,6 @@ body.game-paused::after {
     <button onclick="dropFast()">▽</button>
     <button onclick="moveControl(1)">━━▶</button>
     <button onclick="restartGame()">↻</button>
-  </div>
-</div>
-
-<div id="introPanel">
-  <div class="intro-panel-content">
-    <h2>WORD FALL</h2>
-    <p>Information</p>
   </div>
 </div>
 
@@ -5326,12 +5327,10 @@ function updateIntroPanelSize() {
   const panel = document.getElementById("introPanel");
   const canvas = document.getElementById("wordFallCanvas");
 
-  const rect = canvas.getBoundingClientRect();
-
-  panel.style.left = rect.left + "px";
-  panel.style.top = rect.top + "px";
-  panel.style.width = rect.width + "px";
-  panel.style.height = rect.height + "px";
+  panel.style.left = canvas.offsetLeft + "px";
+  panel.style.top = canvas.offsetTop + "px";
+  panel.style.width = canvas.offsetWidth + "px";
+  panel.style.height = canvas.offsetHeight + "px";
 }
 
 function toggleIntroPanel() {
