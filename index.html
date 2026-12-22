@@ -5410,7 +5410,6 @@ function toggleWordFallPiano() {
 }
 
 
-
 function updateIntroPanelSize() {
   const panel = document.getElementById("introPanel");
   const canvas = document.getElementById("wordFallCanvas");
@@ -5426,14 +5425,16 @@ function updateIntroPanelSize() {
 function toggleIntroPanel() {
   const panel = document.getElementById("introPanel");
 
-  updateIntroPanelSize();
-  panel.classList.toggle("open");
+  if (!panel.classList.contains("open")) {
+    updateIntroPanelSize();
+    panel.classList.add("open");
+  } else {
+    panel.classList.remove("open");
+  }
 }
 
 const introCanvasObserver = new ResizeObserver(() => {
-  const panel = document.getElementById("introPanel");
-
-  if (panel.classList.contains("open")) {
+  if (document.getElementById("introPanel").classList.contains("open")) {
     updateIntroPanelSize();
   }
 });
@@ -5442,10 +5443,16 @@ introCanvasObserver.observe(
   document.getElementById("wordFallCanvas")
 );
 
-window.addEventListener("resize", updateIntroPanelSize);
+function refreshIntroPanel() {
+  requestAnimationFrame(() => {
+    updateIntroPanelSize();
+  });
+}
+
+window.addEventListener("resize", refreshIntroPanel);
+window.addEventListener("orientationchange", refreshIntroPanel);
 
 
-  
 function dropFast() {
   if (kickAnimation.active) return;
   if (!gameRunning || illusion7TrapTriggered) return;
