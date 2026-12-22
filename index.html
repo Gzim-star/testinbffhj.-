@@ -281,6 +281,7 @@ canvas {
   background: #ffffff;
   color: #000000;
   border: none;
+  border-radius: 3%;
   z-index: 9999;
   visibility: hidden;
   opacity: 0;
@@ -5327,10 +5328,13 @@ function updateIntroPanelSize() {
   const panel = document.getElementById("introPanel");
   const canvas = document.getElementById("wordFallCanvas");
 
-  panel.style.left = canvas.offsetLeft + "px";
-  panel.style.top = canvas.offsetTop + "px";
-  panel.style.width = canvas.offsetWidth + "px";
-  panel.style.height = canvas.offsetHeight + "px";
+  const marginX = canvas.offsetWidth * 0.02;
+  const marginY = canvas.offsetHeight * 0.02;
+
+  panel.style.left = (canvas.offsetLeft + marginX) + "px";
+  panel.style.top = (canvas.offsetTop + marginY) + "px";
+  panel.style.width = (canvas.offsetWidth - marginX * 2) + "px";
+  panel.style.height = (canvas.offsetHeight - marginY * 2) + "px";
 }
 
 function toggleIntroPanel() {
