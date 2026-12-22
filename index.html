@@ -280,7 +280,7 @@ canvas {
   position: fixed;
   box-sizing: border-box;
   overflow: hidden;
-
+container-type: size;
   background: #080d14;
   border: 1px solid rgba(32, 217, 232, 0.7);
   box-shadow:
@@ -306,16 +306,21 @@ canvas {
     visibility 0s;
 }
 
+
 /* SCHLIESSEN */
 #closeIntroPanelButton {
   position: absolute;
-  top: 8px;
-  right: 8px;
+  top: 2cqh;
+  right: 2cqw;
 
-  width: 34px;
-  height: 34px;
+  width: 10cqw;
+  height: 10cqw;
+  min-width: 24px;
+  min-height: 24px;
+  max-width: 42px;
+  max-height: 42px;
+
   padding: 0;
-
   display: flex;
   align-items: center;
   justify-content: center;
@@ -325,7 +330,7 @@ canvas {
   border: 1px solid #20d9e8;
   border-radius: 50%;
 
-  font-size: 25px;
+  font-size: clamp(20px, 7cqw, 32px);
   line-height: 1;
   box-shadow: 0 0 8px rgba(32, 217, 232, 0.25);
 
@@ -337,45 +342,48 @@ canvas {
 .intro-panel-content {
   box-sizing: border-box;
   width: 100%;
-  padding: 55px 12px 20px;
+  height: 100%;
+  padding: 16cqh 4cqw 4cqh;
 
   color: #ffffff !important;
   text-align: center;
   font-family: monospace;
+  overflow-y: auto;
 }
 
 .intro-panel-title {
   color: #ffffff !important;
-  font-size: 17px;
+  font-size: clamp(11px, 4.5cqw, 20px);
   letter-spacing: 1px;
   font-weight: bold;
 }
 
 .intro-panel-subtitle {
-  margin-top: 12px;
+  margin-top: 3cqh;
   color: #20d9e8 !important;
-  font-size: 13px;
-  letter-spacing: 4px;
+  font-size: clamp(10px, 3.5cqw, 16px);
+  letter-spacing: 3px;
 }
 
 .intro-panel-line {
   height: 1px;
   background: rgba(32, 217, 232, 0.7);
-  margin: 25px 0;
+  margin: 7cqh 0;
 }
 
 .intro-panel-content h2 {
   color: #20d9e8 !important;
-  font-size: 15px;
+  font-size: clamp(11px, 4cqw, 18px);
   line-height: 1.5;
 }
 
 .intro-panel-content p {
-  margin-top: 20px;
+  margin-top: 5cqh;
   color: #ffffff !important;
-  font-size: 12px;
+  font-size: clamp(10px, 3.2cqw, 15px);
   line-height: 1.7;
 }
+
 
 /* ===== START / PAUSE SYMBOL ===== */
 .controls button .start-pause-icon {
