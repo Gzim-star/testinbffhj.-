@@ -4398,7 +4398,7 @@ if (arena.length && arena[0].length) {
   // ===== SANFTES AUSBLENDEN ALLER VIER ECKEN =====
   function cornerOpacity(x, y) {
 
-    const fadeWidth = 3.6;
+    const fadeWidth = 1.8;
 
     const horizontalDistance =
       Math.min(x, gridWidth - x);
@@ -4412,13 +4412,13 @@ if (arena.length && arena[0].length) {
     const verticalFade =
       Math.max(0, 1 - verticalDistance / fadeWidth);
 
-    const cornerFade = 1 - (0.90 * horizontalFade * verticalFade);
+    const cornerFade = 1 - (0.45 * horizontalFade * verticalFade);
 
-    const sideFade =
+   /* const sideFade =
       1 - (0.45 * horizontalFade);
 
     return cornerFade * sideFade;
-  }
+  } */
 
   function isInsideFrame(x, y) {
 
