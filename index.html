@@ -349,7 +349,7 @@ canvas {
   display: block;
   width: 100%;
   max-width: 300px;
-  height: auto;
+  height: 600px;
   margin: 25px auto 0;
   background: transparent;
 }
@@ -583,7 +583,7 @@ body.game-paused::after {
 <div class="intro-panel-content">
   <h2>WORD FALL</h2>
   <p>You must place the falling letters correctly within the given frame to form the hidden hint word.</p>
-<canvas id="introDemoCanvas" width="300" height="420"></canvas>
+<canvas id="introDemoCanvas" width="300" height="600"></canvas>
 </div>
 </div>
 
@@ -5586,15 +5586,17 @@ window.addEventListener('orientationchange', () => {
 
 requestAnimationFrame(fitWordFallLandscape);
 
+
 /* ===== WORD FALL – INFO GAMEPLAY DEMO ===== */
 
 const infoDemoCanvas = document.getElementById("introDemoCanvas");
 const infoDemoCtx = infoDemoCanvas.getContext("2d");
 
 const infoDemoWord = "WORD";
-const infoDemoCell = 20;
+
 const infoDemoCols = 12;
-const infoDemoRows = 8;
+const infoDemoRows = 20;
+const infoDemoCell = 20;
 
 const infoDemoLeft = 30;
 const infoDemoTop = 100;
@@ -5602,75 +5604,93 @@ const infoDemoTop = 100;
 let infoDemoLetters = [];
 let infoDemoLetterIndex = 0;
 let infoDemoLastDrop = 0;
+let infoDemoLastFrame = 0;
+let infoDemoCompletedAt = 0;
 let infoDemoFrame = 0;
 
 function drawWordFallInfoDemo(time) {
 
   const ctx = infoDemoCtx;
 
-  const w = infoDemoCanvas.width;
-  const h = infoDemoCanvas.height;
+  const delta = infoDemoLastFrame
+    ? Math.min((time - infoDemoLastFrame) / 1000, 0.05)
+    : 0;
 
-  ctx.clearRect(0, 0, w, h);
+  infoDemoLastFrame = time;
 
-  // HINT oben
+  ctx.clearRect(
+    0, 0,
+    infoDemoCanvas.width,
+    infoDemoCanvas.height
+  );
+
+  // HINT – ohne Lösungswort
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 18px monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
+  ctx.fillText("HINT", 150, 30);
 
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 15px monospace";
-  ctx.fillText("HINT", w / 2, 13);
+  // ÄUSSERER SPIELRAHMEN
+  ctx.strokeStyle = "#ffffff";
+  ctx.lineWidth = 2;
 
-  ctx.font = "bold 20px monospace";
-  ctx.fillText(infoDemoWord, w / 2, 37);
+  ctx.strokeRect(
+    infoDemoLeft,
+    infoDemoTop,
+    infoDemoCols * infoDemoCell,
+    infoDemoRows * infoDemoCell
+  );
 
-// ÄUSSERER SPIELRAHMEN
-ctx.strokeStyle = "#ffffff";
-ctx.lineWidth = 2;
-ctx.strokeRect(
-  infoDemoLeft,
-  infoDemoTop,
-  infoDemoCols * infoDemoCell,
-  infoDemoRows * infoDemoCell
-);
-
-  // Raster
-  ctx.strokeStyle = "rgba(255,255,255,0.13)";
+  // SENKRECHTES RASTER
+  ctx.strokeStyle = "rgba(255,255,255,0.20)";
+  ctx.lineWidth = 1;
 
   for (let x = 1; x < infoDemoCols; x++) {
     ctx.beginPath();
-    ctx.moveTo(infoDemoLeft + x * infoDemoCell, infoDemoTop);
-    ctx.lineTo(infoDemoLeft + x * infoDemoCell,
-      infoDemoTop + infoDemoRows * infoDemoCell);
+    ctx.moveTo(
+      infoDemoLeft + x * infoDemoCell,
+      infoDemoTop
+    );
+    ctx.lineTo(
+      infoDemoLeft + x * infoDemoCell,
+      infoDemoTop + infoDemoRows * infoDemoCell
+    );
     ctx.stroke();
   }
 
+  // WAAGERECHTES RASTER
   for (let y = 1; y < infoDemoRows; y++) {
     ctx.beginPath();
-    ctx.moveTo(infoDemoLeft, infoDemoTop + y * infoDemoCell);
-    ctx.lineTo(infoDemoLeft + infoDemoCols * infoDemoCell,
-      infoDemoTop + y * infoDemoCell);
+    ctx.moveTo(
+      infoDemoLeft,
+      infoDemoTop + y * infoDemoCell
+    );
+    ctx.lineTo(
+      infoDemoLeft + infoDemoCols * infoDemoCell,
+      infoDemoTop + y * infoDemoCell
+    );
     ctx.stroke();
   }
 
-  // Nächsten Buchstaben erzeugen
+  // NÄCHSTEN BUCHSTABEN ERZEUGEN
   if (
     infoDemoLetterIndex < infoDemoWord.length &&
-    time - infoDemoLastDrop > 1100
+    time - infoDemoLastDrop >= 950
   ) {
     infoDemoLetters.push({
       letter: infoDemoWord[infoDemoLetterIndex],
       x: 4 + infoDemoLetterIndex,
-      y: 1.85,
-      targetY: 6
+      y: -1,
+      targetY: 19
     });
 
     infoDemoLetterIndex++;
     infoDemoLastDrop = time;
   }
 
-  // Buchstaben fallen lassen
-  ctx.font = "bold 19px monospace";
+  // BUCHSTABEN FALLEN LASSEN
+  ctx.font = "bold 20px monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffffff";
@@ -5678,7 +5698,10 @@ ctx.strokeRect(
   infoDemoLetters.forEach(letter => {
 
     if (letter.y < letter.targetY) {
-      letter.y = Math.min(letter.y + 0.055, letter.targetY);
+      letter.y = Math.min(
+        letter.y + 7 * delta,
+        letter.targetY
+      );
     }
 
     ctx.fillText(
@@ -5688,17 +5711,40 @@ ctx.strokeRect(
     );
   });
 
-  infoDemoFrame = requestAnimationFrame(drawWordFallInfoDemo);
+  // WORT VOLLSTÄNDIG – KURZ ANZEIGEN, DANN NEU STARTEN
+  if (
+    infoDemoLetterIndex === infoDemoWord.length &&
+    infoDemoLetters.every(letter => letter.y >= letter.targetY)
+  ) {
+
+    if (!infoDemoCompletedAt) {
+      infoDemoCompletedAt = time;
+    }
+
+    if (time - infoDemoCompletedAt > 2200) {
+      infoDemoLetters = [];
+      infoDemoLetterIndex = 0;
+      infoDemoCompletedAt = 0;
+      infoDemoLastDrop = time - 950;
+    }
+  }
+
+  infoDemoFrame =
+    requestAnimationFrame(drawWordFallInfoDemo);
 }
 
 function startWordFallInfoDemo() {
+
   if (infoDemoFrame) return;
 
   infoDemoLastDrop = performance.now();
-  infoDemoFrame = requestAnimationFrame(drawWordFallInfoDemo);
+
+  infoDemoFrame =
+    requestAnimationFrame(drawWordFallInfoDemo);
 }
 
 startWordFallInfoDemo();
+
 
 </script>
 </body>
