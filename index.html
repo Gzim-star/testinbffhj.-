@@ -5606,7 +5606,7 @@ const DEMO_ROWS = 20;
 const DEMO_CELL = 30;
 
 // Beispiel-Hint – bleibt unsichtbar
-const DEMO_WORD = "WORD";
+const DEMO_WORD = "DROW";
 
 let demoLetters = [];
 let demoIndex = 0;
@@ -5704,8 +5704,8 @@ function drawWordFallInfoDemo(time) {
       letter: DEMO_WORD[demoIndex],
       x: 5.5,
       y: 2,
-      targetX: 4 + demoIndex,
-      targetY: 18,
+      targetX: 3,
+      targetY: 18 - demoIndex,
       landed: false
     });
 
