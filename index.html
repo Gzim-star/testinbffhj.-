@@ -353,10 +353,11 @@ canvas {
   display: block;
   width: 100%;
   height: 100%;
+  flex: 1;
+  min-height: 0;
   max-width: 100%;
   margin: 0 auto;
   background: transparent;
-  object-fit: contain;
 }
 
 /* ===== START / PAUSE SYMBOL ===== */
@@ -5593,32 +5594,31 @@ requestAnimationFrame(fitWordFallLandscape);
 
 
 
+
 /* ===== WORD FALL – INFO GAMEPLAY DEMO ===== */
 
+// Eigenständige Vorschau – verändert das echte Spiel nicht
 const infoDemoCanvas = document.getElementById("introDemoCanvas");
 const infoDemoCtx = infoDemoCanvas.getContext("2d");
 
-const infoDemoWord = "WORD";
+// Originale Word-Fall-Abmessungen
+const DEMO_WIDTH = 360;
+const DEMO_HEIGHT = 600;
+const DEMO_COLS = 12;
+const DEMO_ROWS = 20;
+const DEMO_CELL = 30;
 
-// Originales Word-Fall-Format
-const infoDemoDesignWidth = 300;
-const infoDemoDesignHeight = 600;
+// Beispiel-Hint – bleibt unsichtbar
+const DEMO_WORD = "WORD";
 
-const infoDemoCols = 12;
-const infoDemoRows = 20;
-const infoDemoCell = 20;
+let demoLetters = [];
+let demoIndex = 0;
+let demoLastDrop = 0;
+let demoLastFrame = 0;
+let demoFinishedAt = 0;
+let demoAnimation = 0;
 
-const infoDemoLeft = 30;
-const infoDemoTop = 110;
-
-let infoDemoLetters = [];
-let infoDemoLetterIndex = 0;
-let infoDemoLastDrop = 0;
-let infoDemoCompletedAt = 0;
-let infoDemoLastFrame = 0;
-let infoDemoFrame = 0;
-
-// Canvas automatisch an Fenstergröße anpassen
+// Canvas an den verfügbaren Fensterplatz anpassen
 function resizeWordFallInfoDemo() {
 
   const rect = infoDemoCanvas.getBoundingClientRect();
@@ -5636,26 +5636,16 @@ function resizeWordFallInfoDemo() {
   }
 }
 
-const infoDemoResizeObserver = new ResizeObserver(() => {
-  resizeWordFallInfoDemo();
-});
-
-infoDemoResizeObserver.observe(infoDemoCanvas);
-
-window.addEventListener("resize", resizeWordFallInfoDemo);
-window.addEventListener("orientationchange", resizeWordFallInfoDemo);
-
-
-// ZEICHNEN
+// Spielfeld zeichnen
 function drawWordFallInfoDemo(time) {
 
   const ctx = infoDemoCtx;
 
-  const delta = infoDemoLastFrame
-    ? Math.min((time - infoDemoLastFrame) / 1000, 0.05)
+  const delta = demoLastFrame
+    ? Math.min((time - demoLastFrame) / 1000, 0.05)
     : 0;
 
-  infoDemoLastFrame = time;
+  demoLastFrame = time;
 
   const canvasWidth = infoDemoCanvas.width;
   const canvasHeight = infoDemoCanvas.height;
@@ -5663,156 +5653,181 @@ function drawWordFallInfoDemo(time) {
   ctx.setTransform(1, 0, 0, 1, 0, 0);
   ctx.clearRect(0, 0, canvasWidth, canvasHeight);
 
-  // Einheitliche Skalierung ohne Verzerrung
+  // Proportional skalieren
   const scale = Math.min(
-    canvasWidth / infoDemoDesignWidth,
-    canvasHeight / infoDemoDesignHeight
+    canvasWidth / DEMO_WIDTH,
+    canvasHeight / DEMO_HEIGHT
   );
 
-  const offsetX = (canvasWidth - infoDemoDesignWidth * scale) / 2;
-  const offsetY = (canvasHeight - infoDemoDesignHeight * scale) / 2;
+  const offsetX = (canvasWidth - DEMO_WIDTH * scale) / 2;
+  const offsetY = (canvasHeight - DEMO_HEIGHT * scale) / 2;
 
   ctx.setTransform(
-    scale, 0,
-    0, scale,
+    scale, 0, 0, scale,
     offsetX, offsetY
   );
 
-  // HINT
-  ctx.fillStyle = "#ffffff";
-  ctx.font = "bold 18px monospace";
-  ctx.textAlign = "center";
-  ctx.textBaseline = "middle";
-  ctx.fillText("HINT", 150, 35);
-
-  // ÄUSSERER ORIGINALRAHMEN
-  ctx.strokeStyle = "#ffffff";
+  // Originalformat: 12 × 20
+  // Äußerer Rahmen
+  ctx.strokeStyle = "rgba(255,255,255,0.9)";
   ctx.lineWidth = 2;
 
   ctx.strokeRect(
-    infoDemoLeft,
-    infoDemoTop,
-    infoDemoCols * infoDemoCell,
-    infoDemoRows * infoDemoCell
+    0, 0,
+    DEMO_WIDTH,
+    DEMO_HEIGHT
   );
 
-  // SENKRECHTES RASTER
-  ctx.strokeStyle = "rgba(255,255,255,0.20)";
+  // Senkrechte Rasterlinien
+  ctx.strokeStyle = "rgba(255,255,255,0.18)";
   ctx.lineWidth = 1;
 
-  for (let x = 1; x < infoDemoCols; x++) {
-
+  for (let x = 1; x < DEMO_COLS; x++) {
     ctx.beginPath();
-
-    ctx.moveTo(
-      infoDemoLeft + x * infoDemoCell,
-      infoDemoTop
-    );
-
-    ctx.lineTo(
-      infoDemoLeft + x * infoDemoCell,
-      infoDemoTop + infoDemoRows * infoDemoCell
-    );
-
+    ctx.moveTo(x * DEMO_CELL, 0);
+    ctx.lineTo(x * DEMO_CELL, DEMO_HEIGHT);
     ctx.stroke();
   }
 
-  // WAAGERECHTES RASTER
-  for (let y = 1; y < infoDemoRows; y++) {
-
+  // Waagerechte Rasterlinien
+  for (let y = 1; y < DEMO_ROWS; y++) {
     ctx.beginPath();
-
-    ctx.moveTo(
-      infoDemoLeft,
-      infoDemoTop + y * infoDemoCell
-    );
-
-    ctx.lineTo(
-      infoDemoLeft + infoDemoCols * infoDemoCell,
-      infoDemoTop + y * infoDemoCell
-    );
-
+    ctx.moveTo(0, y * DEMO_CELL);
+    ctx.lineTo(DEMO_WIDTH, y * DEMO_CELL);
     ctx.stroke();
   }
 
-  // NÄCHSTEN BUCHSTABEN ERZEUGEN
+  // Hint-Anzeige ohne sichtbares Lösungswort
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "bold 15px monospace";
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  ctx.fillText("HINT", DEMO_WIDTH / 2, 25);
+
+  ctx.font = "bold 13px monospace";
+  ctx.fillText("• • • •", DEMO_WIDTH / 2, 48);
+
+  // Nächsten Buchstaben erzeugen
   if (
-    infoDemoLetterIndex < infoDemoWord.length &&
-    time - infoDemoLastDrop >= 950
+    demoIndex < DEMO_WORD.length &&
+    time - demoLastDrop > 1000
   ) {
 
-    infoDemoLetters.push({
-      letter: infoDemoWord[infoDemoLetterIndex],
-      x: 4 + infoDemoLetterIndex,
-      y: -2,
-      targetY: 19
+    demoLetters.push({
+      letter: DEMO_WORD[demoIndex],
+      x: 5.5,
+      y: 2,
+      targetX: 4 + demoIndex,
+      targetY: 18,
+      landed: false
     });
 
-    infoDemoLetterIndex++;
-    infoDemoLastDrop = time;
+    demoIndex++;
+    demoLastDrop = time;
   }
 
-  // BUCHSTABEN FALLEN LASSEN
-  ctx.font = "bold 20px monospace";
+  // Buchstaben automatisch bewegen
+  ctx.font = "bold 25px monospace";
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
   ctx.fillStyle = "#ffffff";
 
-  infoDemoLetters.forEach(letter => {
+  demoLetters.forEach(letter => {
 
-    if (letter.y < letter.targetY) {
+    if (!letter.landed) {
 
-      letter.y = Math.min(
-        letter.y + 5 * delta,
-        letter.targetY
-      );
+      // Erst zur richtigen Spalte bewegen
+      const horizontalSpeed = 3 * delta;
+
+      if (Math.abs(letter.x - letter.targetX) > 0.02) {
+
+        const direction =
+          letter.targetX > letter.x ? 1 : -1;
+
+        letter.x += direction * horizontalSpeed;
+
+        if (
+          Math.abs(letter.x - letter.targetX) < 0.02
+        ) {
+          letter.x = letter.targetX;
+        }
+
+      } else {
+
+        // Danach nach unten fallen
+        letter.y = Math.min(
+          letter.y + 5 * delta,
+          letter.targetY
+        );
+
+        if (letter.y >= letter.targetY) {
+          letter.landed = true;
+        }
+      }
     }
 
     ctx.fillText(
       letter.letter,
-      infoDemoLeft + letter.x * infoDemoCell + infoDemoCell / 2,
-      infoDemoTop + letter.y * infoDemoCell + infoDemoCell / 2
+      letter.x * DEMO_CELL + DEMO_CELL / 2,
+      letter.y * DEMO_CELL + DEMO_CELL / 2
     );
   });
 
-  // WORT FERTIG – KURZE PAUSE
+  // Wenn WORD fertig ist, kurz stehen lassen
   if (
-    infoDemoLetterIndex === infoDemoWord.length &&
-    infoDemoLetters.every(letter => letter.y >= letter.targetY)
+    demoIndex === DEMO_WORD.length &&
+    demoLetters.length === DEMO_WORD.length &&
+    demoLetters.every(letter => letter.landed)
   ) {
 
-    if (!infoDemoCompletedAt) {
-      infoDemoCompletedAt = time;
+    if (!demoFinishedAt) {
+      demoFinishedAt = time;
     }
 
-    if (time - infoDemoCompletedAt >= 2200) {
+    if (time - demoFinishedAt > 2500) {
 
-      infoDemoLetters = [];
-      infoDemoLetterIndex = 0;
-      infoDemoCompletedAt = 0;
-      infoDemoLastDrop = time - 950;
+      demoLetters = [];
+      demoIndex = 0;
+      demoFinishedAt = 0;
+      demoLastDrop = time - 1000;
     }
   }
 
-  infoDemoFrame =
+  demoAnimation =
     requestAnimationFrame(drawWordFallInfoDemo);
 }
 
-
-// START
+// Start
 function startWordFallInfoDemo() {
 
-  if (infoDemoFrame) return;
+  if (demoAnimation) return;
 
   resizeWordFallInfoDemo();
 
-  infoDemoLastDrop = performance.now();
+  demoLastDrop = performance.now();
 
-  infoDemoFrame =
+  demoAnimation =
     requestAnimationFrame(drawWordFallInfoDemo);
 }
 
+const demoResizeObserver =
+  new ResizeObserver(resizeWordFallInfoDemo);
+
+demoResizeObserver.observe(infoDemoCanvas);
+
+window.addEventListener(
+  "orientationchange",
+  resizeWordFallInfoDemo
+);
+
+window.addEventListener(
+  "resize",
+  resizeWordFallInfoDemo
+);
+
 startWordFallInfoDemo();
+
 
 
 
