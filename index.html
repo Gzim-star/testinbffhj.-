@@ -5723,35 +5723,16 @@ function drawWordFallInfoDemo(time) {
 
     if (!letter.landed) {
 
-      // Erst zur richtigen Spalte bewegen
-      const horizontalSpeed = 3 * delta;
+// Gerade nach unten fallen
+letter.y = Math.min(
+  letter.y + 5 * delta,
+  letter.targetY
+);
 
-      if (Math.abs(letter.x - letter.targetX) > 0.02) {
-
-        const direction =
-          letter.targetX > letter.x ? 1 : -1;
-
-        letter.x += direction * horizontalSpeed;
-
-        if (
-          Math.abs(letter.x - letter.targetX) < 0.02
-        ) {
-          letter.x = letter.targetX;
-        }
-
-      } else {
-
-        // Danach nach unten fallen
-        letter.y = Math.min(
-          letter.y + 5 * delta,
-          letter.targetY
-        );
-
-        if (letter.y >= letter.targetY) {
-          letter.landed = true;
-        }
-      }
-    }
+if (letter.y >= letter.targetY) {
+  letter.landed = true;
+ }
+}
 
     ctx.fillText(
       letter.letter,
